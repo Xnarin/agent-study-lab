@@ -132,7 +132,7 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
           {c.prior && (
             <details>
               <summary>이전 학습 요약</summary>
-              <article>{c.prior.markdown}</article>
+              <DocumentText text={c.prior.markdown} />
             </details>
           )}
           {c.misconceptions.length > 0 && (
@@ -161,6 +161,22 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
     </>
   );
 }
+function DocumentText({ text }: { text: string }) {
+  return (
+    <article>
+      {text.split("\n").map((line, i) =>
+        /^#{1,2} /.test(line) ? (
+          <h3 key={i}>{line.replace(/^#{1,2} /, "")}</h3>
+        ) : (
+          <span key={i}>
+            {line}
+            {"\n"}
+          </span>
+        ),
+      )}
+    </article>
+  );
+}
 function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || "today");
   const [view, id] = route.split("/");
@@ -179,7 +195,20 @@ function App() {
   const [live, setLive] = useState("");
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    if (
+      ready &&
+      view === "study" &&
+      data.row_version > 1 &&
+      data.status === "active"
+    ) {
+      document
+        .querySelector(".message:last-of-type")
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [ready, view, data.row_version, data.status]);
+  useEffect(() => {
     function change() {
+      if (location.hash !== "#today") setToast("");
       setRoute(location.hash.slice(1) || "today");
       setReady(false);
       setDraft("");
@@ -206,6 +235,7 @@ function App() {
       const c = s.primary_concept_id
         ? await api("concepts/" + s.primary_concept_id)
         : undefined;
+      if (location.hash.slice(1) !== route) return;
       setData(s);
       setConcept(c);
       setSubmit(true);
@@ -217,7 +247,7 @@ function App() {
         ),
       );
     else if (view === "library") setList(await all("concepts"));
-    setReady(true);
+    if ((location.hash.slice(1) || "today") === route) setReady(true);
   }
   useEffect(() => {
     load().catch((e) => setError(String(e)));
@@ -322,6 +352,9 @@ function App() {
     <div className="shell">
       <aside>
         <h1>Agent Study Lab</h1>
+        {today.resume && (
+          <a href={"#" + session(today.resume.id)}>학습 이어가기</a>
+        )}
         <nav>
           {nav.map(([key, title]) => (
             <a
@@ -483,7 +516,7 @@ function App() {
                 {concept.notes.map((n: Row, i: number) => (
                   <details open={i === 0} key={n.id}>
                     <summary>버전 {n.revision}</summary>
-                    <article>{n.markdown}</article>
+                    <DocumentText text={n.markdown} />
                   </details>
                 ))}
                 <h2>답변 기록</h2>
@@ -518,6 +551,10 @@ function App() {
                 <label>
                   학습 제공자
                   <select
+                    disabled={cfg.provider_locked}
+                    title={
+                      cfg.provider_locked ? "실행 환경에서 지정됨" : undefined
+                    }
                     value={cfg.provider}
                     onChange={(e) => save({ provider: e.target.value })}
                   >
@@ -624,7 +661,7 @@ function App() {
                 {data.summary && (
                   <details open>
                     <summary>학습 요약</summary>
-                    <article>{data.summary.markdown}</article>
+                    <DocumentText text={data.summary.markdown} />
                   </details>
                 )}
                 <div className="study">

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -31,7 +32,12 @@ def settings(changes=None):
             valid(kind == "offline" or (kind == "mock" and dev()))
             for k, v in changes.items():
                 db.put("settings", conflict="key", key=k, value_json=encode(v))
-        return dict(db.settings(), mock_enabled=dev(), provider=provider(db))
+        return dict(
+            db.settings(),
+            mock_enabled=dev(),
+            provider_locked=dev() and bool(os.getenv("ASL_PROVIDER")),
+            provider=provider(db),
+        )
 
 
 def providers():

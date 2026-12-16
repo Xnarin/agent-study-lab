@@ -115,9 +115,13 @@ def enter(db, sid, cid, mode):
         ]
         body = [
             c["title_en"],
-            *goals,
-            *d.get("prior_knowledge_ko", []),
-            d.get("worked_example_ko"),
+            "학습 목표\n" + "\n".join(goals),
+            ("미리 알아둘 내용\n" + "\n".join(d["prior_knowledge_ko"]))
+            if d.get("prior_knowledge_ko")
+            else None,
+            ("예시\n" + d["worked_example_ko"].strip())
+            if d.get("worked_example_ko")
+            else None,
             d.get("summary_ko"),
             *sources,
         ]
@@ -137,6 +141,8 @@ def create(db, data):
     parent = data.get("parent_session_id")
     budget = data.get("time_budget_minutes")
     valid(budget in (None, 25, 50, 90))
+    valid(cid is None or bool(cid))
+    valid(parent is None or bool(parent))
     if parent:
         require(visible(db, "study_sessions", parent, True)["status"] == "completed")
     if cid:
@@ -282,9 +288,16 @@ def submit(sid, data, tasks, retry=None):
                 started_at=now(),
                 provider_kind="mock",
             )
-            tasks.add_task(stream_reply, sid, tid, rid, b.get("fixture"))
-            if aid and not b.get("fixture"):
-                tasks.add_task(assessment.evaluate, aid, b.get("evaluation_fixture"))
+            tasks.add_task(
+                stream_reply,
+                sid,
+                tid,
+                rid,
+                b.get("fixture"),
+                aid,
+                b.get("evaluation_fixture"),
+            )
+
         return dict(
             attempt_id=aid,
             request_id=rid,
@@ -295,7 +308,7 @@ def submit(sid, data, tasks, retry=None):
     return mutate("turn", [sid, retry], data, apply)
 
 
-def stream_reply(sid, tid, rid, fixture):
+def stream_reply(sid, tid, rid, fixture, aid, evaluation_fixture):
     with transaction() as db:
         context = "\n".join(m["body"] for m in messages(db, sid)[-20:])[-12000:]
     body = ""
@@ -328,6 +341,8 @@ def stream_reply(sid, tid, rid, fixture):
                     )
                 else:
                     db.update("session_messages", mid, body=body)
+        if aid and body.strip():
+            assessment.evaluate(aid, evaluation_fixture)
         if not body.strip():
             raise Failure("invalid_output")
     except Failure as exc:

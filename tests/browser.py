@@ -140,3 +140,117 @@ def test_today(server):
             ]
             == original
         )
+
+
+@pytest.mark.at("AT-44", "AT-47", "AT-72", "AT-77")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_loop(server):
+    p, _ = server
+    expect(role(p, "button", "학습 시작")).to_be_visible()
+    click(p, "학습 시작")
+    text = role(p, "textbox", "학습 입력")
+    expect(text).to_be_visible()
+    click(p, "이해도 확인")
+    toggle = role(p, "checkbox", "답변으로 제출")
+    expect(toggle).to_be_checked()
+    toggle.uncheck()
+    payload = "<script>window.bad=1</script><img src=x onerror=alert(1)>"
+    text.fill(payload)
+    click(p, "보내기")
+    expect(p.get_by_text(payload, exact=True)).to_be_visible()
+    expect(p.locator("article img,article script")).to_have_count(0)
+    expect(toggle).to_be_checked()
+    text.fill("프로세스는 각자 주소 공간이 있고 스레드는 힙을 공유한다.")
+    click(p, "보내기")
+    expect(p.get_by_text("평가 대기", exact=True)).to_be_visible()
+    p.get_by_text("자기평가", exact=True).click()
+    for select in p.get_by_role("combobox").all()[1:]:
+        select.select_option("correct")
+    click(p, "자기평가 저장")
+    expect(p.get_by_text("자기평가 · 충족", exact=True).first).to_be_visible()
+    click(p, "학습 종료")
+    expect(role(p, "link", "요약 보기")).to_be_visible()
+    link(p, "학습 기록")
+    p.get_by_role("main").get_by_role("link").first.click()
+    expect(p.get_by_text("학습 요약", exact=True)).to_be_visible()
+    expect(p.get_by_text("자기평가 · 충족", exact=True).first).to_be_visible()
+    p.get_by_role("main").get_by_role("link", name="프로세스와 스레드").click()
+    expect(role(p, "heading", "누적 노트")).to_be_visible()
+    expect(p.get_by_text("자기평가 · 충족", exact=False).first).to_be_visible()
+    link(p, "복습")
+    role(p, "textbox", "복습 답변").fill("기억한 답")
+    click(p, "답변 제출")
+    expect(role(p, "heading", "기대 답변")).to_be_visible()
+    click(p, "3 보통 · 생각한 뒤 기억함")
+    expect(role(p, "textbox", "복습 답변")).to_be_visible()
+
+
+@pytest.mark.at("AT-02", "AT-45")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_modes(server):
+    p, _ = server
+    link(p, "다른 주제 고르기")
+    role(p, "searchbox", "개념 검색").fill("ml.training_inference")
+    p.get_by_role("main").get_by_role("button").first.click()
+    expect(p.get_by_text("스팸 메일", exact=False).first).to_be_visible()
+    expect(role(p, "checkbox", "답변으로 제출")).to_have_count(0)
+    mode = role(p, "combobox", "학습 모드")
+    mode.select_option("recall")
+    expect(role(p, "checkbox", "답변으로 제출")).to_be_checked()
+    mode.select_option("free")
+    expect(role(p, "checkbox", "답변으로 제출")).to_have_count(0)
+    role(p, "textbox", "학습 입력").fill("모르겠다")
+    click(p, "보내기")
+    expect(p.get_by_text("모르겠다", exact=True)).to_be_visible()
+    expect(p.get_by_text("응답을 생성하지 않습니다", exact=False)).to_have_count(1)
+    from backend.app.db.store import transaction
+
+    with transaction() as db:
+        assert (
+            db.one("select kind from session_messages order by ordinal")["kind"]
+            == "reference"
+        )
+        assert not db.rows("select * from turn_requests") and not db.rows(
+            "select * from evaluations"
+        )
+        assert not db.rows("select * from questions where origin='generated'")
+
+
+@pytest.mark.at("AT-12", "AT-28")
+def test_restart(server):
+    import uuid
+
+    p, restart = server
+    click(p, "학습 시작")
+    expect(p.get_by_text("모의(Mock)", exact=True)).to_be_visible()
+    click(p, "이해도 확인")
+    expect(role(p, "checkbox", "답변으로 제출")).to_be_checked()
+    p.reload()
+    expect(role(p, "checkbox", "답변으로 제출")).to_be_checked()
+    origin = p.url.split("/#")[0]
+    path = origin + "/api/sessions/" + p.url.split("/")[-1]
+    post = p.request.post(
+        path + "/turns",
+        headers={"Origin": origin},
+        data=dict(
+            body="재시작 테스트",
+            request_id=str(uuid.uuid4()),
+            expected_row_version=2,
+            fixture="slow",
+        ),
+    )
+    assert post.status == 202
+    for _ in range(50):
+        t = p.request.get(path + "?include_mock=true").json()["turn"]
+        if t["status"] == "streaming":
+            break
+        time.sleep(0.05)
+    assert t["status"] == "streaming"
+    restart()
+    p.reload()
+    expect(p.get_by_text("재시작 테스트", exact=True)).to_have_count(1)
+    expect(role(p, "checkbox", "답변으로 제출")).to_be_checked()
+    expect(p.get_by_text("응답이 중간에 끊겼습니다", exact=False)).to_be_visible()
+    click(p, "다시 시도")
+    expect(p.get_by_text("모의(Mock) 응답입니다.", exact=True)).to_be_visible()
+    expect(p.get_by_text("재시작 테스트", exact=True)).to_have_count(1)

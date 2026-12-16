@@ -1,9 +1,11 @@
 import os
+from uuid import UUID
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from backend.app.api.routes import install
 from backend.app.services.sessions import startup
@@ -28,7 +30,32 @@ async def local_only(request, call_next):
             },
             403,
         )
-    return await call_next(request)
+    if request.method in ("POST", "PATCH"):
+        try:
+            data = await request.json()
+            if isinstance(data, dict) and "request_id" in data:
+                request.state.rid = str(UUID(str(data["request_id"])))
+        except ValueError, UnicodeDecodeError:
+            pass
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    return JSONResponse(
+        dict(
+            code="not_found" if exc.status_code == 404 else "invalid_input",
+            message="요청한 경로를 확인해 주세요.",
+            retryable=False,
+            request_id=getattr(request.state, "rid", None),
+        ),
+        exc.status_code,
+    )
 
 
 @app.get("/api/health")

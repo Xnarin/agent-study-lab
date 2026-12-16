@@ -77,9 +77,12 @@ def compose(db, s, c, transcript, attempts, sources):
         if a["evaluations"]:
             e = a["evaluations"][-1]
             evidence.add(("evaluation", e["id"]))
-            label = (
-                "자기평가 " if e["evaluator_kind"] == "self" else "모의 평가 "
-            ) + e["verdict"]
+            label = ("자기평가 " if e["evaluator_kind"] == "self" else "모의 평가 ") + {
+                "correct": "충족",
+                "partial": "일부 충족",
+                "incorrect": "미충족",
+                "unassessed": "판단 어려움",
+            }[e["verdict"]]
             if (
                 e["verdict"] == "correct"
                 and a["assistance"] == "none"

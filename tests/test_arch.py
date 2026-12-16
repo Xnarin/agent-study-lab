@@ -118,3 +118,46 @@ def test_schema(db):
             d.one("pragma foreign_keys")["foreign_keys"]
             and d.one("pragma journal_mode")["journal_mode"] == "wal"
         )
+
+
+def test_provider_calls():
+    from backend.app.providers.mock import Mock, Offline
+
+    for method in ("status", "run_turn", "run_structured", "cancel"):
+        assert callable(getattr(Offline, method, None)) and callable(
+            getattr(Mock, method, None)
+        ), "R-ARCH-05 implement provider interface"
+    calls = set()
+    for file in Path("backend/app").rglob("*.py"):
+        for n in ast.walk(ast.parse(file.read_text(encoding="utf8"))):
+            if (
+                isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and n.func.attr in ("run_turn", "run_structured")
+            ):
+                calls.add(n.func.attr)
+                assert (
+                    file.parent.name == "services"
+                    and "prompt_version" in ast.unparse(n)
+                ), "R-AI-08 pass prompt_version via provider"
+    assert calls == {"run_turn", "run_structured"}, (
+        "R-ARCH-05 separate turn and evaluation"
+    )
+
+
+def test_real_views_filter_mock():
+    for name in ("views", "reviews"):
+        module = ast.parse(
+            Path("backend/app/services", name + ".py").read_text(encoding="utf8")
+        )
+        for node in ast.walk(module):
+            if (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and re.search(
+                    r"from (study_sessions|attempts|review_cards)\b", node.value, re.I
+                )
+            ):
+                assert "is_mock" in node.value, (
+                    "R-DATA-06 filter Mock in " + name + " " + node.value
+                )

@@ -57,6 +57,20 @@ def page(items, cursor=0, limit=50):
 
 
 def mutate(scope, target, data, fn):
+    valid(
+        all(
+            data.get(k) is None or isinstance(data[k], str)
+            for k in (
+                "concept_id",
+                "question_id",
+                "answer_to_question_id",
+                "parent_session_id",
+                "attempt_id",
+                "fixture",
+                "evaluation_fixture",
+            )
+        )
+    )
     rid = data.get("request_id")
     try:
         valid(str(uuid.UUID(str(rid), version=4)) == rid)
