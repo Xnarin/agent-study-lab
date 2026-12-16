@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { api, all, go, type Row } from "./api";
 import { Review, Checklist, verdicts } from "./Review";
 import "./style.css";
+import { Intake } from "./Intake";
 
 const modes: Record<string, string> = {
   learn: "개념 학습",
@@ -86,7 +87,18 @@ function Result({ a }: { a: Row }) {
         a.evaluations.map((e: Row) => (
           <p key={e.id}>
             <strong>
-              {e.evaluator_kind === "self" ? "자기평가" : "모의 평가"} ·{" "}
+              {
+                (
+                  {
+                    self: "자기평가",
+                    correction: "직접 정정",
+                    bridge_model: "Bridge",
+                    native_model: "Native",
+                    mock: "모의 평가",
+                  } as Row
+                )[e.evaluator_kind]
+              }
+              {e.needs_confirmation ? " · 검토 필요" : ""} ·{" "}
               {verdicts[e.verdict]}
             </strong>{" "}
             {e.feedback_ko}
@@ -240,6 +252,7 @@ function App() {
       setConcept(c);
       setSubmit(true);
     } else if (view === "concept") setConcept(await api("concepts/" + id));
+    else if (view === "source") setData(await api("sources/" + id));
     else if (view === "history")
       setList(
         await all(
@@ -346,6 +359,7 @@ function App() {
     ["library", "개념 찾기"],
     ["review", "복습"],
     ["history", "학습 기록"],
+    ["intake", "자료 가져오기"],
     ["settings", "설정"],
   ];
   return (
@@ -446,6 +460,21 @@ function App() {
               </>
             )}
             {view === "review" && <Review cap={Number(id) || 100} />}
+            {view === "intake" && (
+              <>
+                <h1>자료 가져오기</h1>
+                <Intake />
+              </>
+            )}
+            {view === "source" && (
+              <>
+                <h1>{data.title}</h1>
+                <p>{data.excerpt}</p>
+                <a href={data.url} target="_blank" rel="noopener noreferrer">
+                  {data.url}
+                </a>
+              </>
+            )}
             {view === "history" && (
               <>
                 <h1>학습 기록</h1>
@@ -658,6 +687,12 @@ function App() {
                     </button>
                   )}
                 </div>
+                {!streaming && (
+                  <details>
+                    <summary>Bridge 및 자료 가져오기</summary>
+                    <Intake key={id} study={data} refresh={load} />
+                  </details>
+                )}
                 {data.summary && (
                   <details open>
                     <summary>학습 요약</summary>
@@ -678,19 +713,31 @@ function App() {
                           className={"message " + m.kind + " " + m.role}
                         >
                           <small>
-                            {m.role === "user"
-                              ? "내가 쓴 내용 · 앱"
-                              : m.origin === "mock"
-                                ? "모의(Mock)"
-                                : (
-                                    {
-                                      reference: "학습 자료",
-                                      hint: "힌트",
-                                      reveal: "기대 답변",
-                                      question: "문제",
-                                      mode_change: "모드 변경",
-                                    } as Row
-                                  )[m.kind] || "안내"}
+                            {m.intake_item_id
+                              ? (m.origin === "bridge_import"
+                                  ? "Bridge 가져옴"
+                                  : "가져옴") +
+                                " · " +
+                                (
+                                  {
+                                    user: "학습자",
+                                    assistant: "튜터",
+                                    unknown: "화자 미상",
+                                  } as Row
+                                )[m.role]
+                              : m.role === "user"
+                                ? "내가 쓴 내용 · 앱"
+                                : m.origin === "mock"
+                                  ? "모의(Mock)"
+                                  : (
+                                      {
+                                        reference: "학습 자료",
+                                        hint: "힌트",
+                                        reveal: "기대 답변",
+                                        question: "문제",
+                                        mode_change: "모드 변경",
+                                      } as Row
+                                    )[m.kind] || "안내"}
                             {m.status === "incomplete" && " · 미완료"}
                           </small>
                           <article>

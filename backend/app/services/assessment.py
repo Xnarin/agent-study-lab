@@ -57,6 +57,10 @@ def detail(db, aid, mock=False):
         "select * from evaluations where attempt_id=? order by created_at", aid
     )
     for e in evaluations:
+        e["needs_confirmation"] = (
+            e["evaluator_kind"] in ("bridge_model", "native_model")
+            and not db.settings()["model_verdicts_trusted"]
+        )
         e["objectives"] = db.rows(
             "select * from evaluation_objectives where evaluation_id=?", e["id"]
         )

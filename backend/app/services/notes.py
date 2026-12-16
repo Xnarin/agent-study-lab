@@ -77,7 +77,14 @@ def compose(db, s, c, transcript, attempts, sources):
         if a["evaluations"]:
             e = a["evaluations"][-1]
             evidence.add(("evaluation", e["id"]))
-            label = ("자기평가 " if e["evaluator_kind"] == "self" else "모의 평가 ") + {
+            label = (
+                {
+                    "self": "자기평가 ",
+                    "correction": "직접 정정 ",
+                    "bridge_model": "Bridge 검토 필요 ",
+                    "native_model": "모델 검토 필요 ",
+                }.get(e["evaluator_kind"], "모의 평가 ")
+            ) + {
                 "correct": "충족",
                 "partial": "일부 충족",
                 "incorrect": "미충족",
@@ -87,6 +94,7 @@ def compose(db, s, c, transcript, attempts, sources):
                 e["verdict"] == "correct"
                 and a["assistance"] == "none"
                 and not a["is_mock"]
+                and not e.get("needs_confirmation")
                 and a["task_type"] == "explanation"
             ):
                 best.append(f"{date}  “{a['answer_text']}” ({label})")
@@ -119,95 +127,91 @@ def compose(db, s, c, transcript, attempts, sources):
     return summary, note, evidence
 
 
-def finish(sid, data):
-    def apply(db, b):
-        s = visible(db, "study_sessions", sid, True)
-        if s["status"] == "completed":
-            return stored(db, sid)
-        sessions.editable(db, sid, b, ("active", "paused"))
-        cid = s["primary_concept_id"]
-        generator = "mock" if s["is_mock"] else "template"
-        sources = db.rows(
-            "select * from sources join concept_sources on source_id=id where concept_id=?",
+def finish_tx(db, sid, b):
+    s = visible(db, "study_sessions", sid, True)
+    if s["status"] == "completed":
+        return stored(db, sid)
+    sessions.editable(db, sid, b, ("active", "paused"))
+    cid = s["primary_concept_id"]
+    generator = "mock" if s["is_mock"] else "template"
+    sources = db.rows(
+        "select * from sources where id in (select source_id from concept_sources where concept_id=? union select source_id from session_sources where session_id=?)",
+        cid,
+        sid,
+    )
+    attempts = [
+        assessment.detail(db, r["id"], True)
+        for r in db.rows(
+            "select id from attempts where session_id=? order by created_at", sid
+        )
+    ]
+    summary, note, evidence = compose(
+        db,
+        s,
+        db.get("concepts", cid),
+        sessions.messages(db, sid),
+        attempts,
+        sources,
+    )
+    signature = digest([sorted(map(list, evidence)), s["row_version"]])
+    id = db.put(
+        "session_summaries",
+        id=uid("sum"),
+        session_id=sid,
+        revision=1,
+        status="accepted",
+        generator=generator,
+        markdown=summary,
+        input_hash=signature,
+    )
+    link(db, "session_summary", id, evidence)
+    notes = []
+    cards = []
+    if cid:
+        prev = next(
+            (r for r in revisions(db, cid, s["is_mock"]) if r["status"] == "accepted"),
+            None,
+        )
+        if prev:
+            note = prev["markdown"] + "\n\n" + note
+            evidence.update((r["ref_type"], r["ref_id"]) for r in refs(db, prev["id"]))
+        n = db.one(
+            "select coalesce(max(revision),0)+1 n from concept_note_revisions where concept_id=?",
             cid,
-        )
-        attempts = [
-            assessment.detail(db, r["id"], True)
-            for r in db.rows(
-                "select id from attempts where session_id=? order by created_at", sid
-            )
-        ]
-        summary, note, evidence = compose(
-            db,
-            s,
-            db.get("concepts", cid),
-            sessions.messages(db, sid),
-            attempts,
-            sources,
-        )
-        signature = digest([sorted(map(list, evidence)), s["row_version"]])
-        id = db.put(
-            "session_summaries",
-            id=uid("sum"),
-            session_id=sid,
-            revision=1,
-            status="accepted",
+        )["n"]
+        auto = not prev or prev["generator"] != "user"
+        nid = db.put(
+            "concept_note_revisions",
+            id=uid("cnr"),
+            concept_id=cid,
+            revision=n,
+            base_revision=prev["revision"] if prev else None,
+            status="accepted" if auto else "proposed",
+            decided_at=now() if auto else None,
             generator=generator,
-            markdown=summary,
-            input_hash=signature,
+            markdown=note,
+            input_hash=digest([sorted(map(list, evidence)), n]),
         )
-        link(db, "session_summary", id, evidence)
-        notes = []
-        cards = []
-        if cid:
-            prev = next(
-                (
-                    r
-                    for r in revisions(db, cid, s["is_mock"])
-                    if r["status"] == "accepted"
-                ),
-                None,
-            )
-            if prev:
-                note = prev["markdown"] + "\n\n" + note
-                evidence.update(
-                    (r["ref_type"], r["ref_id"]) for r in refs(db, prev["id"])
-                )
-            n = db.one(
-                "select coalesce(max(revision),0)+1 n from concept_note_revisions where concept_id=?",
-                cid,
-            )["n"]
-            auto = not prev or prev["generator"] != "user"
-            nid = db.put(
-                "concept_note_revisions",
-                id=uid("cnr"),
-                concept_id=cid,
-                revision=n,
-                base_revision=prev["revision"] if prev else None,
-                status="accepted" if auto else "proposed",
-                decided_at=now() if auto else None,
-                generator=generator,
-                markdown=note,
-                input_hash=digest([sorted(map(list, evidence)), n]),
-            )
-            link(db, "concept_note", nid, evidence)
-            notes.append(db.get("concept_note_revisions", nid))
-            if not s["is_mock"]:
-                for q in sessions.questions(db, cid):
-                    if q["review_default"]:
-                        card = create_card(db, q)
-                        if card:
-                            cards.append(card)
-        db.update(
-            "study_sessions",
-            sid,
-            status="completed",
-            ended_at=now(),
-            finish_input_hash=signature,
-        )
-        return dict(summary=db.get("session_summaries", id), notes=notes, cards=cards)
+        link(db, "concept_note", nid, evidence)
+        notes.append(db.get("concept_note_revisions", nid))
+        if not s["is_mock"]:
+            for q in sessions.questions(db, cid):
+                if q["review_default"]:
+                    card = create_card(db, q)
+                    if card:
+                        cards.append(card)
+    db.update(
+        "study_sessions",
+        sid,
+        status="completed",
+        ended_at=now(),
+        finish_input_hash=signature,
+    )
+    return dict(summary=db.get("session_summaries", id), notes=notes, cards=cards)
 
-    return mutate("finish", sid, data, apply)
+
+def finish(sid, data):
+    return mutate("finish", sid, data, lambda db, b: finish_tx(db, sid, b))
 
 
 def stored(db, sid):
@@ -215,7 +219,7 @@ def stored(db, sid):
 
     return json.loads(
         db.one(
-            "select response_json from request_log where scope='finish' and json_extract(response_json,'$.summary.session_id')=?",
+            "select response_json from request_log where scope in ('finish','intake_commit') and json_extract(response_json,'$.summary.session_id')=?",
             sid,
         )["response_json"]
     )

@@ -1,4 +1,5 @@
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -254,3 +255,17 @@ def test_restart(server):
     click(p, "다시 시도")
     expect(p.get_by_text("모의(Mock) 응답입니다.", exact=True)).to_be_visible()
     expect(p.get_by_text("재시작 테스트", exact=True)).to_have_count(1)
+
+
+@pytest.mark.at("AT-20", "AT-73")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_intake(server):
+    p, _ = server
+    click(p, "학습 시작")
+    p.get_by_text("Bridge 및 자료 가져오기", exact=True).click()
+    click(p, "ChatGPT에서 공부")
+    expect(role(p, "textbox", "Bridge 패킷")).to_have_value(re.compile("bridge_id"))
+    role(p, "textbox", "가져올 내용").fill("외부에서 공부한 기록")
+    click(p, "미리보기")
+    click(p, "가져오고 학습 종료")
+    expect(role(p, "button", "이어서 새 세션")).to_be_visible()

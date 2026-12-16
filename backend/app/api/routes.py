@@ -132,3 +132,33 @@ def install(app):
     @app.get("/api/sessions")
     def history(cursor: int = 0, limit: int = 50, include_mock: bool = False):
         return views.sessions(cursor, limit, include_mock)
+
+    from backend.app.services import intake
+
+    @app.post("/api/bridge/packets")
+    def packet(body: dict):
+        return intake.packet(body)
+
+    @app.get("/api/bridge/packets/{packet_id}")
+    def packet_detail(packet_id: str):
+        return intake.get_packet(packet_id)
+
+    @app.post("/api/intake/preview")
+    def preview(body: dict):
+        return intake.preview(body)
+
+    @app.get("/api/intake")
+    def drafts(cursor: int = 0, limit: int = 50):
+        return intake.items(cursor, limit)
+
+    @app.post("/api/intake/{intake_id}/commit")
+    def commit(intake_id: str, body: dict):
+        return intake.commit(intake_id, body)
+
+    @app.post("/api/intake/{intake_id}/discard")
+    def discard(intake_id: str):
+        return intake.discard(intake_id)
+
+    @app.post("/api/sources")
+    def add_source(body: dict):
+        return intake.new_source(body)

@@ -99,6 +99,8 @@ def derive(required, attempts):
         if a["is_mock"] or not a["evaluations"]:
             continue
         e = a["evaluations"][-1]
+        if e.get("needs_confirmation") or e.get("is_mock"):
+            continue
         for r in e["objectives"]:
             oid, v = r["objective_id"], r["verdict"]
             if oid not in required or v == "unassessed":
