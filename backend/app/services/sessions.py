@@ -239,7 +239,7 @@ def snapshot(sid, mock=False):
             pending=pending(db, sid),
             turn=latest(db, sid),
             summary=db.one(
-                "select * from session_summaries where session_id=? order by revision desc",
+                "select *, exists(select 1 from derived_evidence where doc_id=session_summaries.id and invalidated_at is not null) stale from session_summaries where session_id=? order by revision desc",
                 sid,
             ),
         )

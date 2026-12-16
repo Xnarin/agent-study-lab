@@ -106,7 +106,7 @@ def inputs(db, a):
     )
 
 
-def record(db, a, raw, kind, call_id=None):
+def record(db, a, raw, kind, call_id=None, reason=None, supersedes=None):
     data = inputs(db, a)
     result = parse(raw)
     overall, rows = validate(
@@ -125,6 +125,8 @@ def record(db, a, raw, kind, call_id=None):
         new_misconception_ko=result.new_misconception_ko,
         feedback_ko=result.feedback_ko,
         ai_call_id=call_id,
+        reason=reason,
+        supersedes_id=supersedes,
         prompt_version=calls.VERSION if kind == "mock" else None,
         rubric_question_id=a["question_id"],
         is_mock=a["is_mock"],

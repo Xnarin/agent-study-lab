@@ -288,3 +288,24 @@ def test_interview(server):
     click(p, "학습 종료")
     link(p, "요약 보기")
     expect(p.get_by_text("모의 평가", exact=False).first).to_be_visible()
+
+
+@pytest.mark.at("AT-70")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_delete(server):
+    p, _ = server
+    click(p, "학습 시작")
+    click(p, "학습 종료")
+    link(p, "요약 보기")
+    warnings = []
+
+    def confirm(dialog):
+        warnings.append(dialog.message)
+        dialog.accept()
+
+    p.once("dialog", confirm)
+    click(p, "세션 삭제")
+    expect(
+        p.get_by_text("학습을 시작하면 여기에 기록이 쌓입니다.", exact=True)
+    ).to_be_visible()
+    assert "원격" in warnings[0] and "Git" in warnings[0]

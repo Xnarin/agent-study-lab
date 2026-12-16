@@ -143,6 +143,8 @@ def evidence(db, cid):
 
 
 def concept(cid):
+    from backend.app.services import changes
+
     with transaction() as db:
         c = visible(db, "concepts", cid)
         ev, attempts = evidence(db, cid)
@@ -158,7 +160,7 @@ def concept(cid):
             sessions=rows,
             evidence=ev,
             attempts=attempts[::-1],
-            notes=notes.revisions(db, cid),
+            notes=changes.enrich(db, notes.revisions(db, cid)),
             misconceptions=db.rows(
                 "select * from misconceptions where concept_id=?", cid
             ),
@@ -166,10 +168,7 @@ def concept(cid):
                 "select * from sources join concept_sources on source_id=id where concept_id=?",
                 cid,
             ),
-            cards=db.rows(
-                "select c.id,c.status,c.due_at from review_cards c join questions q on c.question_id=q.id where concept_id=? and not c.is_mock",
-                cid,
-            ),
+            cards=changes.cards(db, cid),
         )
 
 

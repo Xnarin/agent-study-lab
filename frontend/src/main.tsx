@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { api, all, go, type Row } from "./api";
 import { Review, Checklist, verdicts } from "./Review";
 import "./style.css";
+import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
 
 const modes: Record<string, string> = {
@@ -168,7 +169,8 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
               <a href={r.url} target="_blank" rel="noopener noreferrer">
                 {r.title}
               </a>{" "}
-              · 링크만
+              · {r.provenance === "link_only" ? "링크만" : "직접 발췌"}{" "}
+              <a href={"#source/" + r.id}>자료 관리</a>
             </p>
           ))}
         </>
@@ -478,6 +480,7 @@ function App() {
             {view === "source" && (
               <>
                 <h1>{data.title}</h1>
+                <SourceEditor key={data.id} source={data} refresh={load} />
                 <p>{data.excerpt}</p>
                 <a href={data.url} target="_blank" rel="noopener noreferrer">
                   {data.url}
@@ -557,9 +560,22 @@ function App() {
                 <button onClick={() => start(id, "recall")}>떠올리기</button>
                 <Context c={concept} />
                 <h2>누적 노트</h2>
+                <EditNote concept={concept} refresh={load} />
                 {concept.notes.map((n: Row, i: number) => (
                   <details open={i === 0} key={n.id}>
-                    <summary>버전 {n.revision}</summary>
+                    <summary>
+                      버전 {n.revision} ·{" "}
+                      {
+                        (
+                          {
+                            accepted: "저장됨",
+                            rejected: "거절",
+                            proposed: "제안",
+                          } as Row
+                        )[n.status]
+                      }{" "}
+                      {n.stale ? "재생성 필요" : ""}
+                    </summary>
                     <DocumentText text={n.markdown} />
                   </details>
                 ))}
@@ -569,11 +585,13 @@ function App() {
                     <summary>{a.prompt_ko}</summary>
                     <article>{a.answer_text || "건너뜀"}</article>
                     <Result a={a} />
+                    <Amend a={a} refresh={load} />
                   </details>
                 ))}
                 <h2>복습 카드</h2>
                 {concept.cards.map((c: Row) => (
                   <p key={c.id}>
+                    {c.needs_review && "검토 필요 · "}
                     {c.status === "active" ? "복습 예정" : "중지"} ·{" "}
                     {new Date(c.due_at).toLocaleString("ko-KR", {
                       timeZone: cfg.timezone,
@@ -714,9 +732,18 @@ function App() {
                     <Intake key={id} study={data} refresh={load} />
                   </details>
                 )}
+                {!streaming && (
+                  <Remove
+                    path={path}
+                    name="세션"
+                    version={data.row_version}
+                    done={() => go("history")}
+                  />
+                )}
                 {data.summary && (
                   <details open>
                     <summary>학습 요약</summary>
+                    {!!data.summary.stale && <strong>재생성 필요</strong>}
                     <DocumentText text={data.summary.markdown} />
                   </details>
                 )}
@@ -785,6 +812,7 @@ function App() {
                           {a && (data.mode !== "interview" || finished) && (
                             <>
                               <Result a={a} />
+                              <Amend a={a} refresh={load} />
                               {active && !a.evaluations.length && (
                                 <details
                                   open={

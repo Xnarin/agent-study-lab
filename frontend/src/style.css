@@ -313,3 +313,25 @@ article {
     font-size: 0.8rem;
   }
 }
+input:not([type="checkbox"]) {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #93aaa9;
+  margin: 4px;
+}
+.danger {
+  color: #903318;
+}
+details > form {
+  border-left: 3px solid var(--line);
+  padding: 6px 16px;
+}
+article span {
+  overflow-wrap: anywhere;
+}
+.intake {
+  max-width: 740px;
+}

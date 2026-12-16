@@ -94,7 +94,10 @@ def test_routes():
     expected.update(
         (m, path)
         for m, path in re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A1 \|", spec)
-        if re.match(r"/api/(bridge|intake|sources$)", path)
+        if re.match(
+            r"/api/(bridge|intake|sources|notes|attempts/[^/]+(?:/corrections)?$|sessions/[^/]+$)",
+            path,
+        )
     )
     actual = {(m, r.path) for r in app.routes for m in getattr(r, "methods", [])}
     assert actual == expected, "R-API-01 remove undocumented routes"

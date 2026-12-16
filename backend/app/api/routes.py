@@ -162,3 +162,41 @@ def install(app):
     @app.post("/api/sources")
     def add_source(body: dict):
         return intake.new_source(body)
+
+    from backend.app.services import changes
+
+    @app.post("/api/attempts/{attempt_id}/corrections")
+    def correct(attempt_id: str, body: dict):
+        return changes.correct(attempt_id, body)
+
+    @app.delete("/api/attempts/{attempt_id}")
+    def delete_attempt(attempt_id: str, confirm: bool = False):
+        return changes.remove("attempt", attempt_id, confirm)
+
+    @app.delete(path)
+    def delete_session(
+        session_id: str, expected_row_version: int, confirm: bool = False
+    ):
+        return changes.remove("session", session_id, confirm, expected_row_version)
+
+    @app.delete("/api/sources/{source_id}")
+    def delete_source(source_id: str, confirm: bool = False):
+        return changes.remove("source", source_id, confirm)
+
+    @app.patch("/api/sources/{source_id}")
+    def patch_source(source_id: str, body: dict):
+        return changes.change_source(source_id, body)
+
+    note_path = "/api/notes/concepts/{concept_id}"
+
+    @app.patch(note_path)
+    def patch_note(concept_id: str, body: dict):
+        return changes.edit(concept_id, body)
+
+    @app.post(note_path + "/revisions/{revision}/accept")
+    def accept(concept_id: str, revision: int):
+        return changes.decide(concept_id, revision, True)
+
+    @app.post(note_path + "/revisions/{revision}/reject")
+    def reject(concept_id: str, revision: int):
+        return changes.decide(concept_id, revision, False)

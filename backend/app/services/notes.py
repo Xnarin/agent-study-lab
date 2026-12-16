@@ -19,10 +19,9 @@ def refs(db, id):
 def notes(cid):
     with transaction() as db:
         visible(db, "concepts", cid)
-        rows = revisions(db, cid)
-        for r in rows:
-            r["evidence"] = refs(db, r["id"])
-            r["stale"] = any(e["invalidated_at"] for e in r["evidence"])
+        from backend.app.services.changes import enrich
+
+        rows = enrich(db, revisions(db, cid))
         return dict(
             current=next((r for r in rows if r["status"] == "accepted"), None),
             revisions=rows,
