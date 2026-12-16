@@ -92,7 +92,7 @@ def test_routes():
     spec = Path("docs/API.md").read_text(encoding="utf8")
     expected = set(re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A0 \|", spec))
     actual = {(m, r.path) for r in app.routes for m in getattr(r, "methods", [])}
-    assert actual <= expected, "R-API-01 remove undocumented routes"
+    assert actual == expected, "R-API-01 remove undocumented routes"
 
 
 @pytest.mark.at("AT-76")

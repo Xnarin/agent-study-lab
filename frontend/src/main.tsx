@@ -1,5 +1,789 @@
+import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { Review } from "./Review";
-createRoot(document.getElementById("root")!).render(
-  location.hash === "#review" ? <Review /> : <h1>Agent Study Lab</h1>,
-);
+import { api, all, go, type Row } from "./api";
+import { Review, Checklist, verdicts } from "./Review";
+import "./style.css";
+
+const modes: Record<string, string> = {
+  learn: "개념 학습",
+  recall: "떠올리기",
+  free: "자유 질문",
+};
+const label = (s: Row) => s.title_ko || "자유 질문";
+const session = (id: string) => "study/" + id;
+const group = (rows: Row[], key: string) =>
+  Array.from(new Set(rows.map((r) => r[key]))).map((k) => ({
+    name: k,
+    rows: rows.filter((r) => r[key] === k),
+  }));
+const provider = (mock: boolean) => (mock ? "모의(Mock)" : "오프라인");
+function Budget({
+  value,
+  change,
+}: {
+  value: number;
+  change: (n: number) => void;
+}) {
+  return (
+    <div className="budget" role="group" aria-label="오늘 공부할 시간">
+      {[25, 50, 90].map((n) => (
+        <button aria-pressed={n === value} key={n} onClick={() => change(n)}>
+          {n}분
+        </button>
+      ))}
+    </div>
+  );
+}
+function History({ items }: { items: Row[] }) {
+  return items.length ? (
+    <>
+      {group(items, "date").map((g) => (
+        <section key={g.name}>
+          <h3>{g.name}</h3>
+          {g.rows.map((s) => (
+            <a className="line" key={s.id} href={"#" + session(s.id)}>
+              <b>{label(s)}</b>
+              <span>
+                {s.is_mock ? "모의(Mock) · " : ""}
+                {modes[s.mode]} · {s.status === "completed" ? "완료" : "이어서"}
+              </span>
+            </a>
+          ))}
+        </section>
+      ))}
+    </>
+  ) : (
+    <p>학습을 시작하면 여기에 기록이 쌓입니다.</p>
+  );
+}
+function Result({ a }: { a: Row }) {
+  return (
+    <div className="result">
+      <small>
+        {
+          (
+            {
+              application: "적용",
+              explanation: "설명",
+              recall: "회상",
+              engineering: "설계",
+            } as Row
+          )[a.task_type]
+        }{" "}
+        ·{" "}
+        {
+          (
+            {
+              immediate: "학습 직후",
+              delayed: "지연 회상",
+              unspecified: "일반",
+            } as Row
+          )[a.timing]
+        }{" "}
+        · {a.assistance === "none" ? "도움 없음" : "도움 받음"}
+      </small>
+      {a.evaluations.length ? (
+        a.evaluations.map((e: Row) => (
+          <p key={e.id}>
+            <strong>
+              {e.evaluator_kind === "self" ? "자기평가" : "모의 평가"} ·{" "}
+              {verdicts[e.verdict]}
+            </strong>{" "}
+            {e.feedback_ko}
+          </p>
+        ))
+      ) : (
+        <p>
+          {
+            (
+              {
+                pending: "평가 대기",
+                failed: "평가 실패",
+                declined: "평가 보류",
+              } as Row
+            )[a.evaluation_state]
+          }
+        </p>
+      )}
+    </div>
+  );
+}
+function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
+  return (
+    <>
+      <h3>학습 목표</h3>
+      <p>
+        <strong>{c.evidence.level}</strong>　{c.evidence.covered.length}/
+        {c.objectives.filter((o: Row) => o.required).length} 목표 독립 확인{" "}
+        {c.evidence.needs_review && "· 재검토 필요"}
+      </p>
+      {c.objectives.map((o: Row) => {
+        const last = c.evidence.latest[o.id];
+        return (
+          <p key={o.id}>
+            {c.evidence.covered.includes(o.id) ? "✓ " : ""}
+            {o.description_ko}{" "}
+            {last && <small>자기평가 · {verdicts[last.verdict]}</small>}
+          </p>
+        );
+      })}
+      {!hide && (
+        <>
+          {c.prior && (
+            <details>
+              <summary>이전 학습 요약</summary>
+              <article>{c.prior.markdown}</article>
+            </details>
+          )}
+          {c.misconceptions.length > 0 && (
+            <details>
+              <summary>흔한 오해</summary>
+              {c.misconceptions.map((m: Row) => (
+                <p key={m.id}>
+                  <s>{m.statement_ko}</s>
+                  <br />
+                  {m.correction_ko}
+                </p>
+              ))}
+            </details>
+          )}
+          <h3>참고 자료</h3>
+          {c.sources.map((r: Row) => (
+            <p key={r.id}>
+              <a href={r.url} target="_blank" rel="noopener noreferrer">
+                {r.title}
+              </a>{" "}
+              · 링크만
+            </p>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+function App() {
+  const [route, setRoute] = useState(location.hash.slice(1) || "today");
+  const [view, id] = route.split("/");
+  const [cfg, setCfg] = useState<Row>({});
+  const [today, setToday] = useState<Row>({});
+  const [data, setData] = useState<Row>({});
+  const [concept, setConcept] = useState<Row>();
+  const [list, setList] = useState<Row[]>([]);
+  const [query, setQuery] = useState("");
+  const [budget, setBudget] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState("");
+  const [submit, setSubmit] = useState(true);
+  const [toast, setToast] = useState("");
+  const [live, setLive] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    function change() {
+      setRoute(location.hash.slice(1) || "today");
+      setReady(false);
+      setDraft("");
+      setQuery("");
+      setError("");
+      setLive("");
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  async function load() {
+    const [settings, home] = await Promise.all([
+      api("settings"),
+      api("today" + (budget ? "?budget=" + budget : "")),
+    ]);
+    if ((location.hash.slice(1) || "today") !== route) return;
+    setCfg(settings);
+    setToday(home);
+    if (view === "study") {
+      const s = await api(
+        "sessions/" + id + (settings.mock_enabled ? "?include_mock=true" : ""),
+      );
+      const c = s.primary_concept_id
+        ? await api("concepts/" + s.primary_concept_id)
+        : undefined;
+      setData(s);
+      setConcept(c);
+      setSubmit(true);
+    } else if (view === "concept") setConcept(await api("concepts/" + id));
+    else if (view === "history")
+      setList(
+        await all(
+          "sessions" + (settings.mock_enabled ? "?include_mock=true" : ""),
+        ),
+      );
+    else if (view === "library") setList(await all("concepts"));
+    setReady(true);
+  }
+  useEffect(() => {
+    load().catch((e) => setError(String(e)));
+  }, [route, budget]);
+  const path = "sessions/" + id;
+  const turn = data.turn;
+  const streaming =
+    view === "study" &&
+    ready &&
+    ["pending", "streaming"].includes(turn?.status);
+  useEffect(() => {
+    if (!streaming) return;
+    let active = true;
+    const source = new EventSource(
+      "/api/" +
+        path +
+        "/turns/" +
+        turn.request_id +
+        "/stream?include_mock=true",
+    );
+    source.addEventListener("delta", (e) =>
+      setLive((old) => old + JSON.parse((e as MessageEvent).data)),
+    );
+    function done() {
+      source.close();
+      if (active) {
+        setLive("");
+        load().catch((e) => setError(String(e)));
+      }
+    }
+    source.addEventListener("done", done);
+    source.onerror = done;
+    return () => {
+      active = false;
+      source.close();
+    };
+  }, [streaming, turn?.request_id, path]);
+  async function run(fn: () => Promise<unknown>) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function start(cid?: string, mode = "learn", parent?: string) {
+    return run(async () => {
+      const s = await api("sessions", {
+        concept_id: cid,
+        mode,
+        parent_session_id: parent,
+        time_budget_minutes: today.budget,
+      });
+      go(session(s.id));
+    });
+  }
+  function change(action: string, fields: Row = {}) {
+    return run(async () => {
+      await api(path + "/actions", {
+        action,
+        expected_row_version: data.row_version,
+        ...fields,
+      });
+      await load();
+    });
+  }
+  function send() {
+    return run(async () => {
+      await api(path + "/turns", {
+        body: draft,
+        expected_row_version: data.row_version,
+        answer_to_question_id: submit ? data.pending?.question_id : undefined,
+      });
+      setDraft("");
+      await load();
+    });
+  }
+  function save(fields: Row) {
+    return run(async () => {
+      const settings = await api("settings", fields, "PATCH");
+      setCfg(settings);
+      if (fields.default_time_budget_minutes)
+        setBudget(fields.default_time_budget_minutes);
+    });
+  }
+  const rec = today.recommendation;
+  const mock = view === "study" ? data.is_mock : cfg.provider === "mock";
+  const active = data.status === "active";
+  const finished = data.status === "completed";
+  const nav = [
+    ["today", "오늘"],
+    ["library", "개념 찾기"],
+    ["review", "복습"],
+    ["history", "학습 기록"],
+    ["settings", "설정"],
+  ];
+  return (
+    <div className="shell">
+      <aside>
+        <h1>Agent Study Lab</h1>
+        <nav>
+          {nav.map(([key, title]) => (
+            <a
+              key={key}
+              href={"#" + key}
+              aria-current={view === key ? "page" : undefined}
+            >
+              {title}
+            </a>
+          ))}
+        </nav>
+        {today.recent?.length > 0 && (
+          <div className="recent">
+            <h3>최근 학습</h3>
+            {today.recent.map((r: Row) => (
+              <a key={r.id} href={"#" + session(r.id)}>
+                {label(r)}
+              </a>
+            ))}
+          </div>
+        )}
+      </aside>
+      <main>
+        <header>
+          <span>
+            {nav.find((n) => n[0] === view)?.[1] ||
+              (view === "study" ? "학습" : "개념 노트")}
+          </span>
+          <strong className={mock ? "mock" : ""}>{provider(mock)}</strong>
+        </header>
+        {error && <p role="alert">{error}</p>}
+        {ready && (
+          <>
+            {view === "today" && (
+              <>
+                <div className="row">
+                  <h1>오늘의 학습</h1>
+                  <Budget value={today.budget} change={setBudget} />
+                </div>
+                {toast && (
+                  <p role="status">
+                    학습을 저장했어요.{" "}
+                    <a href={"#" + session(toast)}>요약 보기</a>
+                  </p>
+                )}
+                {today.resume && (
+                  <a className="line" href={"#" + session(today.resume.id)}>
+                    이어서 공부 · {label(today.resume)}
+                  </a>
+                )}
+                <div className="line">
+                  <b>
+                    복습 예정 {today.due.length}개 · 약 {today.minutes}분
+                  </b>
+                  {today.due.length > 0 && (
+                    <a href={"#review/" + today.due.length}>복습 시작</a>
+                  )}
+                </div>
+                <section className="focus">
+                  {rec ? (
+                    <>
+                      <small>오늘의 추천　{rec.reason}</small>
+                      <h2>{rec.title_ko}</h2>
+                      <small>
+                        {rec.title_en} · 약 {rec.estimated_minutes}분
+                      </small>
+                      <p>{rec.objectives[0]?.description_ko}</p>
+                      <button
+                        autoFocus
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => start(rec.id)}
+                      >
+                        학습 시작
+                      </button>
+                    </>
+                  ) : (
+                    <p>추천할 새 주제가 없습니다.</p>
+                  )}
+                  <a className="button" href="#library">
+                    다른 주제 고르기
+                  </a>
+                  <button onClick={() => start(undefined, "free")}>
+                    자유 질문
+                  </button>
+                </section>
+                <h2>최근 학습</h2>
+                <History items={today.recent} />
+              </>
+            )}
+            {view === "review" && <Review cap={Number(id) || 100} />}
+            {view === "history" && (
+              <>
+                <h1>학습 기록</h1>
+                <History items={list} />
+              </>
+            )}
+            {view === "library" && (
+              <>
+                <h1>개념 찾기</h1>
+                <input
+                  type="search"
+                  aria-label="개념 검색"
+                  placeholder="개념 이름이나 별칭으로 검색"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {group(
+                  list.filter((c) =>
+                    [
+                      c.title_ko,
+                      c.title_en,
+                      c.aliases_json,
+                      c.user_aliases_json,
+                      c.id,
+                    ]
+                      .join(" ")
+                      .toLowerCase()
+                      .includes(query.toLowerCase()),
+                  ),
+                  "track",
+                ).map((g) => (
+                  <section key={g.name}>
+                    <h2>{g.name}</h2>
+                    {g.rows.map((c) => (
+                      <div className="line" key={c.id}>
+                        <div>
+                          <a href={"#concept/" + c.id}>{c.title_ko}</a>
+                          <br />
+                          <small>
+                            {c.effective} ·{" "}
+                            {c.detail_level === "outline" ? "개요" : "상세"}
+                            {c.missing.length > 0 &&
+                              " · 먼저 살펴보면 좋아요 — " +
+                                c.missing.join(", ")}
+                          </small>
+                        </div>
+                        <button
+                          aria-label={c.title_ko + " 학습 시작"}
+                          onClick={() => start(c.id)}
+                        >
+                          학습 시작
+                        </button>
+                      </div>
+                    ))}
+                  </section>
+                ))}
+              </>
+            )}
+            {view === "concept" && concept && (
+              <>
+                <h1>{concept.title_ko}</h1>
+                <button className="primary" onClick={() => start(id)}>
+                  학습 시작
+                </button>
+                <button onClick={() => start(id, "recall")}>떠올리기</button>
+                <Context c={concept} />
+                <h2>누적 노트</h2>
+                {concept.notes.map((n: Row, i: number) => (
+                  <details open={i === 0} key={n.id}>
+                    <summary>버전 {n.revision}</summary>
+                    <article>{n.markdown}</article>
+                  </details>
+                ))}
+                <h2>답변 기록</h2>
+                {concept.attempts.map((a: Row) => (
+                  <details key={a.id}>
+                    <summary>{a.prompt_ko}</summary>
+                    <article>{a.answer_text || "건너뜀"}</article>
+                    <Result a={a} />
+                  </details>
+                ))}
+                <h2>복습 카드</h2>
+                {concept.cards.map((c: Row) => (
+                  <p key={c.id}>
+                    {c.status === "active" ? "복습 예정" : "중지"} ·{" "}
+                    {new Date(c.due_at).toLocaleString("ko-KR", {
+                      timeZone: cfg.timezone,
+                    })}
+                  </p>
+                ))}
+                <h2>관련 학습</h2>
+                <History items={concept.sessions} />
+              </>
+            )}
+            {view === "settings" && (
+              <>
+                <h1>설정</h1>
+                <h3>기본 학습 시간</h3>
+                <Budget
+                  value={cfg.default_time_budget_minutes}
+                  change={(n) => save({ default_time_budget_minutes: n })}
+                />
+                <label>
+                  학습 제공자
+                  <select
+                    value={cfg.provider}
+                    onChange={(e) => save({ provider: e.target.value })}
+                  >
+                    <option value="offline">오프라인</option>
+                    {cfg.mock_enabled && (
+                      <option value="mock">모의(Mock)</option>
+                    )}
+                  </select>
+                </label>
+                <p>Native 미검증 · Bridge 연결 전</p>
+                <label>
+                  시간대
+                  <select
+                    value={cfg.timezone}
+                    onChange={(e) => save({ timezone: e.target.value })}
+                  >
+                    {[
+                      ...new Set([
+                        cfg.timezone,
+                        "UTC",
+                        ...Intl.supportedValuesOf("timeZone"),
+                      ]),
+                    ].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={cfg.self_assessment_prompt}
+                    onChange={(e) =>
+                      save({ self_assessment_prompt: e.target.checked })
+                    }
+                  />{" "}
+                  자기평가 안내
+                </label>
+              </>
+            )}
+
+            {view === "study" && (
+              <>
+                <div className="row">
+                  <h1>
+                    {concept ? (
+                      <a href={"#concept/" + concept.id}>{concept.title_ko}</a>
+                    ) : (
+                      "자유 질문"
+                    )}
+                  </h1>
+                  {active && concept && (
+                    <select
+                      aria-label="학습 모드"
+                      value={data.mode}
+                      disabled={streaming || busy}
+                      onChange={(e) =>
+                        change("change_mode", { mode: e.target.value })
+                      }
+                    >
+                      {Object.entries(modes).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {active && (
+                    <button
+                      disabled={streaming || busy}
+                      onClick={() => change("pause")}
+                    >
+                      일시 중지
+                    </button>
+                  )}
+                  {data.status === "paused" && (
+                    <button onClick={() => change("resume")}>이어서</button>
+                  )}
+                  {finished ? (
+                    <button
+                      onClick={() =>
+                        start(data.primary_concept_id, data.mode, data.id)
+                      }
+                    >
+                      이어서 새 세션
+                    </button>
+                  ) : (
+                    <button
+                      className="primary"
+                      disabled={busy || streaming}
+                      onClick={() =>
+                        run(async () => {
+                          await api(path + "/finish", {
+                            expected_row_version: data.row_version,
+                          });
+                          setToast(id);
+                          go("today");
+                        })
+                      }
+                    >
+                      학습 종료
+                    </button>
+                  )}
+                </div>
+                {data.summary && (
+                  <details open>
+                    <summary>학습 요약</summary>
+                    <article>{data.summary.markdown}</article>
+                  </details>
+                )}
+                <div className="study">
+                  <div>
+                    {data.messages.map((m: Row) => {
+                      const a = data.attempts.find(
+                        (x: Row) => x.message_id === m.id,
+                      );
+                      if (streaming && m.turn_request_id === turn.id)
+                        return null;
+                      return (
+                        <section
+                          key={m.id}
+                          className={"message " + m.kind + " " + m.role}
+                        >
+                          <small>
+                            {m.role === "user"
+                              ? "내가 쓴 내용 · 앱"
+                              : m.origin === "mock"
+                                ? "모의(Mock)"
+                                : (
+                                    {
+                                      reference: "학습 자료",
+                                      hint: "힌트",
+                                      reveal: "기대 답변",
+                                      question: "문제",
+                                      mode_change: "모드 변경",
+                                    } as Row
+                                  )[m.kind] || "안내"}
+                            {m.status === "incomplete" && " · 미완료"}
+                          </small>
+                          <article>
+                            {m.kind === "mode_change" ? modes[m.body] : m.body}
+                          </article>
+                          {a && (
+                            <>
+                              <Result a={a} />
+                              {active && !a.evaluations.length && (
+                                <details
+                                  open={
+                                    cfg.self_assessment_prompt &&
+                                    a.evaluation_state === "pending"
+                                  }
+                                >
+                                  <summary>기대 답변과 채점 기준</summary>
+                                  <p>{a.expected_answer_ko}</p>
+                                  <Checklist attempt={a} refresh={load} />
+                                  {a.evaluation_state === "pending" && (
+                                    <button
+                                      onClick={() =>
+                                        run(async () => {
+                                          await api(
+                                            "attempts/" + a.id + "/decline",
+                                            {},
+                                          );
+                                          await load();
+                                        })
+                                      }
+                                    >
+                                      나중에
+                                    </button>
+                                  )}
+                                </details>
+                              )}
+                            </>
+                          )}
+                        </section>
+                      );
+                    })}
+                    {streaming && <article aria-live="polite">{live}</article>}
+                    {turn?.error_code && (
+                      <p role="alert">
+                        응답이 중간에 끊겼습니다 · {turn.error_code}{" "}
+                        {active && (
+                          <button
+                            onClick={() =>
+                              run(async () => {
+                                await api(
+                                  path + "/turns/" + turn.request_id + "/retry",
+                                  { expected_row_version: data.row_version },
+                                );
+                                await load();
+                              })
+                            }
+                          >
+                            다시 시도
+                          </button>
+                        )}
+                      </p>
+                    )}
+                    {active && (
+                      <div className="composer">
+                        <textarea
+                          aria-label="학습 입력"
+                          placeholder="질문이나 내 설명을 적어 보세요"
+                          value={draft}
+                          maxLength={20000}
+                          onChange={(e) => setDraft(e.target.value)}
+                        />
+                        <div className="row">
+                          {data.pending && (
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={submit}
+                                onChange={(e) => setSubmit(e.target.checked)}
+                              />{" "}
+                              답변으로 제출
+                            </label>
+                          )}
+                          <button
+                            className="primary"
+                            disabled={busy || streaming || !draft.trim()}
+                            onClick={send}
+                          >
+                            보내기
+                          </button>
+                        </div>
+                        {concept && (
+                          <fieldset disabled={busy || streaming}>
+                            <button onClick={() => change("present_question")}>
+                              {data.pending
+                                ? "다음 문제로 건너뛰기"
+                                : "이해도 확인"}
+                            </button>
+                            {data.pending && (
+                              <>
+                                <button onClick={() => change("hint")}>
+                                  힌트
+                                </button>
+                                <button onClick={() => change("reveal")}>
+                                  정답 보기
+                                </button>
+                                <button onClick={() => change("disclose_help")}>
+                                  다른 자료를 봤어요
+                                </button>
+                              </>
+                            )}
+                          </fieldset>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {concept && (
+                    <details className="context">
+                      <summary>개념 정보</summary>
+                      <Context
+                        c={concept}
+                        hide={data.mode === "recall" && !data.attempts.length}
+                      />
+                    </details>
+                  )}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

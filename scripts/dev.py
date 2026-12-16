@@ -64,6 +64,12 @@ elif cmd in ("check", "test"):
             ui("exec", "--", "tsc", "--noEmit")
             ui("exec", "--", "prettier", "--check", "src")
             module("pytest", "-q", "tests/test_arch.py")
-            module("pytest", "--collect-only", "-q", "tests", "tests/browser.py")
+            module(
+                "pytest",
+                "--collect-only",
+                "-q",
+                *[str(p) for p in Path("tests").glob("test_*.py")],
+                "tests/browser.py",
+            )
 else:
     sys.exit("setup | dev | start | migrate | seed | test | e2e | check")

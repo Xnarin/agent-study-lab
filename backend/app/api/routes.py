@@ -98,3 +98,37 @@ def install(app):
     @app.post("/api/reviews/{card_id}/rate")
     def rate(card_id: str, body: dict):
         return reviews.rate(card_id, body)
+
+    from backend.app.services import views
+
+    @app.get("/api/today")
+    def today(budget: int | None = None):
+        return views.today(budget)
+
+    @app.get("/api/settings")
+    def settings():
+        return views.settings()
+
+    @app.patch("/api/settings")
+    def patch(body: dict):
+        return views.settings(body)
+
+    @app.get("/api/providers")
+    def providers():
+        return views.providers()
+
+    @app.get("/api/concepts")
+    def concepts(cursor: int = 0, limit: int = 50, track: str = "", q: str = ""):
+        return views.concepts(cursor, limit, track, q)
+
+    @app.get("/api/concepts/{concept_id}")
+    def concept(concept_id: str):
+        return views.concept(concept_id)
+
+    @app.get("/api/sources/{source_id}")
+    def source(source_id: str):
+        return views.source(source_id)
+
+    @app.get("/api/sessions")
+    def history(cursor: int = 0, limit: int = 50, include_mock: bool = False):
+        return views.sessions(cursor, limit, include_mock)
