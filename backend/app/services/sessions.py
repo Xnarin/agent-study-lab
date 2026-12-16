@@ -4,6 +4,7 @@ import time
 from backend.app.db.seed import seed
 from backend.app.db.store import encode, migrate, now, transaction, uid
 from backend.app.providers.mock import Failure, Mock
+from backend.app.services import assessment
 from backend.app.services.base import (
     found,
     mutate,
@@ -178,6 +179,13 @@ def snapshot(sid, mock=False):
         return dict(
             **s,
             messages=messages(db, sid),
+            attempts=[
+                assessment.detail(db, r["id"], mock)
+                for r in db.rows(
+                    "select id from attempts where session_id=? order by created_at",
+                    sid,
+                )
+            ],
             pending=pending(db, sid),
             turn=latest(db, sid),
             summary=db.one(
@@ -241,6 +249,7 @@ def submit(sid, data, tasks, retry=None):
     def apply(db, b):
         s = editable(db, sid, b)
         number = 1
+        aid = None
         if retry:
             old = lookup(db, sid, retry)
             require(
@@ -252,8 +261,13 @@ def submit(sid, data, tasks, retry=None):
             body = b.get("body")
             valid(isinstance(body, str) and body.strip() and len(body) <= 20000)
             qid = b.get("answer_to_question_id")
-            valid(not qid)
-            mid = add(db, sid, "chat", body, "user", origin="app_user")
+            m = pending(db, sid)
+            require(qid is None or (m and qid == m["question_id"]))
+            mid = add(
+                db, sid, "answer" if qid else "chat", body, "user", qid, "app_user"
+            )
+            if qid:
+                aid = assessment.attempt(db, s, mid, qid, body, m, messages(db, sid))
         rid = b["request_id"]
         tid = None
         if s["is_mock"]:
@@ -269,7 +283,10 @@ def submit(sid, data, tasks, retry=None):
                 provider_kind="mock",
             )
             tasks.add_task(stream_reply, sid, tid, rid, b.get("fixture"))
+            if aid and not b.get("fixture"):
+                tasks.add_task(assessment.evaluate, aid, b.get("evaluation_fixture"))
         return dict(
+            attempt_id=aid,
             request_id=rid,
             message=db.get("session_messages", mid),
             turn=db.get("turn_requests", tid),

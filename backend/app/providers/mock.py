@@ -44,4 +44,25 @@ class Mock(Offline):
             raise Failure(fixture)
         if fixture == "invalid":
             return "{"
-        return data["output"]
+        if kind != "evaluate":
+            return data["output"]
+        wrong = "cs.async_concurrency.m.concurrency_equals_parallelism"
+        hit = wrong in data["known"] and "병렬" in data["answer"]
+        rows = [
+            dict(
+                objective_id=o["id"],
+                verdict="incorrect" if hit else "unassessed",
+                quote=data["answer"],
+            )
+            for o in data["objectives"]
+        ]
+        if fixture == "bad_quote":
+            rows[0]["quote"] = "not in answer"
+        if fixture == "bad_id":
+            rows[0]["objective_id"] = "invalid"
+        return dict(
+            schema_version=1,
+            objectives=rows,
+            misconception_ids=[wrong] if hit else [],
+            feedback_ko="모의 평가",
+        )

@@ -60,3 +60,17 @@ def install(app):
     @app.post(turns + "/retry", status_code=202)
     def retry(session_id: str, request_id: str, body: dict, tasks: BackgroundTasks):
         return s.submit(session_id, body, tasks, request_id)
+
+    from backend.app.services import assessment
+
+    @app.get("/api/attempts/{attempt_id}")
+    def attempt(attempt_id: str, include_mock: bool = False):
+        return assessment.get(attempt_id, include_mock)
+
+    @app.post("/api/attempts/{attempt_id}/self-assessment")
+    def assess(attempt_id: str, body: dict):
+        return assessment.assess(attempt_id, body)
+
+    @app.post("/api/attempts/{attempt_id}/decline")
+    def decline(attempt_id: str):
+        return assessment.decline(attempt_id)
