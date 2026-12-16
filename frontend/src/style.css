@@ -1843,3 +1843,39 @@ details.track .line {
 details.track .line small {
   font-size: 0.82rem;
 }
+/* session history: one fold per day */
+details.day {
+  margin: 0;
+}
+.v-history main > form {
+  margin-bottom: 18px;
+}
+details.day > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 4px 10px;
+  border-bottom: 1px solid var(--line);
+}
+details.day > summary h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink);
+}
+details.day > summary h3::before {
+  display: none;
+}
+details.day > summary small {
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+details.day[open] > summary {
+  border-bottom-color: transparent;
+}
+details.day .line {
+  padding: 13px 14px 13px 26px;
+}
+details.day[open] {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}

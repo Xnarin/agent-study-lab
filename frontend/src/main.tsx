@@ -127,9 +127,12 @@ function Empties({ names }: { names: (string | false)[] }) {
 function History({ items }: { items: Row[] }) {
   return items.length ? (
     <>
-      {group(items, "date").map((g) => (
-        <section key={g.name}>
-          <h3>{g.name}</h3>
+      {group(items, "date").map((g, i) => (
+        <details key={g.name} className="day" open={i === 0}>
+          <summary>
+            <h3>{g.name}</h3>
+            <small>{g.rows.length}개</small>
+          </summary>
           {g.rows.map((s) => (
             <a className="line" key={s.id} href={"#" + session(s.id)}>
               <b>{label(s)}</b>
@@ -139,7 +142,7 @@ function History({ items }: { items: Row[] }) {
               </span>
             </a>
           ))}
-        </section>
+        </details>
       ))}
     </>
   ) : (
@@ -795,18 +798,12 @@ function App() {
                       .includes(query.toLowerCase()),
                   ),
                   "track",
-                ).map((g, i, all) => (
-                  // one fold per track: open while searching, for tracks
-                  // already begun, or the first track when nothing is begun
+                ).map((g) => (
+                  // one fold per track: open while searching or once begun
                   <details
                     key={g.name}
                     className="track"
-                    open={
-                      !!query ||
-                      g.rows.some((c) => c.studied) ||
-                      (i === 0 &&
-                        !all.some((x) => x.rows.some((c) => c.studied)))
-                    }
+                    open={!!query || g.rows.some((c) => c.studied)}
                   >
                     <summary>
                       <h2>{g.name}</h2>
