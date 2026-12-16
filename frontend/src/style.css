@@ -241,7 +241,7 @@ aside:not(.context) a[aria-current]::before {
   align-items: center;
   gap: 8px;
   font: 600 0.78rem/1 var(--serif);
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--faint);
   margin: 22px 12px 8px;
 }
@@ -262,7 +262,7 @@ aside:not(.context) a[aria-current]::before {
 }
 .recent h3 {
   font: 600 0.82rem/1 var(--serif);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   color: var(--faint);
   margin: 16px 12px 6px;
 }
@@ -578,7 +578,7 @@ details {
 summary {
   color: var(--violet);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   list-style: none;
 }
 summary::-webkit-details-marker {
@@ -872,7 +872,7 @@ a.line.resume {
 /* ---------- study ---------- */
 .study {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 380px);
   gap: 28px;
   align-items: start;
 }
@@ -885,8 +885,8 @@ a.line.resume {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   font-size: 0.9rem;
-  padding: 18px 20px;
-  background: var(--surface);
+  padding: 18px 16px;
+  background: rgba(10, 9, 24, 0.94);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -914,7 +914,6 @@ a.line.resume {
   display: block;
   font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
 .message.user {
@@ -947,13 +946,17 @@ a.line.resume {
   white-space: normal;
   word-break: keep-all;
   font-size: 1.02rem;
-  line-height: 1.9;
-  color: #e8e4f3;
+  line-height: 1.8;
+  color: #d9d4e8;
   max-width: 72ch;
 }
 .prose p {
   white-space: pre-line;
   margin: 8px 0;
+  text-wrap: pretty;
+}
+.prose p + p {
+  margin-top: 14px;
 }
 .prose ul,
 .prose ol {
@@ -966,7 +969,8 @@ a.line.resume {
 .prose ul > li {
   position: relative;
   padding-left: 20px;
-  margin: 6px 0;
+  margin: 10px 0;
+  text-wrap: pretty;
 }
 .prose ul > li::before {
   content: "";
@@ -986,9 +990,14 @@ a.line.resume {
   font: 600 0.85rem var(--mono);
   color: var(--violet);
 }
-.prose h3 {
-  font-size: 1.12rem;
-  margin: 30px 0 8px;
+/* headings: larger and brighter than the body; the stroke hangs in the
+   margin so heading text, paragraphs and the sheet edge share one left line */
+.prose h3,
+.v-concept main h3 {
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: #f6f1ff;
+  margin: 30px 0 8px -26px;
 }
 .prose .en {
   margin: 0 0 4px;
@@ -1000,9 +1009,10 @@ a.line.resume {
 }
 .sec.gist {
   margin-top: 26px;
-  padding: 4px 22px 12px;
-  background: rgba(214, 108, 255, 0.06);
+  padding: 4px 22px 12px 30px;
+  background: rgba(214, 108, 255, 0.09);
   border: 1px solid rgba(214, 108, 255, 0.22);
+  border-left: 3px solid var(--magenta);
   border-radius: 10px;
 }
 .sec.gist h3 {
@@ -1111,12 +1121,13 @@ figure.diagram summary {
   display: inline-block;
   min-width: 4.5em;
   margin-right: 8px;
-  font: 600 0.75rem var(--sans);
+  font: 600 0.8rem var(--sans);
   color: var(--faint);
 }
 .myth s {
-  color: var(--faint);
-  text-decoration-color: rgba(214, 108, 255, 0.7);
+  color: var(--soft-ink);
+  text-decoration-color: rgba(214, 108, 255, 0.4);
+  text-decoration-thickness: 1px;
 }
 .v-progress main > details {
   margin: 0;
@@ -1124,12 +1135,41 @@ figure.diagram summary {
   border-bottom: 1px solid var(--line);
 }
 .v-concept main {
-  line-height: 1.85;
+  line-height: 1.8;
   word-break: keep-all;
+  padding: 8px clamp(24px, 3.4vw, 48px) 48px;
+  background: rgba(8, 7, 18, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 .v-concept main > h2 {
-  padding-bottom: 10px;
+  font-size: 1.1rem;
+  margin-top: 34px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
+}
+.v-concept .myth {
+  background: rgba(255, 255, 255, 0.035);
+}
+.v-concept main > .link {
+  margin: 4px 0;
+}
+.link small,
+small.meta {
+  color: var(--faint);
+  font-size: 0.82rem;
+}
+.link small {
+  display: inline-block;
+  min-width: 5em;
+}
+small.meta a {
+  color: var(--faint);
+  text-decoration: none;
+}
+small.meta a:hover {
+  color: var(--violet);
+  text-decoration: underline;
 }
 .result {
   margin-top: 10px;
@@ -1144,19 +1184,39 @@ figure.diagram summary {
   bottom: 0;
   z-index: 2;
   margin-top: 18px;
-  padding: 4px 0 14px;
-  background: linear-gradient(transparent, var(--night) 18px);
+  padding: 4px 0 12px;
+  background: linear-gradient(transparent, var(--night) 36px);
 }
 .composer textarea {
-  min-height: 76px;
-  margin-top: 14px;
-  background: var(--surface);
+  field-sizing: content;
+  min-height: 46px;
+  max-height: 40vh;
+  margin-top: 24px;
+  background: rgba(16, 13, 32, 0.96);
+}
+/* grows when you start writing and stays grown while it holds text, so
+   clicking 보내기 never shifts the button out from under the pointer */
+.composer textarea:focus,
+.composer textarea:not(:placeholder-shown) {
+  min-height: 92px;
 }
 .composer .row {
-  justify-content: flex-end;
+  margin-top: 8px;
+}
+.composer fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
 }
 .composer label {
-  margin: 0 auto 0 0;
+  margin: 0;
+}
+/* the page scrolls new messages to just above the composer, not under it */
+html:has(.composer) {
+  scroll-padding-bottom: 170px;
 }
 .notice {
   font-size: 0.9rem;
@@ -1695,4 +1755,30 @@ main > :nth-child(n + 5) {
   .meteor {
     display: none;
   }
+}
+
+.context .danger {
+  display: block;
+  margin-top: 26px;
+  padding: 6px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  background: none;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+.context .danger:hover {
+  text-decoration: underline;
+}
+/* level codes in mono, where 0 can't be mistaken for O */
+.lv {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+/* study header: title on the left, mode and session controls together on the right */
+.v-study main > .row:first-of-type > h1 {
+  margin-right: auto;
 }

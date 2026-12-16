@@ -348,3 +348,8 @@ Where the learner has to read and think, the sky steps back.
 - **Concept facts:** goals carry a ring that fills magenta once independently confirmed (with screen-reader text); misconceptions are small cards, "오해" struck through in faint ink and "바로잡기" in full ink.
 - **Forms:** fields are faint glass (4% white, 20% lilac border, 8px radius); multi-selects are framed lists whose chosen rows glow magenta; single selects use the browser's customizable select (`appearance: base-select`) so the open menu matches the app, falling back to the native menu elsewhere.
 - **Rail labels** are quiet serif words with a hairline, no dot, so the only dot in the rail marks where you are.
+- **Hierarchy over glare:** reading body is #d9d4e8 at 1.8 line height; section headings are 1.22rem, bold, near-white, with the magenta stroke hanging in the margin so heading, paragraph and sheet edge share one left line.
+- **Concept page** sits on the same near-opaque sheet as the study material, so orbit lines and stars never cross the text. Next and related concepts have their own section (이어서 볼 개념). Level codes are set in mono (L0, not "LO").
+- **Composer:** one compact bar that grows when you write and stays grown while it holds text; question tools on the left, 보내기 on the right. 보내기 is the only filled button on the study screen. New messages and the live reply scroll to just above the composer.
+- **Side panel:** 340–380px on a 94% surface; provenance and 자료 관리 are quiet meta text; 세션 삭제 sits apart at the foot.
+

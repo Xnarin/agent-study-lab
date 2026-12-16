@@ -203,7 +203,9 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
     <>
       <h3>학습 목표</h3>
       <p>
-        <strong>{c.evidence.level}</strong>　{c.evidence.covered.length}/
+        <strong className="lv">{c.evidence.level}</strong>
+        {" · "}
+        {c.evidence.covered.length}/
         {c.objectives.filter((o: Row) => o.required).length} 목표 독립 확인{" "}
         {c.evidence.needs_review && "· 재검토 필요"}
       </p>
@@ -264,8 +266,10 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
               <a href={r.url} target="_blank" rel="noopener noreferrer">
                 {r.title}
               </a>{" "}
-              · {r.provenance === "link_only" ? "링크만" : "직접 발췌"}{" "}
-              <a href={"#source/" + r.id}>자료 관리</a>
+              <small className="meta">
+                {r.provenance === "link_only" ? "링크만" : "직접 발췌"} ·{" "}
+                <a href={"#source/" + r.id}>자료 관리</a>
+              </small>
             </p>
           ))}
         </>
@@ -326,9 +330,10 @@ function App() {
       data.row_version > 1 &&
       data.status === "active"
     ) {
-      document
-        .querySelector(".message:last-of-type")
-        ?.scrollIntoView({ block: "nearest" });
+      // scroll-padding on the page keeps it clear of the sticky composer
+      [...document.querySelectorAll(".talk > .message")]
+        .pop()
+        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
   }, [ready, view, data.row_version, data.status]);
   useEffect(() => {
@@ -813,8 +818,11 @@ function App() {
               <>
                 <div className="row title">
                   <h1>{concept.title_ko}</h1>
-                  <span className="level">
-                    {concept.evidence.level}
+                  <span
+                    className="level"
+                    title="숙련도: 학습 근거로 계산한 단계 (L0–L4)"
+                  >
+                    숙련도 <b className="lv">{concept.evidence.level}</b>
                     {concept.evidence.needs_review && " · 재검토 필요"}
                   </span>
                 </div>
@@ -830,14 +838,17 @@ function App() {
                 <button onClick={() => start(id, "recall")}>떠올리기</button>
                 <RoadEdit key={id} c={concept} refresh={load} />
                 <Context c={concept} />
+                {concept.links.length > 0 && <h3>이어서 볼 개념</h3>}
                 {concept.links.map((l: Row) => (
-                  <p key={l.kind + l.id + l.source_id}>
-                    {l.kind === "related"
-                      ? "관련 개념"
-                      : l.source_id === id
-                        ? "다음 개념"
-                        : "선행 개념"}{" "}
-                    · <a href={"#concept/" + l.id}>{l.title_ko}</a>
+                  <p key={l.kind + l.id + l.source_id} className="link">
+                    <small>
+                      {l.kind === "related"
+                        ? "관련 개념"
+                        : l.source_id === id
+                          ? "다음 개념"
+                          : "선행 개념"}
+                    </small>
+                    <a href={"#concept/" + l.id}>{l.title_ko}</a>
                   </p>
                 ))}
                 <h2>누적 노트</h2>
@@ -1063,7 +1074,6 @@ function App() {
                     </button>
                   ) : (
                     <button
-                      className="primary"
                       disabled={busy || streaming}
                       onClick={() =>
                         run(async () => {
@@ -1224,7 +1234,17 @@ function App() {
                           refresh={load}
                         />
                       )}
-                    {streaming && <article aria-live="polite">{live}</article>}
+                    {streaming && (
+                      <section
+                        className="message assistant live"
+                        ref={(el) => el?.scrollIntoView({ block: "nearest" })}
+                      >
+                        <small>튜터 답변 중…</small>
+                        <article className="prose" aria-live="polite">
+                          {live}
+                        </article>
+                      </section>
+                    )}
                     {mock && cfg.native?.automatic_paused && (
                       <label>
                         <input
@@ -1267,6 +1287,36 @@ function App() {
                           onChange={(e) => setDraft(e.target.value)}
                         />
                         <div className="row">
+                          {concept && (
+                            <fieldset disabled={busy || streaming}>
+                              <button
+                                onClick={() => change("present_question")}
+                              >
+                                {data.pending
+                                  ? "다음 문제로 건너뛰기"
+                                  : data.mode === "interview"
+                                    ? "다음 면접 질문"
+                                    : data.mode === "deep_dive"
+                                      ? "다음 탐구 질문"
+                                      : "이해도 확인"}
+                              </button>
+                              {data.pending && (
+                                <>
+                                  <button onClick={() => change("hint")}>
+                                    힌트
+                                  </button>
+                                  <button onClick={() => change("reveal")}>
+                                    정답 보기
+                                  </button>
+                                  <button
+                                    onClick={() => change("disclose_help")}
+                                  >
+                                    다른 자료를 봤어요
+                                  </button>
+                                </>
+                              )}
+                            </fieldset>
+                          )}
                           {data.pending && (
                             <label>
                               <input
@@ -1285,32 +1335,6 @@ function App() {
                             보내기
                           </button>
                         </div>
-                        {concept && (
-                          <fieldset disabled={busy || streaming}>
-                            <button onClick={() => change("present_question")}>
-                              {data.pending
-                                ? "다음 문제로 건너뛰기"
-                                : data.mode === "interview"
-                                  ? "다음 면접 질문"
-                                  : data.mode === "deep_dive"
-                                    ? "다음 탐구 질문"
-                                    : "이해도 확인"}
-                            </button>
-                            {data.pending && (
-                              <>
-                                <button onClick={() => change("hint")}>
-                                  힌트
-                                </button>
-                                <button onClick={() => change("reveal")}>
-                                  정답 보기
-                                </button>
-                                <button onClick={() => change("disclose_help")}>
-                                  다른 자료를 봤어요
-                                </button>
-                              </>
-                            )}
-                          </fieldset>
-                        )}
                       </div>
                     )}
                   </div>

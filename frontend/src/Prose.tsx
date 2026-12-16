@@ -80,11 +80,12 @@ export function Prose({ text }: { text: string }) {
   return <>{out}</>;
 }
 
-// Source text is hard-wrapped mid-sentence; rejoin lines until a sentence ends.
+// Source text is hard-wrapped mid-sentence; rejoin lines, and start a new
+// paragraph where a line ended a sentence.
 const unwrap = (lines: string[]) =>
   lines.reduce(
     (acc, line, i) =>
-      i === 0 ? line : acc + (/[.!?:]$/.test(acc) ? "\n" : " ") + line,
+      i === 0 ? line : acc + (/[.!?:]$/.test(acc) ? "\n\n" : " ") + line,
     "",
   );
 
@@ -130,16 +131,6 @@ export function Material({ text }: { text: string }) {
           </section>
         );
       })}
-      {sources.length > 0 && (
-        <section className="sec">
-          <h3>참고 자료</h3>
-          <ul>
-            {sources.map((s, i) => (
-              <li key={i}>{s.replace(/ \(링크만\)$/, "")} · 링크만</li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }
