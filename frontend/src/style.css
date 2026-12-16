@@ -382,3 +382,28 @@ pre {
 aside nav a {
   padding-block: 7px;
 }
+
+.paper {
+  margin: 20px 0;
+  padding: 24px clamp(16px, 4vw, 46px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+}
+.paper h2 {
+  margin-top: 0;
+}
+.paper h3 {
+  color: var(--accent);
+  margin-top: 26px;
+}
+.paper p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.tabs a {
+  padding: 6px 10px;
+}
+.tabs [aria-current="date"] {
+  background: var(--soft);
+  font-weight: bold;
+}

@@ -381,3 +381,28 @@ def test_lab(server):
     click(p, "산출물 저장")
     link(p, "측정 기록")
     expect(p.get_by_text("result", exact=True)).to_be_visible()
+
+
+@pytest.mark.at("AT-37")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_velog(server):
+    p, _ = server
+    p.set_default_timeout(6000)
+    click(p, "학습 시작")
+    role(p, "textbox", "학습 입력").fill(
+        "프로세스와 스레드는 어떤 자원을 공유하는지 궁금합니다."
+    )
+    click(p, "보내기")
+    expect(
+        p.get_by_text("프로세스와 스레드는 어떤 자원을", exact=False)
+    ).to_be_visible()
+    link(p, "TIL")
+    click(p, "TIL 작성")
+    click(p, "Velog용 복사")
+    p.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    click(p, "태그 복사")
+    expect(p.get_by_text("복사했습니다.", exact=True)).to_be_visible()
+    assert "프로세스" in p.evaluate("navigator.clipboard.readText()")
+    with p.expect_download() as dl:
+        click(p, "다운로드")
+    assert "## 다룬 개념" in dl.value.path().read_text(encoding="utf8")

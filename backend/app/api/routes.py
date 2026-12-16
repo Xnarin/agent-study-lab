@@ -364,3 +364,42 @@ def install(app):
             return await run_in_threadpool(labs.artifact, data, filename)
         except ValueError, UnicodeError, AttributeError, TypeError:
             base.valid(False)
+
+    from backend.app.services import til
+
+    @app.get("/api/til")
+    def library_til(
+        start: str = "0001-01-01",
+        end: str = "9999-12-31",
+        cursor: int = 0,
+        limit: int = 50,
+    ):
+        return til.listing(start, end, cursor, limit)
+
+    @app.get("/api/til/{local_date}")
+    def til_detail(local_date: str):
+        return til.detail(local_date)
+
+    @app.post("/api/til/{local_date}/prepare")
+    def prepare_til(local_date: str, body: dict):
+        return til.prepare(local_date, body)
+
+    @app.patch("/api/til/{local_date}")
+    def edit_til(local_date: str, body: dict):
+        return til.prepare(local_date, body, True)
+
+    @app.post("/api/til/{local_date}/revisions/{revision}/accept")
+    def accept_til(local_date: str, revision: int):
+        return til.decide(local_date, revision, True)
+
+    @app.post("/api/til/{local_date}/revisions/{revision}/reject")
+    def reject_til(local_date: str, revision: int):
+        return til.decide(local_date, revision, False)
+
+    @app.get("/api/til/{local_date}/velog")
+    def velog(local_date: str):
+        return til.velog(local_date)
+
+    @app.post("/api/day/close")
+    def close_day(body: dict):
+        return til.close(body)

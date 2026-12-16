@@ -274,6 +274,7 @@ function DocumentText({ text }: { text: string }) {
   );
 }
 import { Labs, Attach } from "./Labs";
+import { Til } from "./Til";
 function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || "today");
   const [view, id, focus] = route.split("/");
@@ -485,6 +486,7 @@ function App() {
     ["review", "복습"],
     ["history", "학습 기록"],
     ["labs", "실습 기록"],
+    ["til", "TIL"],
     ["intake", "자료 가져오기"],
     ["roadmap", "로드맵"],
     ["progress", "진행도"],
@@ -617,6 +619,9 @@ function App() {
                 <pre>{data.content_text}</pre>
               </>
             )}
+            {view === "til" && (
+              <Til key={id} date={id} today={today.local_date} />
+            )}{" "}
             {view === "history" && (
               <>
                 <h1>학습 기록</h1>
@@ -872,7 +877,6 @@ function App() {
                 </label>
               </>
             )}
-
             {view === "study" && (
               <>
                 <div className="row">

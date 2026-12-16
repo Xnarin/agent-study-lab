@@ -3,7 +3,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from backend.app.db.seed import read
-from backend.app.db.store import encode, transaction
+from backend.app.db.store import encode, now, transaction
 from backend.app.domain.evidence import derive
 from backend.app.services import assessment, notes, reviews
 from backend.app.services.base import day, dev, page, provider, valid, visible
@@ -247,6 +247,7 @@ def today(budget):
         due = reviews.due_rows(db)[: budget // 5]
         return dict(
             resume=resume,
+            local_date=day(now(), db.settings()["timezone"]),
             recent=recent[:3],
             recommendation=rec,
             due=due,

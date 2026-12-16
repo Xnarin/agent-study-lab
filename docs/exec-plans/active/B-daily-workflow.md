@@ -6,7 +6,7 @@ Link experiments to concepts and prepare a safe daily learning log from the loca
 
 ## Progress
 - [x] 2026-12-16 13:07Z M1 실험·코딩·프로젝트·산출물 — AT-11 AT-42 AT-58 AT-82
-- [ ] M2 TIL 작성·버전·Velog 초안 — AT-29 AT-30 AT-31 AT-32 AT-37
+- [x] 2026-12-16 13:10Z M2 TIL 작성·버전·Velog 초안 — AT-29 AT-30 AT-31 AT-32 AT-37
 - [ ] M3 로컬 파일과 Git 발행 안전 검사 — AT-33 AT-34 AT-35 AT-54
 - [ ] M4 하루 마감·누락 처리·통합 검색 — AT-36 AT-60
 
@@ -41,3 +41,4 @@ B routes in backend/app/api, SQLite migration b, React components. Keep the pinn
 ## Artifacts and Notes
 - Started with clean branch and A1 on port 8877.
 - M1 AT-11 AT-42 AT-58 AT-82 — API·마이그레이션·구조 13개와 파일 첨부 Chromium 통과. 원본 링크 판별 한계는 계획에 기록
+- M2 AT-29 AT-30 AT-31 AT-32 AT-37 — API·구조 9개, Chromium 태그 복사·Markdown 다운로드 통과
