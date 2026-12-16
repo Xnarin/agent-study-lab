@@ -84,6 +84,16 @@ def load_question(db, cid, origin, q):
         version = max(version, old["content_version"] + int(changed))
     qid = key + "@" + str(version)
     db.put("questions", conflict="ignore", id=qid, content_version=version, **fields)
+    if (
+        old
+        and old["id"] != qid
+        and db.one(
+            "select id from review_cards where question_key=? and status='active'", key
+        )
+    ):
+        from backend.app.db.cards import create_card
+
+        create_card(db, db.get("questions", qid), replace=True)
     for oid in q["objectives"]:
         db.put(
             "question_objectives", conflict="ignore", question_id=qid, objective_id=oid

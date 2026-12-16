@@ -84,3 +84,17 @@ def install(app):
     @app.get("/api/notes/concepts/{concept_id}")
     def note(concept_id: str):
         return notes.notes(concept_id)
+
+    from backend.app.services import reviews
+
+    @app.get("/api/reviews/due")
+    def due(cursor: int = 0, limit: int = 50):
+        return reviews.due(cursor, limit)
+
+    @app.post("/api/reviews/{card_id}/answer")
+    def answer(card_id: str, body: dict):
+        return reviews.answer(card_id, body)
+
+    @app.post("/api/reviews/{card_id}/rate")
+    def rate(card_id: str, body: dict):
+        return reviews.rate(card_id, body)

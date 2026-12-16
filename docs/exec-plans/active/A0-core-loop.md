@@ -11,7 +11,7 @@ Study from Today, submit evidence once and revisit it in History, concept notes 
 - [x] 2026-12-16 08:24Z Sessions — 10 pytest and mypy passed. Restart browser flow and finish/rating replay remain for later milestones.
 - [x] 2026-12-16 08:27Z Assessment — API and domain checks passed. Fixed internal domain import after boundary test. Labels in UI still to verify.
 - [x] 2026-12-16 08:28Z Finish — pytest notes and evidence passed after using JSON arrays for evidence hashes.
-- [ ] Review
+- [x] 2026-12-16 08:30Z Review — scheduler failure rollback, card replacement and 2 browser checks passed. R-LRN-12 exception above.
 - [ ] Today and History
 - [ ] Exit
 
@@ -50,4 +50,7 @@ API §2 A0 rows. See AGENTS.md and lockfiles for versions.
 
 
 
+
+### Screen plan (2026-12-16)
+Ink #192f37, teal #00695d, paper #ffffff, margin #eff5f4, muted #526971. Malgun Gothic and system sans, left aligned. [library | focus page | optional context] over [card grid] for uninterrupted reading. Avoid calendar widgets and decorative stats. One strong accent on the learning action, notebook margin for evidence.
 
