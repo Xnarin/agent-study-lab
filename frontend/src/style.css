@@ -1,0 +1,409 @@
+:root {
+  font:
+    16px/1.65 "Malgun Gothic",
+    system-ui,
+    sans-serif;
+  color: #192f37;
+  --accent: #00695d;
+  --line: #d9e4e3;
+  --soft: #eff5f4;
+  --muted: #526971;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.35rem;
+  margin: 32px 0 12px;
+}
+h3 {
+  font-size: 1rem;
+  margin: 20px 0 10px;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  min-height: 100vh;
+}
+aside {
+  background: var(--soft);
+  padding: 36px 20px;
+  border-right: 1px solid var(--line);
+}
+aside h1 {
+  font-size: 1.16rem;
+  margin: 0 8px 38px;
+  color: var(--accent);
+}
+aside a {
+  display: block;
+  padding: 10px 14px;
+  color: #28484c;
+  text-decoration: none;
+  border-radius: 6px;
+}
+aside a[aria-current],
+aside a:hover {
+  background: #d7eae6;
+  color: #004d44;
+  font-weight: bold;
+}
+.recent {
+  border-top: 1px solid #c8dbd7;
+  margin-top: 40px;
+  font-size: 0.87rem;
+}
+.recent h3 {
+  padding-left: 14px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+main {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: 26px clamp(22px, 5vw, 76px) 100px;
+  overflow-wrap: anywhere;
+}
+header,
+.line,
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+  margin-bottom: 34px;
+}
+header strong {
+  color: var(--accent);
+}
+header strong:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+header .mock,
+[role="alert"] {
+  color: #984100;
+}
+[role="status"] {
+  padding: 12px;
+  background: var(--soft);
+}
+button,
+select,
+textarea,
+input,
+.button {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--accent);
+}
+button,
+.button,
+select {
+  display: inline-block;
+  font-size: 0.94rem;
+  font-weight: 600;
+  background: white;
+  border: 1px solid #b5c9c8;
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin: 4px 5px 4px 0;
+  cursor: pointer;
+  text-decoration: none;
+  max-width: 100%;
+}
+button:hover,
+.button:hover {
+  background: var(--soft);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary,
+[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.primary:hover,
+[aria-pressed="true"]:hover {
+  background: #005349;
+}
+:focus-visible {
+  outline: 3px solid #3362d4;
+  outline-offset: 3px;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.line {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.line span,
+small {
+  color: var(--muted);
+  font-size: 0.91rem;
+}
+.focus {
+  border-left: 4px solid var(--accent);
+  padding: 24px 30px;
+  margin: 32px 0 46px;
+  background: #f5f9f8;
+}
+.focus h2 {
+  font-size: 1.7rem;
+  margin: 12px 0 4px;
+}
+.focus p {
+  max-width: 60ch;
+  margin: 18px 0 24px;
+}
+.review {
+  max-width: 740px;
+  margin: auto;
+}
+.review h2 {
+  line-height: 1.65;
+}
+textarea,
+input[type="search"] {
+  width: 100%;
+  border: 1px solid #93aaa9;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 16px 0 8px;
+}
+textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+label {
+  display: block;
+  margin: 14px 0;
+}
+label select {
+  margin-left: 12px;
+}
+fieldset {
+  padding: 0;
+  margin: 8px 0;
+  border: 0;
+}
+fieldset button {
+  font-size: 0.88rem;
+  padding: 6px 10px;
+}
+details {
+  margin: 16px 0;
+}
+summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: bold;
+}
+article {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  margin: 8px 0;
+}
+.message {
+  margin: 18px 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.message small {
+  font-weight: bold;
+}
+.user,
+.question,
+.context[open] {
+  background: var(--soft);
+  padding: 17px;
+  border: 0;
+  border-radius: 6px;
+}
+.notice {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.study {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.study > div {
+  min-width: 0;
+  flex: 1;
+}
+.context {
+  font-size: 0.9rem;
+  max-width: 32%;
+}
+.composer {
+  position: static;
+  bottom: 0;
+  background: white;
+  padding: 6px 0 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 880px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    padding: 12px;
+  }
+  aside h1 {
+    margin: 4px 8px 12px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  aside a {
+    padding: 6px 9px;
+  }
+  .recent {
+    display: none;
+  }
+  .study {
+    display: block;
+  }
+  .context {
+    max-width: none;
+  }
+  .focus {
+    padding: 18px;
+  }
+  .composer {
+    position: static;
+  }
+  .line span {
+    font-size: 0.8rem;
+  }
+}
+input:not([type="checkbox"]) {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #93aaa9;
+  margin: 4px;
+}
+.danger {
+  color: #903318;
+}
+details > form {
+  border-left: 3px solid var(--line);
+  padding: 6px 16px;
+}
+article span {
+  overflow-wrap: anywhere;
+}
+.intake {
+  max-width: 740px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.tabs [aria-pressed="true"],
+button.primary {
+  color: white;
+  background: var(--accent);
+}
+.entry {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.entry > summary small {
+  color: var(--muted);
+  margin-left: 14px;
+}
+.journal {
+  max-width: 690px;
+  margin: 18px 0;
+  padding: 12px 20px 22px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+.journal label {
+  display: block;
+  margin: 10px 0 14px;
+}
+.journal :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  margin: 5px 0;
+  width: 100%;
+  min-width: 0;
+}
+.journal textarea {
+  min-height: 74px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+aside nav a {
+  padding-block: 7px;
+}
+
+.paper {
+  margin: 20px 0;
+  padding: 24px clamp(16px, 4vw, 46px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+}
+.paper h2 {
+  margin-top: 0;
+}
+.paper h3 {
+  color: var(--accent);
+  margin-top: 26px;
+}
+.paper p {
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.tabs a {
+  padding: 6px 10px;
+}
+.tabs [aria-current="date"] {
+  background: var(--soft);
+  font-weight: bold;
+}
