@@ -126,7 +126,7 @@ def compose(db, s, c, transcript, attempts, sources):
     return summary, note, evidence
 
 
-def finish_tx(db, sid, b):
+def finish_tx(db, sid, b, result=None):
     s = visible(db, "study_sessions", sid, True)
     if s["status"] == "completed":
         return stored(db, sid)
@@ -159,8 +159,8 @@ def finish_tx(db, sid, b):
         session_id=sid,
         revision=1,
         status="accepted",
-        generator=generator,
-        markdown=summary,
+        generator=generator if result or not s["is_mock"] else "template",
+        markdown=(result["markdown"] + "\n\n" if result else "") + summary,
         input_hash=signature,
     )
     link(db, "session_summary", id, evidence)
@@ -226,12 +226,42 @@ def finish(sid, data):
                 "select id from attempts where session_id=? and is_mock and evaluation_state='pending'",
                 sid,
             )
+        from backend.app.services import calls, gate
+
+        if not s["is_mock"]:
+            return
         if s["mode"] == "interview":
             for a in pending:
+                with transaction() as db:
+                    if gate.paused(db):
+                        return
                 assessment.evaluate(a["id"])
+        with transaction() as db:
+            if gate.paused(db):
+                return
+            payload = dict(
+                concept_ids=[
+                    r["concept_id"]
+                    for r in db.rows(
+                        "select concept_id from session_concepts where session_id=?",
+                        sid,
+                    )
+                ],
+                messages=[m["body"] for m in sessions.messages(db, sid)],
+            )
+        try:
+            return calls.structured(
+                "summarize_session", sid, payload, data.get("summary_fixture")
+            )[0]
+        except calls.Failure:
+            return None
 
     return prepared(
-        "finish", sid, data, prepare, lambda db, _: finish_tx(db, sid, data)
+        "finish",
+        sid,
+        data,
+        prepare,
+        lambda db, result: finish_tx(db, sid, data, result),
     )
 
 

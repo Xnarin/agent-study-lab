@@ -52,10 +52,12 @@ def api(db, monkeypatch):
 
     from fastapi.testclient import TestClient
 
-    from backend.app.main import PORT, app
+    from backend.app.main import PORT, TOKEN, app
 
     url = f"http://127.0.0.1:{PORT}"
-    client = TestClient(app, base_url=url, headers={"Origin": url})
+    client = TestClient(
+        app, base_url=url, headers={"Origin": url, "X-ASL-Token": TOKEN}
+    )
     monkeypatch.setenv("ASL_DEV", "1")
     monkeypatch.setenv("ASL_PROVIDER", "offline")
 

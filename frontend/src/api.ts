@@ -6,7 +6,12 @@ export async function api(
 ): Promise<Row> {
   const response = await fetch("/api/" + path, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "X-ASL-Token":
+        document.querySelector<HTMLMetaElement>('meta[name="asl-token"]')
+          ?.content ?? "",
+      "Content-Type": "application/json",
+    },
     body: data
       ? JSON.stringify(
           method === "POST"

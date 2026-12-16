@@ -170,7 +170,7 @@ def create(db, data):
     pause(db)
     kind = provider(db)
     valid(
-        kind in ("offline", "mock")
+        kind in ("offline", "mock", "bridge")
         and mode in ("learn", "free", "recall", "interview", "deep_dive", "practice")
     )
     sid = db.put(
@@ -203,6 +203,13 @@ def create(db, data):
         )
     else:
         enter(db, sid, cid, mode)
+    if kind == "bridge":
+        add(
+            db,
+            sid,
+            "notice",
+            "Bridge 및 자료 가져오기에서 프롬프트를 복사하고 결과를 붙여넣으세요.",
+        )
     if kind == "offline":
         add(db, sid, "notice", NOTICE)
     return db.get("study_sessions", sid)
@@ -331,7 +338,16 @@ def submit(sid, data, tasks, retry=None):
                 aid = assessment.attempt(db, s, mid, qid, body, m, messages(db, sid))
         rid = b["request_id"]
         tid = None
-        if s["is_mock"]:
+        from backend.app.services.gate import paused
+
+        if s["is_mock"] and paused(db) and b.get("continue_once") is not True:
+            add(
+                db,
+                sid,
+                "notice",
+                "일일 한도로 자동 호출을 멈췄습니다. 입력은 저장했습니다.",
+            )
+        elif s["is_mock"]:
             tid = db.put(
                 "turn_requests",
                 id=uid("trn"),
@@ -395,7 +411,12 @@ def stream_reply(sid, tid, rid, fixture, aid, evaluation_fixture):
                 else:
                     db.update("session_messages", mid, body=body)
         if aid and body.strip():
-            assessment.evaluate(aid, evaluation_fixture)
+            from backend.app.services.gate import paused
+
+            with transaction() as db:
+                skip = paused(db)
+            if not skip:
+                assessment.evaluate(aid, evaluation_fixture)
         if not body.strip():
             raise Failure("invalid_output")
     except Failure as exc:

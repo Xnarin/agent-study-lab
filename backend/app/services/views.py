@@ -29,7 +29,7 @@ def settings(changes=None):
             valid(changes.get("default_time_budget_minutes", 25) in (25, 50, 90))
             valid(isinstance(changes.get("self_assessment_prompt", True), bool))
             kind = changes.get("provider", "offline")
-            valid(kind == "offline" or (kind == "mock" and dev()))
+            valid(kind in ("offline", "bridge") or (kind == "mock" and dev()))
             for k, v in changes.items():
                 db.put("settings", conflict="key", key=k, value_json=encode(v))
         return dict(
@@ -52,7 +52,7 @@ def providers():
             ("offline", True, None),
             ("mock", dev(), "개발 환경 전용"),
             ("native", False, "미검증"),
-            ("bridge", False, "A1 예정"),
+            ("bridge", True, None),
         ]
     ]
 

@@ -256,3 +256,19 @@ def install(app):
     @app.get("/api/progress")
     def progress():
         return library.progress()
+
+    from backend.app.services import gate
+
+    app.get("/api/models")(gate.models)
+    app.get("/api/auth/native/status")(gate.status)
+    app.get("/api/auth/native/callback")(gate.unavailable)
+    app.post("/api/auth/native/start")(gate.unavailable)
+    app.post("/api/auth/native/disconnect")(gate.unavailable)
+
+    @app.post("/api/attempts/{attempt_id}/evaluate")
+    def evaluate(attempt_id: str, body: dict):
+        return gate.evaluate(body, attempt_id)
+
+    @app.post("/api/evaluations/run-pending")
+    def batch(body: dict):
+        return gate.evaluate(body)

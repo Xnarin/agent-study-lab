@@ -10,7 +10,7 @@ Extend the Offline loop with manual imports, editable evidence and discovery. Ke
 - [x] 2026-12-16 12:31Z M3 심층 탐구·실습·면접·진단
 - [x] 2026-12-16 12:33Z M4 정정·삭제·노트 버전
 - [x] 2026-12-16 12:37Z M5 개념·로드맵·진행도·검색
-- [ ] M6 세션 토큰·제공자 설정
+- [x] 2026-12-16 12:44Z M6 세션 토큰·제공자 설정
 - [ ] M7 Mock 평가와 전체 검증
 
 ## Surprises & Discoveries
@@ -47,3 +47,4 @@ API §2 through A1, existing pinned stack. Same editor layout, left navigation a
 - 2026-12-16 Codex — AT-25 includes note deletion but API §2 defines only PATCH and accept/reject for notes. Keep immutable history, defer deletion and propose an explicit tombstone revision and DELETE route. R-SRC-02 and R-DATA-14 provide no seed-source tombstone. User-added sources delete permanently, deleted seed sources return on reload. Propose a seed exclusion flag. Card warnings derive from source/note changes without rewriting immutable questions.
 - M4 AT-10 AT-25 AT-51 AT-70 — API·구조 11개·삭제 확인 창 통과. 노트 삭제 명세 보류
 - M5 AT-24 AT-65 AT-66 AT-67 AT-68 AT-69 — 검색·시드·진행도·구조 12개와 Chromium 통과
+- M6 AT-71 AT-75 AT-46 AT-56 — API·구조 12개와 Chromium 한도·재시작 통과

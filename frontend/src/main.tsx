@@ -22,6 +22,75 @@ const group = (rows: Row[], key: string) =>
     name: k,
     rows: rows.filter((r) => r[key] === k),
   }));
+function Pending({
+  attempts,
+  refresh,
+}: {
+  attempts: Row[];
+  refresh: () => Promise<void>;
+}) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [report, setReport] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = attempts.filter((a) =>
+    ["pending", "failed"].includes(a.evaluation_state),
+  );
+  async function evaluate() {
+    setBusy(true);
+    try {
+      const r = await api("evaluations/run-pending", { attempt_ids: selected });
+      setReport(
+        r.items
+          .map(
+            (a: Row, i: number) =>
+              i +
+              1 +
+              "번 " +
+              (a.error ??
+                (a.evaluation_state === "evaluated"
+                  ? "평가 완료"
+                  : "평가 실패")),
+          )
+          .join(" · "),
+      );
+      setSelected([]);
+      await refresh();
+    } catch (e) {
+      setReport(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      {pending.length > 0 && (
+        <details>
+          <summary>대기 답변 모의 평가 ({pending.length})</summary>
+          {pending.map((a) => (
+            <label key={a.id}>
+              <input
+                type="checkbox"
+                checked={selected.includes(a.id)}
+                onChange={(e) =>
+                  setSelected(
+                    e.target.checked
+                      ? [...selected, a.id]
+                      : selected.filter((x) => x !== a.id),
+                  )
+                }
+              />
+              {a.answer_text}
+            </label>
+          ))}
+          <button disabled={busy || !selected.length} onClick={evaluate}>
+            선택한 답변 평가
+          </button>
+        </details>
+      )}
+      {report && <p role="status">{report}</p>}
+    </>
+  );
+}
 const provider = (mock: boolean) => (mock ? "모의(Mock)" : "오프라인");
 function Budget({
   value,
@@ -232,6 +301,7 @@ function App() {
   const [budget, setBudget] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [once, setOnce] = useState(false);
   const [draft, setDraft] = useState("");
   const [submit, setSubmit] = useState(true);
   const [toast, setToast] = useState("");
@@ -254,6 +324,7 @@ function App() {
       if (location.hash !== "#today") setToast("");
       setRoute(location.hash.slice(1) || "today");
       setReady(false);
+      setOnce(false);
       setDraft("");
       setQuery("");
       setError("");
@@ -264,12 +335,13 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   async function load() {
-    const [settings, home] = await Promise.all([
+    const [settings, native, home] = await Promise.all([
       api("settings"),
+      api("auth/native/status"),
       api("today" + (budget ? "?budget=" + budget : "")),
     ]);
     if ((location.hash.slice(1) || "today") !== route) return;
-    setCfg(settings);
+    setCfg({ ...settings, native });
     setToday(home);
     if (view === "study") {
       const s = await api(
@@ -384,9 +456,11 @@ function App() {
     return run(async () => {
       await api(path + "/turns", {
         body: draft,
+        continue_once: once,
         expected_row_version: data.row_version,
         answer_to_question_id: submit ? data.pending?.question_id : undefined,
       });
+      setOnce(false);
       setDraft("");
       await load();
     });
@@ -394,7 +468,7 @@ function App() {
   function save(fields: Row) {
     return run(async () => {
       const settings = await api("settings", fields, "PATCH");
-      setCfg(settings);
+      setCfg({ ...settings, native: await api("auth/native/status") });
       if (fields.default_time_budget_minutes)
         setBudget(fields.default_time_budget_minutes);
     });
@@ -449,7 +523,11 @@ function App() {
             {nav.find((n) => n[0] === view)?.[1] ||
               (view === "study" ? "학습" : "개념 노트")}
           </span>
-          <strong className={mock ? "mock" : ""}>{provider(mock)}</strong>
+          <strong className={mock ? "mock" : ""}>
+            {(view === "study" ? data.provider_kind : cfg.provider) === "bridge"
+              ? "Bridge"
+              : provider(mock)}
+          </strong>
         </header>
         {error && <p role="alert">{error}</p>}
         {ready && (
@@ -711,12 +789,35 @@ function App() {
                     onChange={(e) => save({ provider: e.target.value })}
                   >
                     <option value="offline">오프라인</option>
+                    <option value="bridge">Bridge · 직접 가져오기</option>
+                    <option disabled value="native">
+                      Native · 미검증
+                    </option>
                     {cfg.mock_enabled && (
                       <option value="mock">모의(Mock)</option>
                     )}
                   </select>
                 </label>
-                <p>Native 미검증 · Bridge 연결 전</p>
+                <h3>Native 연결 전 확인</h3>
+                <p>
+                  실제 계정은 미검증 상태입니다.{" "}
+                  {cfg.native?.mock_verified &&
+                    "검증 완료 모의(Mock) 환경입니다."}
+                </p>
+                <label>
+                  <input type="checkbox" /> ChatGPT 설정에서 추가 크레딧 사용과
+                  자동 구매를 끌 수 있다면 껐습니다.
+                </label>
+                <label>
+                  <input type="checkbox" /> 개발 에이전트와 튜터가 사용 한도를
+                  공유함을 확인했습니다.
+                </label>
+                <p>
+                  일일 호출 기준 {cfg.native?.budget}회 ·{" "}
+                  {cfg.native?.automatic_paused
+                    ? "자동 호출 중지"
+                    : "한도 도달 시 자동 호출 중지"}
+                </p>
                 <label>
                   시간대
                   <select
@@ -817,7 +918,7 @@ function App() {
                   )}
                 </div>
                 {!streaming && (
-                  <details>
+                  <details open={data.provider_kind === "bridge"}>
                     <summary>Bridge 및 자료 가져오기</summary>
                     <Intake key={id} study={data} refresh={load} />
                   </details>
@@ -915,6 +1016,26 @@ function App() {
                                   <summary>기대 답변과 채점 기준</summary>
                                   <p>{a.expected_answer_ko}</p>
                                   <Checklist attempt={a} refresh={load} />
+                                  {mock &&
+                                    cfg.native?.mock_verified &&
+                                    ["failed", "pending"].includes(
+                                      a.evaluation_state,
+                                    ) &&
+                                    data.mode !== "interview" && (
+                                      <button
+                                        onClick={() =>
+                                          run(async () => {
+                                            await api(
+                                              "attempts/" + a.id + "/evaluate",
+                                              {},
+                                            );
+                                            await load();
+                                          })
+                                        }
+                                      >
+                                        모의 평가 실행
+                                      </button>
+                                    )}
                                   {a.evaluation_state === "pending" && (
                                     <button
                                       onClick={() =>
@@ -937,10 +1058,33 @@ function App() {
                         </section>
                       );
                     })}
+                    {!streaming &&
+                      mock &&
+                      cfg.native?.mock_verified &&
+                      (data.mode !== "interview" ||
+                        data.status === "completed") && (
+                        <Pending
+                          key={id}
+                          attempts={data.attempts}
+                          refresh={load}
+                        />
+                      )}
                     {streaming && <article aria-live="polite">{live}</article>}
+                    {mock && cfg.native?.automatic_paused && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={once}
+                          onChange={(e) => setOnce(e.target.checked)}
+                        />{" "}
+                        자동 호출 중지 · 다음 메시지만 모의 응답 요청
+                      </label>
+                    )}
                     {turn?.error_code && (
                       <p role="alert">
-                        응답이 중간에 끊겼습니다 · {turn.error_code}{" "}
+                        응답이 중간에 끊겼습니다. 입력을 저장했습니다.
+                        오프라인으로 계속하거나 Bridge를 이용하세요. ·{" "}
+                        {turn.error_code}{" "}
                         {active && (
                           <button
                             onClick={() =>

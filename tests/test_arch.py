@@ -90,15 +90,7 @@ def test_enums():
 
 def test_routes():
     spec = Path("docs/API.md").read_text(encoding="utf8")
-    expected = set(re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A0 \|", spec))
-    expected.update(
-        (m, path)
-        for m, path in re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A1 \|", spec)
-        if re.match(
-            r"/api/(bridge|intake|sources|notes|attempts/[^/]+(?:/corrections)?$|sessions|reviews|questions|concepts|search|progress)",
-            path,
-        )
-    )
+    expected = set(re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A[01] \|", spec))
     actual = {(m, r.path) for r in app.routes for m in getattr(r, "methods", [])}
     assert actual == expected, "R-API-01 remove undocumented routes"
 

@@ -232,7 +232,10 @@ def test_restart(server):
     path = origin + "/api/sessions/" + p.url.split("/")[-1]
     post = p.request.post(
         path + "/turns",
-        headers={"Origin": origin},
+        headers={
+            "Origin": origin,
+            "X-ASL-Token": p.locator('meta[name="asl-token"]').get_attribute("content"),
+        },
         data=dict(
             body="재시작 테스트",
             request_id=str(uuid.uuid4()),
@@ -336,3 +339,22 @@ def test_discover(server):
     for h in ("학습 목표", "답변 기록", "누적 노트", "복습 카드", "관련 학습"):
         expect(role(p, "heading", h)).to_be_visible()
     expect(p.get_by_text("버전 1", exact=False).first).to_be_visible()
+
+
+@pytest.mark.at("AT-75")
+def test_budget(server, monkeypatch):
+    p, restart = server
+    link(p, "설정")
+    expect(p.locator("option[value=native]")).to_be_disabled()
+    expect(p.get_by_text("추가 크레딧", exact=False)).to_be_visible()
+    monkeypatch.setenv("ASL_MOCK_VERIFIED", "1")
+    monkeypatch.setenv("ASL_MOCK_BUDGET", "0")
+    restart()
+    p.reload()
+    expect(p.get_by_text("검증 완료 모의(Mock)", exact=False)).to_be_visible()
+    link(p, "오늘")
+    click(p, "자유 질문")
+    role(p, "textbox", "학습 입력").fill("한도 확인")
+    click(p, "보내기")
+    expect(p.get_by_text("일일 한도로", exact=False)).to_be_visible()
+    expect(p.get_by_text("한도 확인", exact=True)).to_be_visible()

@@ -31,7 +31,11 @@ def dev():
 
 
 def provider(db):
-    return os.getenv("ASL_PROVIDER", db.settings()["provider"]) if dev() else "offline"
+    return (
+        os.getenv("ASL_PROVIDER", db.settings()["provider"])
+        if dev()
+        else ("bridge" if db.settings()["provider"] == "bridge" else "offline")
+    )
 
 
 def visible(db, table, id, mock=False):
