@@ -4,7 +4,7 @@
 > Visual style and component choices are the implementer's decision within these rules.
 
 ## 1. Principles
-Desktop first, quiet editor-like style, Korean UI, light/dark optional, no decorative dashboards. On a normal day only Today, Study and Review are needed; every other screen is a view of the same records.
+Desktop first, Korean UI. Visual direction is a calm observatory: deep navy ground, gold serif headings, thin lines; the only decoration that carries data is the concept constellation map (§6). No HUD costume or decorative dashboards; body text stays at readable contrast. On a normal day only Today, Study and Review are needed; every other screen is a view of the same records.
 
 - **R-UX-01** · MUST · A0 · F02 — Keyboard navigation with visible focus, labeled controls (Playwright locates them by role and accessible name), readable contrast, layout that reflows on narrow windows. Localhost only; no phone access implied.
 - **R-UX-02** · MUST · A0 · F24 — Provider and integration states are shown as observed (`오프라인`, `Bridge`, `연결됨(검증 완료)`, `미검증`, `모의(Mock)`); a Mock badge is always visible when Mock is active.
@@ -12,14 +12,16 @@ Desktop first, quiet editor-like style, Korean UI, light/dark optional, no decor
 
 ## 2. Navigation
 ```
-Study Lab                         [통합 검색 Ctrl+K]   (A1)
-WORKSPACE   Today · Study · Review · Interview(A1)
-LIBRARY     Knowledge(A0 minimal) · History · Labs(B) · TIL(B)
-INSIGHTS    Roadmap(A1) · Progress(A1)
-RECENT      last 3 sessions
-            Settings
+Agent Study Lab
+[통합 검색 Ctrl+K]   (A1)
+[학습 이어가기]       (only if a resumable session exists)
+학습   오늘 · 복습
+기록   학습 기록 · 실습 기록(B) · TIL(B)
+지식   개념 지도(A1) · 진행도(A1) · 자료 가져오기(A1)
+최근   last 3 sessions
+설정   (pinned to the bottom of the rail)
 ```
-Interview opens Study in `interview` mode. The search shortcut is ignored while typing in a text field.
+Study is entered from Today, the concept map or a concept page; interview mode is a mode of Study. `#library` and `#roadmap` open the same 개념 지도 screen. The search shortcut is ignored while typing in a text field.
 
 ## 3. Today
 ```
@@ -37,11 +39,12 @@ Interview opens Study in `interview` mode. The search shortcut is ignored while 
 ## 4. Study
 ```
 Topic · mode [learn ▾] · 제공자 배지            [일시 중지] [학습 종료]
-Conversation                               | Context (collapsible)
+Conversation                               | Context (side panel; below on narrow windows)
  - reference / tutor / learner messages    |  objectives + evidence status
  - question card (pending)                 |  prior session summary
                                            |  sources (provenance), misconceptions*
 [입력창]  [☑ 답변으로 제출]  [보내기]         |  * shown after an attempt in recall
+                                           |  session tools: Bridge/자료, linked concepts, 세션 삭제
 [이해도 확인] [힌트] [정답 보기] [다른 자료를 봤어요] [ChatGPT에서 공부 (A1)] [+ 자료/코드 (A1)]
 ```
 - **R-UX-05** · MUST · A0 · F06 — While a question is pending, `답변으로 제출` is on by default; turning it off sends a normal message (e.g. a side question). Hint and reveal ask for no confirmation but are labeled `도움 받음` on the attempt afterwards.
@@ -57,7 +60,7 @@ Conversation                               | Context (collapsible)
 - Knowledge concept page (A0 minimal → A1 full): level and per-objective coverage with evaluator labels, current note (revisions, stale badge), sources with provenance, misconceptions seen, attempts, cards, linked sessions; B adds labs and TIL dates.
 - History: sessions grouped by local date; filters (A1) mode/concept/date; open shows original order with origin labels (`앱`, `Bridge 가져옴`, `모의`), assistance and evaluator labels; paused sessions `이어서`, completed sessions `이어서 새 세션`.
 - **R-UX-11** · MUST · A1 · F29 — Search (Ctrl+K) shows grouped results (개념, 대화, 노트, 요약, 자료; B: 실습, TIL) with date and highlighted snippet; Enter opens the original; empty query shows recent items.
-- Roadmap (A1): track tree with priority, detail level, prerequisite hints, level badge; edit priority/aliases/archive; add concept.
+- 개념 지도 (A1; replaces the separate concept picker and Roadmap): a constellation map with one cell per track, one star per concept in study order (size = priority, brightness = level L0–L4, line = study order), then the searchable list grouped by track with priority, detail level, prerequisite hints, level and `{개념} 학습 시작`, then the edit forms (priority/aliases/archive, add concept). The map is a visual summary and not focusable; the list is the keyboard path. Search dims non-matching stars.
 - Progress (A1): counts with denominators, assisted vs independent, delayed recall, recurring misconceptions; each number links to its records.
 
 ## 7. Labs, TIL, Settings (B)

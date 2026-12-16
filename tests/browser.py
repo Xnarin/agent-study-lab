@@ -46,7 +46,7 @@ def server(db_path, request):
         restart()
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            page = browser.new_page()
+            page = browser.new_page(reduced_motion="reduce")
             page.goto(url)
             yield page, restart
             browser.close()
@@ -184,6 +184,34 @@ def test_loop(server):
     expect(role(p, "heading", "기대 답변")).to_be_visible()
     click(p, "3 보통 · 생각한 뒤 기억함")
     expect(role(p, "textbox", "복습 답변")).to_be_visible()
+
+
+@pytest.mark.at("AT-72")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_diagram(server):
+    p, _ = server
+    click(p, "학습 시작")
+    text = role(p, "textbox", "학습 입력")
+    text.fill(
+        "```mermaid\n"
+        "graph TD\n"
+        "  P[프로세스] --> T1[스레드 하나]\n"
+        '  P --> X["<img src=x onerror=window.bad=1>"]\n'
+        '  click P "javascript:window.bad=1"\n'
+        "```"
+    )
+    click(p, "보내기")
+    chart = p.locator("article svg[role=img]")
+    expect(chart).to_be_visible()
+    expect(chart).to_contain_text("스레드 하나")
+    expect(p.locator("article img,article script,article foreignObject")).to_have_count(
+        0
+    )
+    chart.click()
+    assert p.evaluate("window.bad") is None
+    text.fill("```mermaid\nthis is not a diagram\n```")
+    click(p, "보내기")
+    expect(p.get_by_text("그릴 수 없어 코드로 보여 줘요", exact=False)).to_be_visible()
 
 
 @pytest.mark.at("AT-02", "AT-45")
@@ -336,7 +364,8 @@ def test_discover(server):
     p.get_by_role("main").get_by_role("link").first.click()
     expect(p.get_by_text("학습 요약", exact=True)).to_be_visible()
     p.get_by_role("heading", name="프로세스와 스레드").get_by_role("link").click()
-    for h in ("학습 목표", "답변 기록", "누적 노트", "복습 카드", "관련 학습"):
+    # "답변 기록" exists only on the concept page: wait for it before the rest
+    for h in ("답변 기록", "학습 목표", "누적 노트", "복습 카드", "관련 학습"):
         expect(role(p, "heading", h)).to_be_visible()
     expect(p.get_by_text("버전 1", exact=False).first).to_be_visible()
 
@@ -463,7 +492,7 @@ def test_full_day(server, tmp_path):
     )
     assert len(list((root / "til").rglob("*.md"))) == 1
     assert len(p.request.get(p.url.split("/#")[0] + "/api/til").json()["items"]) == 1
-    link(p, "개념 찾기")
+    link(p, "개념 지도")
     p.get_by_role("main").get_by_role(
         "link", name="프로세스와 스레드", exact=True
     ).click()
