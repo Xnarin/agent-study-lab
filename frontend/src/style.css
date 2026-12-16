@@ -1226,7 +1226,6 @@ html:has(.composer) {
 /* ---------- review, logs, TIL ---------- */
 .review {
   max-width: 760px;
-  margin: auto;
 }
 .review h2 {
   line-height: 1.65;
@@ -1807,4 +1806,40 @@ main > :nth-child(n + 5) {
   margin-left: 12px;
   padding-left: 12px;
   border-left: 1px solid var(--line-strong);
+}
+/* concept list: one fold per track, concepts as a two-column card grid */
+details.track {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+details.track > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px 4px;
+}
+details.track > summary h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+details.track > summary small {
+  color: var(--faint);
+  font-size: 0.85rem;
+}
+details.track .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 10px;
+  padding: 2px 0 20px;
+}
+details.track .line {
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(10, 9, 22, 0.72);
+}
+details.track .line small {
+  font-size: 0.82rem;
 }

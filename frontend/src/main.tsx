@@ -795,32 +795,56 @@ function App() {
                       .includes(query.toLowerCase()),
                   ),
                   "track",
-                ).map((g) => (
-                  <section key={g.name}>
-                    <h2>{g.name}</h2>
-                    {g.rows.map((c) => (
-                      <div className="line" key={c.id}>
-                        <div>
-                          <a href={"#concept/" + c.id}>{c.title_ko}</a>
-                          <br />
-                          <small>
-                            {c.evidence && c.evidence.level + " · "}
-                            {c.effective} ·{" "}
-                            {c.detail_level === "outline" ? "개요" : "상세"}
-                            {c.missing.length > 0 &&
-                              " · 먼저 살펴보면 좋아요 — " +
-                                c.missing.join(", ")}
-                          </small>
+                ).map((g, i, all) => (
+                  // one fold per track: open while searching, for tracks
+                  // already begun, or the first track when nothing is begun
+                  <details
+                    key={g.name}
+                    className="track"
+                    open={
+                      !!query ||
+                      g.rows.some((c) => c.studied) ||
+                      (i === 0 &&
+                        !all.some((x) => x.rows.some((c) => c.studied)))
+                    }
+                  >
+                    <summary>
+                      <h2>{g.name}</h2>
+                      <small>
+                        {g.rows.filter((c) => c.studied).length}/{g.rows.length}{" "}
+                        학습
+                      </small>
+                    </summary>
+                    <div className="cards">
+                      {g.rows.map((c) => (
+                        <div className="line" key={c.id}>
+                          <div>
+                            <a href={"#concept/" + c.id}>{c.title_ko}</a>
+                            <br />
+                            <small>
+                              {c.evidence && (
+                                <>
+                                  <b className="lv">{c.evidence.level}</b>{" "}
+                                  ·{" "}
+                                </>
+                              )}
+                              {c.effective} ·{" "}
+                              {c.detail_level === "outline" ? "개요" : "상세"}
+                              {c.missing.length > 0 &&
+                                " · 먼저 살펴보면 좋아요 — " +
+                                  c.missing.join(", ")}
+                            </small>
+                          </div>
+                          <button
+                            aria-label={c.title_ko + " 학습 시작"}
+                            onClick={() => start(c.id)}
+                          >
+                            학습 시작
+                          </button>
                         </div>
-                        <button
-                          aria-label={c.title_ko + " 학습 시작"}
-                          onClick={() => start(c.id)}
-                        >
-                          학습 시작
-                        </button>
-                      </div>
-                    ))}
-                  </section>
+                      ))}
+                    </div>
+                  </details>
                 ))}
                 <RoadEdit list={list} refresh={load} />
               </>
