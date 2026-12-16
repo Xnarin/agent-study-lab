@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { Diagram } from "./Diagram";
 
 /** Renders plain or lightly marked-up text as readable blocks: paragraphs,
  *  "#" headings, "-"/"1." lists and ``` code fences (a ```mermaid fence is
- *  shown as diagram source). Everything stays text; HTML is never parsed. */
+ *  drawn as a diagram by Mermaid in strict mode). Text is never parsed as HTML. */
 export function Prose({ text }: { text: string }) {
   const out: ReactNode[] = [];
   let para: string[] = [];
@@ -29,18 +30,18 @@ export function Prose({ text }: { text: string }) {
   for (const line of text.split("\n")) {
     if (code) {
       if (/^```/.test(line)) {
-        const diagram = code.lang === "mermaid";
+        const body = code.lines.join("\n");
         out.push(
-          <figure key={key()} className={diagram ? "code diagram" : "code"}>
-            {(diagram || code.lang) && (
-              <figcaption>
-                {diagram ? "다이어그램 (Mermaid)" : code.lang}
-              </figcaption>
-            )}
-            <pre>
-              <code>{code.lines.join("\n")}</code>
-            </pre>
-          </figure>,
+          code.lang === "mermaid" ? (
+            <Diagram key={key()} code={body} />
+          ) : (
+            <figure key={key()} className="code">
+              {code.lang && <figcaption>{code.lang}</figcaption>}
+              <pre>
+                <code>{body}</code>
+              </pre>
+            </figure>
+          ),
         );
         code = null;
       } else code.lines.push(line);

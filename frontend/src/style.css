@@ -1033,6 +1033,39 @@ figure.code pre {
 }
 figure.diagram {
   border-color: rgba(214, 108, 255, 0.3);
+  background:
+    radial-gradient(
+      80% 70% at 50% 40%,
+      rgba(120, 60, 210, 0.12),
+      transparent 75%
+    ),
+    #07060f;
+}
+figure.diagram figcaption {
+  font: 600 0.8rem var(--sans);
+  letter-spacing: 0;
+}
+figure.diagram .chart {
+  display: flex;
+  justify-content: center;
+  padding: 22px 18px 14px;
+  overflow-x: auto;
+}
+figure.diagram .chart[hidden] {
+  display: none;
+}
+figure.diagram .chart svg {
+  max-width: 100%;
+  height: auto;
+}
+figure.diagram details {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+figure.diagram summary {
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  color: var(--faint);
 }
 .sr-only {
   position: absolute;

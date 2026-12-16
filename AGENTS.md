@@ -60,4 +60,4 @@ The dev-only ASL_MOCK_VERIFIED=1 and ASL_MOCK_BUDGET simulate verified status an
 
 ## Pinned versions
 Windows 11, Python 3.14.6, Node 24.18.0, npm 11.16.0. SQLite 3.50.4 FTS5 trigram OK, WinVaultKeyring available, Korean workspace path OK, Git 2.55.0, gh 2.96.0 present.
-FastAPI 0.168.1, SQLAlchemy 2.1.10, Alembic 1.20.1, fsrs 6.3.4, Playwright 1.66.0, Ruff 0.17.7, mypy 2.4.1, React 19.3.1, TypeScript 7.0.2, Vite 8.4.4, Prettier 3.10.3. Full pins in requirements.lock and frontend/package-lock.json.
+FastAPI 0.168.1, SQLAlchemy 2.1.10, Alembic 1.20.1, fsrs 6.3.4, Playwright 1.66.0, Ruff 0.17.7, mypy 2.4.1, React 19.3.1, TypeScript 7.0.2, Vite 8.4.4, Prettier 3.10.3, Mermaid 12.4.1 (loaded only when a diagram block appears). Full pins in requirements.lock and frontend/package-lock.json.
