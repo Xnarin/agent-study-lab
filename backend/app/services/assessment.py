@@ -29,6 +29,10 @@ def attempt(db, s, mid, qid, body, presentation, transcript):
     )["t"]
     tz = db.settings()["timezone"]
     earlier = prior and day(prior, tz) < day(now(), tz)
+    from backend.app.db.cards import create_card
+
+    if not s["is_mock"]:
+        create_card(db, db.get("questions", qid))
     return db.put(
         "attempts",
         id=uid("att"),

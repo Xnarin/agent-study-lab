@@ -10,7 +10,7 @@ Study from Today, submit evidence once and revisit it in History, concept notes 
 - [x] 2026-12-16 08:22Z Schema — migrate, seed and 8 pytest passed on disposable SQLite
 - [x] 2026-12-16 08:24Z Sessions — 10 pytest and mypy passed. Restart browser flow and finish/rating replay remain for later milestones.
 - [x] 2026-12-16 08:27Z Assessment — API and domain checks passed. Fixed internal domain import after boundary test. Labels in UI still to verify.
-- [ ] Finish
+- [x] 2026-12-16 08:28Z Finish — pytest notes and evidence passed after using JSON arrays for evidence hashes.
 - [ ] Review
 - [ ] Today and History
 - [ ] Exit
@@ -45,6 +45,7 @@ See milestone commits and progress.
 
 ## Interfaces and Dependencies
 API §2 A0 rows. See AGENTS.md and lockfiles for versions.
+
 
 
 

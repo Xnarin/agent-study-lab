@@ -74,3 +74,13 @@ def install(app):
     @app.post("/api/attempts/{attempt_id}/decline")
     def decline(attempt_id: str):
         return assessment.decline(attempt_id)
+
+    from backend.app.services import notes
+
+    @app.post(path + "/finish")
+    def finish(session_id: str, body: dict):
+        return notes.finish(session_id, body)
+
+    @app.get("/api/notes/concepts/{concept_id}")
+    def note(concept_id: str):
+        return notes.notes(concept_id)
