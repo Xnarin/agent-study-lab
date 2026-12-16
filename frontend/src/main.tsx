@@ -8,6 +8,7 @@ import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
 import { StarMap } from "./StarMap";
 import { Sky } from "./Sky";
+import { Ribbon, System } from "./Orbits";
 
 const modes: Record<string, string> = {
   learn: "개념 학습",
@@ -518,8 +519,9 @@ function App() {
       ? "page"
       : undefined;
   return (
-    <div className="shell">
+    <div className={"shell v-" + view}>
       <Sky />
+      <Ribbon />
       <aside>
         <h1>
           <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
@@ -583,7 +585,18 @@ function App() {
             {view === "today" && (
               <>
                 <div className="row title">
-                  <h1>오늘의 학습</h1>
+                  <div>
+                    <h1>오늘의 학습</h1>
+                    {today.local_date && (
+                      <small className="jd">
+                        JD{" "}
+                        {Math.round(
+                          Date.parse(today.local_date) / 86400000 + 2440587.5,
+                        )}{" "}
+                        · {today.local_date}
+                      </small>
+                    )}
+                  </div>
                   <Budget value={today.budget} change={setBudget} />
                 </div>
                 {toast && (
@@ -602,6 +615,7 @@ function App() {
                 )}
                 <div className="today">
                   <section className="focus">
+                    <System />
                     {rec ? (
                       <>
                         <h2>{rec.title_ko}</h2>

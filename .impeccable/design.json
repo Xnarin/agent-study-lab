@@ -1,217 +1,277 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T13:40:08+00:00",
+  "generatedAt": "2026-12-16T14:12:49+00:00",
   "title": "Design System: Agent Study Lab",
   "extensions": {
     "colorMeta": {
       "night": {
         "role": "neutral",
         "displayName": "Night",
-        "canonical": "oklch(17.7% 0.044 271)",
+        "canonical": "oklch(12.0% 0.018 283)",
         "tonalRamp": [
-          "oklch(15% 0.012 271)",
-          "oklch(26% 0.021 271)",
-          "oklch(38% 0.030 271)",
-          "oklch(49% 0.039 271)",
-          "oklch(61% 0.039 271)",
-          "oklch(72% 0.030 271)",
-          "oklch(84% 0.021 271)",
-          "oklch(95% 0.012 271)"
+          "oklch(15% 0.009 283)",
+          "oklch(26% 0.012 283)",
+          "oklch(38% 0.014 283)",
+          "oklch(49% 0.017 283)",
+          "oklch(61% 0.017 283)",
+          "oklch(72% 0.014 283)",
+          "oklch(84% 0.012 283)",
+          "oklch(95% 0.009 283)"
         ]
       },
       "deep": {
         "role": "neutral",
         "displayName": "Deep Sky",
-        "canonical": "oklch(15.5% 0.035 271)",
+        "canonical": "oklch(9.1% 0.020 282)",
         "tonalRamp": [
-          "oklch(15% 0.010 271)",
-          "oklch(26% 0.017 271)",
-          "oklch(38% 0.024 271)",
-          "oklch(49% 0.031 271)",
-          "oklch(61% 0.031 271)",
-          "oklch(72% 0.024 271)",
-          "oklch(84% 0.017 271)",
-          "oklch(95% 0.010 271)"
+          "oklch(15% 0.010 282)",
+          "oklch(26% 0.013 282)",
+          "oklch(38% 0.016 282)",
+          "oklch(49% 0.019 282)",
+          "oklch(61% 0.019 282)",
+          "oklch(72% 0.016 282)",
+          "oklch(84% 0.013 282)",
+          "oklch(95% 0.010 282)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Panel Indigo",
-        "canonical": "oklch(21.9% 0.070 272)",
+        "displayName": "Translucent Panel",
+        "canonical": "rgba(12, 10, 26, 0.84)",
         "tonalRamp": [
-          "oklch(15% 0.019 272)",
-          "oklch(26% 0.033 272)",
-          "oklch(38% 0.048 272)",
-          "oklch(49% 0.062 272)",
-          "oklch(61% 0.062 272)",
-          "oklch(72% 0.048 272)",
-          "oklch(84% 0.033 272)",
-          "oklch(95% 0.019 272)"
+          "oklch(15% 0.016 288)",
+          "oklch(26% 0.021 288)",
+          "oklch(38% 0.026 288)",
+          "oklch(49% 0.031 288)",
+          "oklch(61% 0.031 288)",
+          "oklch(72% 0.026 288)",
+          "oklch(84% 0.021 288)",
+          "oklch(95% 0.016 288)"
         ]
       },
       "raise": {
         "role": "neutral",
-        "displayName": "Raised Indigo",
-        "canonical": "oklch(26.7% 0.088 271)",
+        "displayName": "Raised Plum",
+        "canonical": "oklch(25.3% 0.063 295)",
         "tonalRamp": [
-          "oklch(15% 0.024 271)",
-          "oklch(26% 0.042 271)",
-          "oklch(38% 0.061 271)",
-          "oklch(49% 0.079 271)",
-          "oklch(61% 0.079 271)",
-          "oklch(72% 0.061 271)",
-          "oklch(84% 0.042 271)",
-          "oklch(95% 0.024 271)"
+          "oklch(15% 0.031 295)",
+          "oklch(26% 0.040 295)",
+          "oklch(38% 0.049 295)",
+          "oklch(49% 0.058 295)",
+          "oklch(61% 0.058 295)",
+          "oklch(72% 0.049 295)",
+          "oklch(84% 0.040 295)",
+          "oklch(95% 0.031 295)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "rgba(150, 158, 235, 0.16)",
+        "canonical": "rgba(225, 222, 255, 0.16)",
         "tonalRamp": [
-          "oklch(15% 0.031 279)",
-          "oklch(26% 0.054 279)",
-          "oklch(38% 0.077 279)",
-          "oklch(49% 0.100 279)",
-          "oklch(61% 0.100 279)",
-          "oklch(72% 0.077 279)",
-          "oklch(84% 0.054 279)",
-          "oklch(95% 0.031 279)"
+          "oklch(15% 0.022 290)",
+          "oklch(26% 0.029 290)",
+          "oklch(38% 0.035 290)",
+          "oklch(49% 0.042 290)",
+          "oklch(61% 0.042 290)",
+          "oklch(72% 0.035 290)",
+          "oklch(84% 0.029 290)",
+          "oklch(95% 0.022 290)"
         ]
       },
       "line-strong": {
         "role": "neutral",
         "displayName": "Strong Hairline",
-        "canonical": "rgba(150, 158, 235, 0.32)",
+        "canonical": "rgba(225, 222, 255, 0.32)",
         "tonalRamp": [
-          "oklch(15% 0.031 279)",
-          "oklch(26% 0.054 279)",
-          "oklch(38% 0.077 279)",
-          "oklch(49% 0.100 279)",
-          "oklch(61% 0.100 279)",
-          "oklch(72% 0.077 279)",
-          "oklch(84% 0.054 279)",
-          "oklch(95% 0.031 279)"
+          "oklch(15% 0.022 290)",
+          "oklch(26% 0.029 290)",
+          "oklch(38% 0.035 290)",
+          "oklch(49% 0.042 290)",
+          "oklch(61% 0.042 290)",
+          "oklch(72% 0.035 290)",
+          "oklch(84% 0.029 290)",
+          "oklch(95% 0.022 290)"
         ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Starlight Ink",
-        "canonical": "oklch(93.7% 0.019 296)",
+        "displayName": "Pearl Ink",
+        "canonical": "oklch(96.0% 0.014 300)",
         "tonalRamp": [
-          "oklch(15% 0.005 296)",
-          "oklch(26% 0.009 296)",
-          "oklch(38% 0.013 296)",
-          "oklch(49% 0.017 296)",
-          "oklch(61% 0.017 296)",
-          "oklch(72% 0.013 296)",
-          "oklch(84% 0.009 296)",
-          "oklch(95% 0.005 296)"
+          "oklch(15% 0.007 300)",
+          "oklch(26% 0.009 300)",
+          "oklch(38% 0.011 300)",
+          "oklch(49% 0.013 300)",
+          "oklch(61% 0.013 300)",
+          "oklch(72% 0.011 300)",
+          "oklch(84% 0.009 300)",
+          "oklch(95% 0.007 300)"
         ]
       },
       "soft-ink": {
         "role": "neutral",
         "displayName": "Soft Ink",
-        "canonical": "oklch(80.1% 0.046 283)",
+        "canonical": "oklch(82.2% 0.032 296)",
         "tonalRamp": [
-          "oklch(15% 0.013 283)",
-          "oklch(26% 0.022 283)",
-          "oklch(38% 0.032 283)",
-          "oklch(49% 0.042 283)",
-          "oklch(61% 0.042 283)",
-          "oklch(72% 0.032 283)",
-          "oklch(84% 0.022 283)",
-          "oklch(95% 0.013 283)"
+          "oklch(15% 0.016 296)",
+          "oklch(26% 0.021 296)",
+          "oklch(38% 0.025 296)",
+          "oklch(49% 0.030 296)",
+          "oklch(61% 0.030 296)",
+          "oklch(72% 0.025 296)",
+          "oklch(84% 0.021 296)",
+          "oklch(95% 0.016 296)"
         ]
       },
       "faint": {
         "role": "neutral",
         "displayName": "Faint Ink",
-        "canonical": "oklch(68.1% 0.068 282)",
+        "canonical": "oklch(69.6% 0.041 292)",
         "tonalRamp": [
-          "oklch(15% 0.018 282)",
-          "oklch(26% 0.033 282)",
-          "oklch(38% 0.047 282)",
-          "oklch(49% 0.061 282)",
-          "oklch(61% 0.061 282)",
-          "oklch(72% 0.047 282)",
-          "oklch(84% 0.033 282)",
-          "oklch(95% 0.018 282)"
+          "oklch(15% 0.020 292)",
+          "oklch(26% 0.026 292)",
+          "oklch(38% 0.032 292)",
+          "oklch(49% 0.038 292)",
+          "oklch(61% 0.038 292)",
+          "oklch(72% 0.032 292)",
+          "oklch(84% 0.026 292)",
+          "oklch(95% 0.020 292)"
         ]
       },
       "gold": {
         "role": "primary",
-        "displayName": "Brass Gold",
-        "canonical": "oklch(82.5% 0.088 80)",
+        "displayName": "Pearl",
+        "canonical": "oklch(94.0% 0.028 304)",
         "tonalRamp": [
-          "oklch(15% 0.024 80)",
-          "oklch(26% 0.042 80)",
-          "oklch(38% 0.061 80)",
-          "oklch(49% 0.079 80)",
-          "oklch(61% 0.079 80)",
-          "oklch(72% 0.061 80)",
-          "oklch(84% 0.042 80)",
-          "oklch(95% 0.024 80)"
+          "oklch(15% 0.014 304)",
+          "oklch(26% 0.018 304)",
+          "oklch(38% 0.022 304)",
+          "oklch(49% 0.026 304)",
+          "oklch(61% 0.026 304)",
+          "oklch(72% 0.022 304)",
+          "oklch(84% 0.018 304)",
+          "oklch(95% 0.014 304)"
         ]
       },
       "gold-strong": {
         "role": "primary",
-        "displayName": "Lamplight Gold",
-        "canonical": "oklch(87.2% 0.078 80)",
+        "displayName": "White",
+        "canonical": "oklch(100.0% 0.000 90)",
         "tonalRamp": [
-          "oklch(15% 0.021 80)",
-          "oklch(26% 0.038 80)",
-          "oklch(38% 0.054 80)",
-          "oklch(49% 0.070 80)",
-          "oklch(61% 0.070 80)",
-          "oklch(72% 0.054 80)",
-          "oklch(84% 0.038 80)",
-          "oklch(95% 0.021 80)"
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
         ]
       },
       "on-gold": {
         "role": "primary",
-        "displayName": "Lampblack",
-        "canonical": "oklch(19.8% 0.027 79)",
+        "displayName": "Plum Black",
+        "canonical": "oklch(17.9% 0.045 309)",
         "tonalRamp": [
-          "oklch(15% 0.007 79)",
-          "oklch(26% 0.013 79)",
-          "oklch(38% 0.018 79)",
-          "oklch(49% 0.024 79)",
-          "oklch(61% 0.024 79)",
-          "oklch(72% 0.018 79)",
-          "oklch(84% 0.013 79)",
-          "oklch(95% 0.007 79)"
+          "oklch(15% 0.022 309)",
+          "oklch(26% 0.028 309)",
+          "oklch(38% 0.035 309)",
+          "oklch(49% 0.041 309)",
+          "oklch(61% 0.041 309)",
+          "oklch(72% 0.035 309)",
+          "oklch(84% 0.028 309)",
+          "oklch(95% 0.022 309)"
+        ]
+      },
+      "magenta": {
+        "role": "secondary",
+        "displayName": "Magenta",
+        "canonical": "oklch(71.3% 0.224 316)",
+        "tonalRamp": [
+          "oklch(15% 0.110 316)",
+          "oklch(26% 0.142 316)",
+          "oklch(38% 0.175 316)",
+          "oklch(49% 0.200 316)",
+          "oklch(61% 0.200 316)",
+          "oklch(72% 0.175 316)",
+          "oklch(84% 0.142 316)",
+          "oklch(95% 0.110 316)"
         ]
       },
       "violet": {
         "role": "secondary",
-        "displayName": "Starlight Violet",
-        "canonical": "oklch(78.7% 0.111 282)",
+        "displayName": "Lilac",
+        "canonical": "oklch(80.2% 0.137 311)",
         "tonalRamp": [
-          "oklch(15% 0.030 282)",
-          "oklch(26% 0.053 282)",
-          "oklch(38% 0.076 282)",
-          "oklch(49% 0.099 282)",
-          "oklch(61% 0.099 282)",
-          "oklch(72% 0.076 282)",
-          "oklch(84% 0.053 282)",
-          "oklch(95% 0.030 282)"
+          "oklch(15% 0.067 311)",
+          "oklch(26% 0.087 311)",
+          "oklch(38% 0.107 311)",
+          "oklch(49% 0.127 311)",
+          "oklch(61% 0.127 311)",
+          "oklch(72% 0.107 311)",
+          "oklch(84% 0.087 311)",
+          "oklch(95% 0.067 311)"
         ]
       },
       "violet-soft": {
         "role": "secondary",
-        "displayName": "Violet Haze",
-        "canonical": "rgba(139, 141, 246, 0.14)",
+        "displayName": "Lilac Haze",
+        "canonical": "rgba(190, 100, 255, 0.14)",
         "tonalRamp": [
-          "oklch(15% 0.042 281)",
-          "oklch(26% 0.073 281)",
-          "oklch(38% 0.105 281)",
-          "oklch(49% 0.137 281)",
-          "oklch(61% 0.137 281)",
-          "oklch(72% 0.105 281)",
-          "oklch(84% 0.073 281)",
-          "oklch(95% 0.042 281)"
+          "oklch(15% 0.111 308)",
+          "oklch(26% 0.144 308)",
+          "oklch(38% 0.177 308)",
+          "oklch(49% 0.200 308)",
+          "oklch(61% 0.200 308)",
+          "oklch(72% 0.177 308)",
+          "oklch(84% 0.144 308)",
+          "oklch(95% 0.111 308)"
+        ]
+      },
+      "star-unseen": {
+        "role": "neutral",
+        "displayName": "Unseen Star",
+        "canonical": "oklch(86.3% 0.026 293)",
+        "tonalRamp": [
+          "oklch(15% 0.013 293)",
+          "oklch(26% 0.017 293)",
+          "oklch(38% 0.020 293)",
+          "oklch(49% 0.024 293)",
+          "oklch(61% 0.024 293)",
+          "oklch(72% 0.020 293)",
+          "oklch(84% 0.017 293)",
+          "oklch(95% 0.013 293)"
+        ]
+      },
+      "star-l2": {
+        "role": "secondary",
+        "displayName": "Orchid",
+        "canonical": "oklch(87.9% 0.093 319)",
+        "tonalRamp": [
+          "oklch(15% 0.046 319)",
+          "oklch(26% 0.059 319)",
+          "oklch(38% 0.073 319)",
+          "oklch(49% 0.087 319)",
+          "oklch(61% 0.087 319)",
+          "oklch(72% 0.073 319)",
+          "oklch(84% 0.059 319)",
+          "oklch(95% 0.046 319)"
+        ]
+      },
+      "planet-rose": {
+        "role": "secondary",
+        "displayName": "Planet Rose",
+        "canonical": "oklch(90.5% 0.054 332)",
+        "tonalRamp": [
+          "oklch(15% 0.027 332)",
+          "oklch(26% 0.035 332)",
+          "oklch(38% 0.042 332)",
+          "oklch(49% 0.050 332)",
+          "oklch(61% 0.050 332)",
+          "oklch(72% 0.042 332)",
+          "oklch(84% 0.035 332)",
+          "oklch(95% 0.027 332)"
         ]
       },
       "ok": {
@@ -219,14 +279,14 @@
         "displayName": "Aurora Green",
         "canonical": "oklch(84.3% 0.093 163)",
         "tonalRamp": [
-          "oklch(15% 0.025 163)",
-          "oklch(26% 0.045 163)",
-          "oklch(38% 0.064 163)",
-          "oklch(49% 0.083 163)",
-          "oklch(61% 0.083 163)",
-          "oklch(72% 0.064 163)",
-          "oklch(84% 0.045 163)",
-          "oklch(95% 0.025 163)"
+          "oklch(15% 0.046 163)",
+          "oklch(26% 0.059 163)",
+          "oklch(38% 0.073 163)",
+          "oklch(49% 0.086 163)",
+          "oklch(61% 0.086 163)",
+          "oklch(72% 0.073 163)",
+          "oklch(84% 0.059 163)",
+          "oklch(95% 0.046 163)"
         ]
       },
       "warn": {
@@ -234,14 +294,14 @@
         "displayName": "Warn Amber",
         "canonical": "oklch(84.3% 0.117 82)",
         "tonalRamp": [
-          "oklch(15% 0.032 82)",
-          "oklch(26% 0.056 82)",
-          "oklch(38% 0.080 82)",
-          "oklch(49% 0.105 82)",
-          "oklch(61% 0.105 82)",
-          "oklch(72% 0.080 82)",
-          "oklch(84% 0.056 82)",
-          "oklch(95% 0.032 82)"
+          "oklch(15% 0.057 82)",
+          "oklch(26% 0.074 82)",
+          "oklch(38% 0.091 82)",
+          "oklch(49% 0.108 82)",
+          "oklch(61% 0.108 82)",
+          "oklch(72% 0.091 82)",
+          "oklch(84% 0.074 82)",
+          "oklch(95% 0.057 82)"
         ]
       },
       "bad": {
@@ -249,14 +309,14 @@
         "displayName": "Rose",
         "canonical": "oklch(80.7% 0.110 20)",
         "tonalRamp": [
-          "oklch(15% 0.030 20)",
-          "oklch(26% 0.053 20)",
-          "oklch(38% 0.075 20)",
-          "oklch(49% 0.098 20)",
-          "oklch(61% 0.098 20)",
-          "oklch(72% 0.075 20)",
-          "oklch(84% 0.053 20)",
-          "oklch(95% 0.030 20)"
+          "oklch(15% 0.054 20)",
+          "oklch(26% 0.070 20)",
+          "oklch(38% 0.086 20)",
+          "oklch(49% 0.102 20)",
+          "oklch(61% 0.102 20)",
+          "oklch(72% 0.086 20)",
+          "oklch(84% 0.070 20)",
+          "oklch(95% 0.054 20)"
         ]
       },
       "mock": {
@@ -264,66 +324,25 @@
         "displayName": "Ember",
         "canonical": "oklch(80.1% 0.116 58)",
         "tonalRamp": [
-          "oklch(15% 0.032 58)",
-          "oklch(26% 0.056 58)",
-          "oklch(38% 0.080 58)",
-          "oklch(49% 0.104 58)",
-          "oklch(61% 0.104 58)",
-          "oklch(72% 0.080 58)",
-          "oklch(84% 0.056 58)",
-          "oklch(95% 0.032 58)"
-        ]
-      },
-      "star-unseen": {
-        "role": "neutral",
-        "displayName": "Unseen Star",
-        "canonical": "oklch(62.7% 0.080 280)",
-        "tonalRamp": [
-          "oklch(15% 0.022 280)",
-          "oklch(26% 0.038 280)",
-          "oklch(38% 0.055 280)",
-          "oklch(49% 0.071 280)",
-          "oklch(61% 0.071 280)",
-          "oklch(72% 0.055 280)",
-          "oklch(84% 0.038 280)",
-          "oklch(95% 0.022 280)"
-        ]
-      },
-      "star-studied": {
-        "role": "neutral",
-        "displayName": "Studied Star",
-        "canonical": "oklch(84.6% 0.051 283)",
-        "tonalRamp": [
-          "oklch(15% 0.014 283)",
-          "oklch(26% 0.025 283)",
-          "oklch(38% 0.035 283)",
-          "oklch(49% 0.046 283)",
-          "oklch(61% 0.046 283)",
-          "oklch(72% 0.035 283)",
-          "oklch(84% 0.025 283)",
-          "oklch(95% 0.014 283)"
-        ]
-      },
-      "star-l2": {
-        "role": "primary",
-        "displayName": "Pale L2 Star",
-        "canonical": "oklch(94.0% 0.037 86)",
-        "tonalRamp": [
-          "oklch(15% 0.010 86)",
-          "oklch(26% 0.018 86)",
-          "oklch(38% 0.025 86)",
-          "oklch(49% 0.033 86)",
-          "oklch(61% 0.033 86)",
-          "oklch(72% 0.025 86)",
-          "oklch(84% 0.018 86)",
-          "oklch(95% 0.010 86)"
+          "oklch(15% 0.057 58)",
+          "oklch(26% 0.074 58)",
+          "oklch(38% 0.091 58)",
+          "oklch(49% 0.108 58)",
+          "oklch(61% 0.108 58)",
+          "oklch(72% 0.091 58)",
+          "oklch(84% 0.074 58)",
+          "oklch(95% 0.057 58)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Page titles in gold and the recommended concept on Today."
+        "purpose": "Page titles in pearl."
+      },
+      "feature": {
+        "displayName": "Feature",
+        "purpose": "The recommended concept in the Today focus panel only."
       },
       "headline": {
         "displayName": "Headline",
@@ -337,25 +356,63 @@
         "displayName": "Body",
         "purpose": "All reading text; tabular figures."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Rail group names and the recent-sessions heading."
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Rail items."
       },
       "control": {
         "displayName": "Control",
         "purpose": "Buttons and selects."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Serif rail group names."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Short mono data values: the Julian date, star-map counts."
       }
     },
     "shadows": [
       {
         "name": "focus-ring",
-        "value": "0 0 0 3px rgba(174, 177, 255, 0.18)",
-        "purpose": "Focused text inputs, with a violet border."
+        "value": "0 0 0 3px rgba(222, 160, 255, 0.18)",
+        "purpose": "Focused text inputs, with a lilac border."
       },
       {
-        "name": "star-glint",
-        "value": "0 0 8px var(--gold)",
-        "purpose": "Current-nav dot only."
+        "name": "next-step-glow",
+        "value": "0 0 18px rgba(214, 108, 255, 0.25)",
+        "purpose": "Pearl primary button at rest."
+      },
+      {
+        "name": "next-step-glow-hover",
+        "value": "0 0 28px rgba(236, 160, 255, 0.5)",
+        "purpose": "Pearl primary button on hover."
+      },
+      {
+        "name": "focus-panel-glow",
+        "value": "0 0 40px rgba(170, 80, 255, 0.12)",
+        "purpose": "Today focus panel at rest."
+      },
+      {
+        "name": "hover-glow",
+        "value": "0 0 34px rgba(170, 80, 255, 0.18)",
+        "purpose": "Panels and the focus panel on hover."
+      },
+      {
+        "name": "pill-glow",
+        "value": "0 0 14px rgba(214, 108, 255, 0.25)",
+        "purpose": "Level pill."
+      },
+      {
+        "name": "point-light",
+        "value": "0 0 8px var(--magenta)",
+        "purpose": "Current-nav dot and rail group planets."
+      },
+      {
+        "name": "sky-well",
+        "value": "inset 0 0 60px rgba(140, 70, 220, 0.08)",
+        "purpose": "Star map frame."
       }
     ],
     "motion": [
@@ -365,19 +422,64 @@
         "purpose": "Background, border and color on buttons and selects."
       },
       {
-        "name": "disclosure",
-        "value": "transform 0.18s",
-        "purpose": "Summary chevron rotation."
+        "name": "nav-state",
+        "value": "0.25s",
+        "purpose": "Rail item background and color."
       },
       {
-        "name": "star",
-        "value": "opacity 0.25s; fill 0.2s",
-        "purpose": "Star dimming on search and fill changes."
+        "name": "panel-glow",
+        "value": "border-color 0.3s, box-shadow 0.3s",
+        "purpose": "Panel hover glow."
+      },
+      {
+        "name": "primary-sheen",
+        "value": "background-position 0.9s ease",
+        "purpose": "Sheen sliding across the pearl primary on hover."
+      },
+      {
+        "name": "view-rise",
+        "value": "0.6s cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Views rise in on route change, staggered 0.06s."
+      },
+      {
+        "name": "star-pop",
+        "value": "0.7s cubic-bezier(0.3, 1.6, 0.5, 1)",
+        "purpose": "Stars pop in by study order."
+      },
+      {
+        "name": "constellation-draw",
+        "value": "2.8s ease-out",
+        "purpose": "Constellation lines draw in."
+      },
+      {
+        "name": "ribbon-spin",
+        "value": "420s / 300s reverse / 540s linear",
+        "purpose": "The three orbit-ribbon layers turning."
+      },
+      {
+        "name": "ribbon-dim",
+        "value": "opacity 0.6s",
+        "purpose": "Ribbon fading to 38% on reading pages."
+      },
+      {
+        "name": "planet-orbit",
+        "value": "7s to 38s linear",
+        "purpose": "Today planets travelling their orbits with trails."
+      },
+      {
+        "name": "nebula-drift",
+        "value": "60s ease-in-out alternate",
+        "purpose": "Sky nebula drift."
+      },
+      {
+        "name": "meteor",
+        "value": "13s / 17s ease-in",
+        "purpose": "Two meteors crossing the sky."
       },
       {
         "name": "reduced-motion",
-        "value": "transition: none",
-        "purpose": "All transitions off under prefers-reduced-motion."
+        "value": "animation: none; transition: none",
+        "purpose": "All motion off under prefers-reduced-motion; meteors hidden."
       }
     ],
     "breakpoints": [
@@ -396,41 +498,41 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Gold fill for the action that moves the learner forward.",
+      "description": "Pearl fill with a sliding sheen and magenta glow, for the action that moves the learner forward.",
       "html": "<button class=\"ds-btn ds-btn-primary\">학습 시작</button>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s;} .ds-btn-primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold)} .ds-btn-primary:hover{background:var(--gold-strong);border-color:var(--gold-strong)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px}"
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{display:inline-flex;align-items:center;font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s} .ds-btn:hover{background:var(--raise);border-color:rgba(222,160,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default} .ds-btn-primary{background:linear-gradient(110deg,var(--gold) 0 38%,#fff 50%,var(--gold) 62% 100%) 100% 0/260% 100%;border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 18px rgba(214,108,255,.25);transition:background-position .9s ease,box-shadow .3s} .ds-btn-primary:hover{background-position:0 0;background-color:transparent;border-color:#fff;color:var(--on-gold);box-shadow:0 0 28px rgba(236,160,255,.5)} "
     },
     {
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Default indigo button with a hairline border.",
+      "description": "Default translucent button with a hairline border.",
       "html": "<button class=\"ds-btn\">자유 질문</button>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s;} .ds-btn:hover{background:var(--raise);border-color:rgba(174,177,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default}"
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{display:inline-flex;align-items:center;font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s} .ds-btn:hover{background:var(--raise);border-color:rgba(222,160,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default} "
     },
     {
       "name": "Budget Toggle",
       "kind": "button",
       "refersTo": "button-pressed",
       "description": "Segmented pressed-state toggle (25/50/90분).",
-      "html": "<div class=\"ds-seg\"><button class=\"ds-btn\" aria-pressed=\"true\">25분</button><button class=\"ds-btn\" aria-pressed=\"false\">50분</button><button class=\"ds-btn\" aria-pressed=\"false\">90분</button></div>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-seg{display:inline-flex} .ds-btn{font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s;border-radius:0;margin:0} .ds-btn+.ds-btn{margin-left:-1px} .ds-btn:first-child{border-radius:6px 0 0 6px} .ds-btn:last-child{border-radius:0 6px 6px 0} .ds-btn:hover{background:var(--raise)} .ds-btn[aria-pressed=true]{background:var(--violet-soft);border-color:var(--violet);color:#fff} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px}"
+      "html": "<div class=\"ds-seg\" role=\"group\"><button class=\"ds-btn\" aria-pressed=\"true\">25분</button><button class=\"ds-btn\" aria-pressed=\"false\">50분</button><button class=\"ds-btn\" aria-pressed=\"false\">90분</button></div>",
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{display:inline-flex;align-items:center;font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s} .ds-btn:hover{background:var(--raise);border-color:rgba(222,160,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default} .ds-seg{display:inline-flex} .ds-seg .ds-btn{border-radius:0;margin:0} .ds-seg .ds-btn+.ds-btn{margin-left:-1px} .ds-seg .ds-btn:first-child{border-radius:6px 0 0 6px} .ds-seg .ds-btn:last-child{border-radius:0 6px 6px 0} .ds-btn[aria-pressed=true]{background:var(--violet-soft);border-color:var(--violet);color:#fff}"
     },
     {
       "name": "Search Input",
       "kind": "input",
       "refersTo": "input-search",
-      "description": "Full-width deep-sky field with violet focus ring.",
+      "description": "Full-width deep-sky field with lilac focus ring and magenta caret.",
       "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"개념 이름이나 별칭으로 검색\" aria-label=\"개념 검색\">",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-input{display:block;width:100%;font:15.5px/1.7 var(--sans);color:var(--ink);background:var(--deep);border:1px solid var(--line-strong);border-radius:var(--radius);padding:13px 15px;caret-color:var(--gold)} .ds-input::placeholder{color:#8487b4} .ds-input:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(174,177,255,.18)}"
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-input{display:block;width:100%;font:15.5px/1.7 var(--sans);color:var(--ink);background:var(--deep);border:1px solid var(--line-strong);border-radius:var(--radius);padding:13px 15px;caret-color:var(--magenta)} .ds-input::placeholder{color:#827e9b} .ds-input:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px rgba(222,160,255,.18)}"
     },
     {
       "name": "Grouped Rail",
       "kind": "nav",
       "refersTo": "nav-item",
-      "description": "Left rail with group labels and the gold-dot current item.",
+      "description": "Left rail with serif group labels led by a ringed magenta planet, and the glowing-dot current item.",
       "html": "<nav class=\"ds-rail\"><h2>학습</h2><a href=\"#\" aria-current=\"page\">오늘</a><a href=\"#\">복습</a><h2>지식</h2><a href=\"#\">개념 지도</a></nav>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-rail{display:flex;flex-direction:column;gap:4px;width:232px;padding:14px;background:var(--deep);font:15.5px/1.7 var(--sans)} .ds-rail h2{font:600 .74rem/1 var(--sans);letter-spacing:.02em;color:var(--faint);margin:18px 12px 6px} .ds-rail a{display:flex;align-items:center;gap:10px;padding:7px 12px;color:var(--soft-ink);text-decoration:none;border-radius:var(--radius)} .ds-rail a:hover{background:var(--violet-soft);color:var(--ink)} .ds-rail a[aria-current]{background:var(--violet-soft);color:var(--gold-strong);font-weight:600} .ds-rail a[aria-current]::before{content:'';width:5px;height:5px;margin-left:-4px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)} .ds-rail a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}"
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-rail{display:flex;flex-direction:column;gap:4px;width:232px;padding:14px;background:linear-gradient(180deg,rgba(6,6,14,.82),rgba(3,3,9,.9));font:15.5px/1.7 var(--sans)} .ds-rail h2{display:flex;align-items:center;gap:8px;font:600 .82rem/1 var(--serif);letter-spacing:.04em;color:#d8cdee;margin:22px 12px 8px} .ds-rail h2::before{content:'';width:5px;height:5px;margin:0 3px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 3px rgba(214,108,255,.18),0 0 8px var(--magenta)} .ds-rail h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(214,108,255,.35),transparent)} .ds-rail a{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:.97rem;font-weight:500;letter-spacing:-.01em;color:var(--soft-ink);text-decoration:none;border-radius:var(--radius);transition:background .25s,color .25s} .ds-rail a:hover{background:linear-gradient(90deg,rgba(190,100,255,.2),transparent);color:#fff} .ds-rail a[aria-current]{background:linear-gradient(90deg,rgba(214,108,255,.16),rgba(190,100,255,.1) 55%,transparent);color:#fff;font-weight:700} .ds-rail a[aria-current]::before{content:'';width:5px;height:5px;margin-left:-4px;border-radius:50%;background:var(--magenta);box-shadow:0 0 8px var(--magenta)} .ds-rail a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}"
     },
     {
       "name": "Provider Badge",
@@ -438,69 +540,93 @@
       "refersTo": "provider-badge",
       "description": "Always-visible provider pill; ember when Mock.",
       "html": "<strong class=\"ds-badge ds-mock\">모의(Mock)</strong>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:600 .86rem var(--sans);color:var(--ok);border:1px solid var(--line);border-radius:99px;padding:3px 11px} .ds-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor} .ds-mock{color:var(--mock)}"
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-badge{display:inline-flex;align-items:center;gap:7px;font:600 .86rem var(--sans);color:var(--ok);border:1px solid var(--line);border-radius:99px;padding:3px 11px} .ds-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor} .ds-mock{color:var(--mock)}"
     },
     {
       "name": "Panel",
       "kind": "card",
       "refersTo": "panel",
-      "description": "Flat indigo panel with hairline border; one level deep.",
-      "html": "<section class=\"ds-panel\"><h2>복습</h2><b>복습 예정 3개 · 약 6분</b><button class=\"ds-btn\">복습 시작</button></section>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-panel{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:15.5px/1.7 var(--sans);font-variant-numeric:tabular-nums} .ds-panel h2{font:600 1.05rem/1.35 var(--serif);color:var(--soft-ink);margin:0 0 8px} .ds-panel b{display:block;margin-bottom:12px} .ds-btn{font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s;background:var(--gold);border-color:var(--gold);color:var(--on-gold)} .ds-btn:hover{background:var(--gold-strong)}"
+      "description": "Translucent panel with hairline border that glows faintly on hover; one level deep.",
+      "html": "<section class=\"ds-panel\"><h2>복습</h2><b>복습 예정 3개 · 약 6분</b><a class=\"ds-btn\" href=\"#\">복습 시작</a></section>",
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{display:inline-flex;align-items:center;font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s} .ds-btn:hover{background:var(--raise);border-color:rgba(222,160,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default} .ds-btn{text-decoration:none} .ds-panel{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:15.5px/1.7 var(--sans);font-variant-numeric:tabular-nums;transition:border-color .3s,box-shadow .3s} .ds-panel:hover{border-color:rgba(214,108,255,.4);box-shadow:0 0 34px rgba(170,80,255,.18)} .ds-panel h2{font:600 1.05rem/1.35 var(--serif);color:var(--soft-ink);margin:0 0 8px} .ds-panel b{display:block;margin-bottom:12px}"
+    },
+    {
+      "name": "Today Focus Panel",
+      "kind": "custom",
+      "refersTo": "panel-focus",
+      "description": "The featured panel: magenta wash, resting glow and a tilted planetary system behind the text.",
+      "html": "<section class=\"ds-focus\"><div class=\"ds-sys\" aria-hidden=\"true\"><svg viewBox=\"0 0 600 600\"><ellipse class=\"st\" cx=\"300\" cy=\"300\" rx=\"270\" ry=\"70\" transform=\"rotate(24 300 300)\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"40\" ry=\"14.4\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"66\" ry=\"23.8\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"96\" ry=\"34.6\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"128\" ry=\"46.1\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"164\" ry=\"59\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"204\" ry=\"73.4\"/><ellipse class=\"o\" cx=\"300\" cy=\"300\" rx=\"248\" ry=\"89.3\"/><ellipse class=\"tr\" cx=\"300\" cy=\"300\" rx=\"128\" ry=\"46.1\" pathLength=\"100\"/><circle class=\"sun\" cx=\"300\" cy=\"300\" r=\"5\"/><circle class=\"pm\" cx=\"428\" cy=\"300\" r=\"4\"/></svg></div><h2>프로세스와 스레드</h2><small>Process and thread · 약 30분</small><p>프로세스와 스레드를 구분해 설명한다.</p><button class=\"ds-btn ds-btn-primary\">학습 시작</button></section>",
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-btn{display:inline-flex;align-items:center;font:600 .92rem/1.3 var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);padding:8px 15px;border-radius:var(--radius);cursor:pointer;transition:background .16s,border-color .16s,color .16s} .ds-btn:hover{background:var(--raise);border-color:rgba(222,160,255,.5)} .ds-btn:focus-visible{outline:2px solid var(--violet);outline-offset:3px} .ds-btn:disabled{opacity:.45;cursor:default} .ds-btn-primary{background:linear-gradient(110deg,var(--gold) 0 38%,#fff 50%,var(--gold) 62% 100%) 100% 0/260% 100%;border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 18px rgba(214,108,255,.25);transition:background-position .9s ease,box-shadow .3s} .ds-btn-primary:hover{background-position:0 0;background-color:transparent;border-color:#fff;color:var(--on-gold);box-shadow:0 0 28px rgba(236,160,255,.5)} .ds-focus{position:relative;overflow:hidden;isolation:isolate;padding:30px 34px 28px;background:radial-gradient(600px 300px at 100% 0,rgba(170,80,255,.22),transparent 70%),var(--surface);border:1px solid rgba(214,108,255,.22);border-radius:12px;box-shadow:0 0 40px rgba(170,80,255,.12);color:var(--ink);font:15.5px/1.7 var(--sans);min-height:240px} .ds-focus>:not(.ds-sys){max-width:60%} .ds-focus h2{font:600 2.1rem/1.35 var(--serif);letter-spacing:-.01em;margin:4px 0;color:#fff;text-shadow:0 0 24px rgba(222,160,255,.45)} .ds-focus small{color:var(--faint);font-size:.88rem} .ds-focus p{color:var(--soft-ink);margin:18px 0 26px} .ds-sys{position:absolute;z-index:-1;right:-150px;top:calc(50% - 300px);width:600px;height:600px;rotate:-16deg;scale:.82;pointer-events:none} .ds-sys svg{width:100%;height:100%;fill:none} .ds-sys .o{stroke:rgba(255,255,255,.26);stroke-width:.8} .ds-sys .st{stroke:rgba(255,255,255,.12);stroke-width:.7} .ds-sys .tr{stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:12 88} .ds-sys .sun{fill:#fff;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px var(--magenta))} .ds-sys .pm{fill:var(--magenta);filter:drop-shadow(0 0 5px var(--magenta))}"
     },
     {
       "name": "Constellation Cell",
       "kind": "custom",
       "description": "One track of the concept map: stars in study order, brightness by level.",
-      "html": "<figure class=\"ds-map\"><svg viewBox=\"0 0 300 190\" aria-hidden=\"true\"><rect class=\"cell\" x=\"0.5\" y=\"0.5\" width=\"299\" height=\"189\"/><polyline class=\"path\" points=\"60,110 100,80 140,95 180,60 220,70 250,40\"/><g class=\"star l0\"><circle class=\"core\" cx=\"60\" cy=\"110\" r=\"2.2\"/></g><g class=\"star l1 studied\"><circle class=\"core\" cx=\"100\" cy=\"80\" r=\"2.8\"/></g><g class=\"star l2 studied\"><circle class=\"halo\" cx=\"140\" cy=\"95\" r=\"8.4\"/><circle class=\"core\" cx=\"140\" cy=\"95\" r=\"2.8\"/></g><g class=\"star l3 studied\"><circle class=\"halo\" cx=\"180\" cy=\"60\" r=\"10.8\"/><circle class=\"core\" cx=\"180\" cy=\"60\" r=\"3.6\"/></g><g class=\"star l4 studied\"><circle class=\"halo\" cx=\"220\" cy=\"70\" r=\"10.8\"/><circle class=\"core\" cx=\"220\" cy=\"70\" r=\"3.6\"/></g><g class=\"star l0\"><circle class=\"core\" cx=\"250\" cy=\"40\" r=\"2.2\"/></g><text class=\"name\" x=\"16\" y=\"172\">에이전트</text><text class=\"count\" x=\"284\" y=\"172\" text-anchor=\"end\">4/6</text></svg></figure>",
-      "css": ":root{--night:#0a0f24;--deep:#070b1b;--surface:#10163a;--raise:#172050;--line:rgba(150,158,235,.16);--line-strong:rgba(150,158,235,.32);--ink:#ebe8f6;--soft-ink:#b9bbdc;--faint:#9194c2;--gold:#e4c083;--gold-strong:#f0d09a;--on-gold:#1c1407;--violet:#aeb1ff;--violet-soft:rgba(139,141,246,.14);--ok:#92dfba;--mock:#f6ab70;--serif:'Noto Serif KR','Batang',serif;--sans:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-map{margin:0;padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:10px;max-width:360px} .ds-map svg{display:block;width:100%;height:auto} .cell{fill:none;stroke:var(--line)} .path{fill:none;stroke:rgba(174,177,255,.28);stroke-width:.8} .name{font:600 13px var(--serif);fill:var(--soft-ink)} .count{font:12px var(--sans);fill:var(--faint)} .star{cursor:pointer} .star .core{fill:var(--deep);stroke:#7f83b8;stroke-width:1;transition:fill .2s} .star.studied .core{fill:#c7c9ee;stroke:none} .star.l2 .core{fill:#f6ead0} .star.l3 .core,.star.l4 .core{fill:var(--gold-strong)} .star .halo{fill:rgba(228,192,131,.14)} .star.l4 .halo{fill:rgba(240,208,154,.26)} .star:hover .core{stroke:var(--gold);stroke-width:2}"
+      "html": "<figure class=\"ds-map\"><svg viewBox=\"0 0 300 190\" aria-hidden=\"true\"><rect class=\"cell\" x=\"0.5\" y=\"0.5\" width=\"299\" height=\"189\"/><polyline class=\"path\" points=\"60,110 100,80 140,95 180,60 220,70 250,40\"/><g class=\"star\"><circle class=\"core\" cx=\"60\" cy=\"110\" r=\"2.2\"/></g><g class=\"star studied\"><circle class=\"core\" cx=\"100\" cy=\"80\" r=\"2.8\"/></g><g class=\"star l2 studied\"><circle class=\"halo\" cx=\"140\" cy=\"95\" r=\"8.4\"/><circle class=\"core\" cx=\"140\" cy=\"95\" r=\"2.8\"/></g><g class=\"star l3 studied\"><circle class=\"halo\" cx=\"180\" cy=\"60\" r=\"10.8\"/><circle class=\"core\" cx=\"180\" cy=\"60\" r=\"3.6\"/></g><g class=\"star l4 studied\"><circle class=\"halo\" cx=\"220\" cy=\"70\" r=\"10.8\"/><circle class=\"core\" cx=\"220\" cy=\"70\" r=\"3.6\"/></g><g class=\"star\"><circle class=\"core\" cx=\"250\" cy=\"40\" r=\"2.2\"/></g><text class=\"name\" x=\"16\" y=\"172\">에이전트</text><text class=\"count\" x=\"284\" y=\"172\" text-anchor=\"end\">4/6</text></svg></figure>",
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-map{margin:0;padding:14px;background:radial-gradient(70% 60% at 50% 40%,rgba(120,60,210,.16),transparent 75%),rgba(3,3,10,.82);border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 0 60px rgba(140,70,220,.08);max-width:360px} .ds-map svg{display:block;width:100%;height:auto} .cell{fill:none;stroke:var(--line)} .path{fill:none;stroke:rgba(222,160,255,.38);stroke-width:.8} .name{font:600 13px var(--serif);fill:var(--soft-ink)} .count{font:11px var(--mono);fill:var(--faint)} .star{cursor:pointer} .star .core{fill:rgba(225,222,255,.18);stroke:#d2cfe2;stroke-width:1;transform-box:fill-box;transform-origin:center;transition:scale .25s,fill .25s} .star.studied .core{fill:#fff;stroke:none;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))} .star.l2 .core{fill:#f2c4ff} .star.l3 .core,.star.l4 .core{fill:var(--magenta);filter:drop-shadow(0 0 5px var(--magenta))} .star .halo{fill:rgba(214,108,255,.14)} .star.l4 .halo{fill:rgba(236,160,255,.26)} .star:hover .core{fill:#fff;stroke:var(--magenta);stroke-width:1.5;scale:2}"
+    },
+    {
+      "name": "Julian Date Line",
+      "kind": "custom",
+      "description": "Small faint mono data value under the Today title.",
+      "html": "<div class=\"ds-title\"><h1>오늘의 학습</h1><small class=\"ds-jd\">JD 2461391 · 2026-12-16</small></div>",
+      "css": ":root{--night:#05050c;--deep:#020207;--surface:rgba(12,10,26,.84);--raise:#251b3d;--line:rgba(225,222,255,.16);--line-strong:rgba(225,222,255,.32);--ink:#f3f0fa;--soft-ink:#c6c1d8;--faint:#9d99b5;--gold:#efe7fb;--gold-strong:#fff;--on-gold:#170b20;--violet:#dba4ff;--violet-soft:rgba(190,100,255,.14);--magenta:#d66cff;--ok:#92dfba;--mock:#f6ab70;--mono:'Consolas','Cascadia Mono',monospace;--serif:'Noto Serif KR','Batang',serif;--sans:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--radius:6px} .ds-title h1{font:600 2rem/1.35 var(--serif);letter-spacing:-.01em;color:var(--gold);margin:0} .ds-jd{display:block;margin-top:6px;font:.78rem var(--mono);letter-spacing:.08em;color:var(--faint)}"
     }
   ],
   "narrative": {
-    "northStar": "The Observatory Night Log",
-    "overview": "**Creative North Star: \"The Observatory Night Log\"**\n\nOne learner, at a desk, in the evening, keeping a log of what they studied. The world lends the app its palette, its type and one signature move: deep indigo night ground, starlight ink, hairline violet rules, and warm brass-gold reserved for display headings and the next step to take. Layout and controls stay those of a working study tool: a grouped left rail, flat panels on the night ground, plain buttons with labels, and lists ruled by 1px hairlines.\n\nDensity is calm rather than packed. Body text runs at 15.5px with a 1.7 line height, numbers are tabular everywhere, and reading columns are capped (76ch for articles, 58ch for the Today focus copy). Depth comes from tone, not shadow: the ground steps from deep (rail, inputs, the star map) to night (page) to surface (panels) to raise (hovered controls).\n\nThe signature is the concept constellation map: each track is a constellation, its concepts are stars joined in study order by a hairline, and a star brightens from hollow to filled to gold as its level rises from L0 to L4. Knowledge growing is shown as stars brightening, nowhere else as decoration.\n\nThe world explicitly refuses the light admin-dashboard default (white ground, teal buttons, flat link lists) and the sci-fi HUD costume (scanlines, glowing frames, monospace telemetry).",
+    "northStar": "The Orbit Diagram",
+    "overview": "**Creative North Star: \"The Orbit Diagram\"**\n\nOne learner's study log drawn as a plate from an orbit diagram: a near-black sky, pearl-white ink and fine orbit lines, with a single magenta light picked out among them. The world supplies the palette, the type and the background; layout and controls stay those of a working study tool: a grouped left rail, translucent panels over the sky, plain labelled buttons, and lists ruled by 1px hairlines.\n\nDensity is calm rather than packed. Body text runs at 15.5px with a 1.7 line height, numbers are tabular everywhere, and reading columns are capped (76ch for articles, 58ch for the Today focus copy). Depth comes from tone and light, never from dark shadow: the ground steps from deep (rail, inputs, star map) to night (page) to translucent surface (panels) to raise (hovered controls), and lit things glow faintly magenta.\n\nTwo diagrams carry the world. Behind every page a slow ribbon of concentric orbit lines sweeps across the right of the viewport with one lit magenta arc; on Today a tilted planetary system turns inside the focus panel. The concept map is the third: each track is a constellation whose stars brighten from hollow to white to magenta as their level rises from L0 to L4.\n\nThe world refuses the light admin-dashboard default (white ground, teal buttons, flat link lists) and the sci-fi HUD costume (scanlines, bracketed frames, grid overlays).",
     "keyCharacteristics": [
-      "Dark-only: indigo night ground with one faint violet nebula wash at the top right of the page.",
-      "Serif display headings in brass-gold; sans body in starlight ink.",
-      "1px violet hairlines for every division; no shadows on surfaces.",
-      "Gold marks the next step; violet marks links, focus and selection state.",
+      "Dark-only: near-black ground under a violet-magenta nebula wash at the top right.",
+      "Serif headings in pearl; Pretendard body in pearl ink; Consolas only for small data values.",
+      "1px pearl hairlines for every division; panels are translucent and glow faintly on hover.",
+      "Pearl fill marks the next step; magenta is the one lit color; lilac marks links, focus and selection state.",
+      "Orbit lines, planets and dust are background only, hidden from assistive tech and never interactive.",
       "One panel deep: no cards inside cards."
     ],
     "rules": [
       {
         "name": "The Next Step Rule",
-        "body": "Gold fill belongs to the action that moves the learner forward (학습 시작, 복습 시작). Everything else is an indigo button with a hairline border.",
+        "body": "Pearl fill belongs to the action that moves the learner forward (학습 시작, 학습 종료, 보내기). Everything else is a translucent button with a hairline border.",
         "section": "colors"
       },
       {
-        "name": "The Two Lights Rule",
-        "body": "Gold means act or achieved; violet means navigate or focus. Do not swap them, and do not introduce a third accent hue outside the status colors.",
+        "name": "The One Light Rule",
+        "body": "Magenta is the only saturated hue. It appears as small points of light, thin tinted borders and the one lit arc, never as a fill on a surface or a button. Status colors are the only other hues.",
         "section": "colors"
       },
       {
         "name": "The Serif Speaks First Rule",
-        "body": "Serif is for headings and the star-map track names only; body, controls and labels stay sans.",
+        "body": "Serif is for headings, the rail logo and group labels, and the star-map track names. Body, controls, nav items and message labels stay sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Log Entry Rule",
+        "body": "Mono is reserved for short numeric data values (dates, counts) set small and faint under or beside what they describe. Never for prose, buttons or headings.",
         "section": "typography"
       },
       {
         "name": "The Lamplight Only Rule",
-        "body": "Light comes from stars and the next step, never from a surface. No drop shadows on panels, buttons or menus.",
+        "body": "Light comes from things that shine: stars, planets, the next step. Glows are magenta-tinted and soft; a surface never casts a dark shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep the ground indigo (night / deep / surface / raise) and draw every division as a 1px violet hairline.",
-      "**Do** give gold fill only to the action that moves the learner forward, and use violet for links, focus and pressed state.",
-      "**Do** set headings in Noto Serif KR 600 and everything else in Pretendard with tabular figures.",
-      "**Do** show growth through the star ramp (hollow, studied, pale, gold, gold with halo) wherever level is visualised.",
+      "**Do** keep the ground near-black (night / deep / translucent surface / raise) and draw every division as a 1px pearl hairline.",
+      "**Do** give pearl fill only to the action that moves the learner forward, and use lilac for links, focus and pressed state.",
+      "**Do** keep magenta to points of light, thin tinted borders and the one lit arc.",
+      "**Do** set headings in Noto Serif KR 600, everything you read or operate in Pretendard with tabular figures, and short data values in small faint Consolas.",
+      "**Do** show growth through the star ramp (hollow, white, orchid, magenta, magenta with halo) wherever level is visualised.",
+      "**Do** keep orbit diagrams, planets and dust behind content, `aria-hidden` and pointer-transparent, and dim the ribbon on reading pages.",
       "**Do** pair every pointer-only visual (the star map) with a labelled list or control that reaches the same place by keyboard.",
       "**Do** keep the provider badge visible, ember for Mock."
     ],
     "donts": [
       "**Don't** use a white or light ground, teal buttons, or flat unstyled link lists (the admin-dashboard default this world replaces).",
-      "**Don't** dress the app as a HUD: no scanlines, glowing frames, monospace telemetry or animated starfields.",
+      "**Don't** dress the app as a sci-fi HUD: no scanlines, bracketed or corner-ticked frames, grid overlays or mono body text.",
       "**Don't** nest a bordered panel inside another panel.",
-      "**Don't** put shadows on surfaces; light belongs to stars and the next step.",
+      "**Don't** put dark drop shadows under surfaces; glow is light, not depth.",
+      "**Don't** fill a surface or a button with magenta.",
       "**Don't** add uppercase or letter-spaced labels above headings; metadata goes under the heading in faint small text."
     ]
   }

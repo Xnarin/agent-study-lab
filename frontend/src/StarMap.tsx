@@ -99,6 +99,7 @@ export function StarMap({ list, query }: { list: Row[]; query: string }) {
                       "star l" +
                       l +
                       (c.studied ? " studied" : "") +
+                      (tw < 0.35 ? " tw" : "") +
                       (hit(c) ? "" : " dim")
                     }
                     style={{ animationDelay: `${k * 0.12 + i * 0.05}s` }}
@@ -113,7 +114,7 @@ export function StarMap({ list, query }: { list: Row[]; query: string }) {
                     {c.effective === "P0" && (
                       <path
                         className="flare"
-                        d={`M${x - r * 3.4} ${y}H${x + r * 3.4}M${x} ${y - r * 3.4}V${y + r * 3.4}`}
+                        d={`M${x - r * 2.4} ${y}H${x + r * 2.4}M${x} ${y - r * 2.4}V${y + r * 2.4}`}
                         style={{
                           animationDelay: `${(-tw * 6).toFixed(2)}s`,
                           animationDuration: `${(3 + tw * 4).toFixed(2)}s`,

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 // Seeded so the sky is the same on every visit.
-function rand(seed: number) {
+export function rand(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
