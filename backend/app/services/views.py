@@ -10,6 +10,8 @@ from backend.app.services.base import day, dev, page, provider, valid, visible
 
 
 def settings(changes=None):
+    from backend.app.services import publish
+
     with transaction(changes is not None) as db:
         if changes is not None:
             valid(
@@ -19,8 +21,10 @@ def settings(changes=None):
                     "default_time_budget_minutes",
                     "provider",
                     "self_assessment_prompt",
+                    *publish.DEFAULTS,
                 }
             )
+            publish.validate(changes)
             if "timezone" in changes:
                 try:
                     ZoneInfo(changes["timezone"])

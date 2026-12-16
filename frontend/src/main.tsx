@@ -275,6 +275,7 @@ function DocumentText({ text }: { text: string }) {
 }
 import { Labs, Attach } from "./Labs";
 import { Til } from "./Til";
+import { LogSettings } from "./Publish";
 function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || "today");
   const [view, id, focus] = route.split("/");
@@ -620,7 +621,12 @@ function App() {
               </>
             )}
             {view === "til" && (
-              <Til key={id} date={id} today={today.local_date} />
+              <Til
+                mode={cfg.git_publish_mode}
+                key={id}
+                date={id}
+                today={today.local_date}
+              />
             )}{" "}
             {view === "history" && (
               <>
@@ -803,6 +809,7 @@ function App() {
             {view === "settings" && (
               <>
                 <h1>설정</h1>
+                <LogSettings cfg={cfg} refresh={load} />
                 <h3>기본 학습 시간</h3>
                 <Budget
                   value={cfg.default_time_budget_minutes}

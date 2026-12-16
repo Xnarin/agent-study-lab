@@ -5,6 +5,12 @@ import yaml
 from backend.app.db.store import encode, transaction
 
 DEFAULTS = dict(
+    daily_close_time="22:30",
+    git_publish_mode="local_only",
+    til_folder=None,
+    git_working_copy=None,
+    git_remote=None,
+    git_branch=None,
     native_verified=False,
     evaluate_review_answers=True,
     model_verdicts_trusted=False,

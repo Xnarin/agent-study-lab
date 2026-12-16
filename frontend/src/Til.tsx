@@ -18,7 +18,16 @@ function Document({ text }: { text: string }) {
     </article>
   );
 }
-export function Til({ date, today }: { date?: string; today: string }) {
+import { Publish } from "./Publish";
+export function Til({
+  date,
+  today,
+  mode,
+}: {
+  date?: string;
+  today: string;
+  mode: string;
+}) {
   const d = date || today,
     path = "til/" + d;
   const [log, set] = useState<Row>(),
@@ -236,6 +245,14 @@ export function Til({ date, today }: { date?: string; today: string }) {
                 </details>
               ))}
               <h2>내보내기</h2>
+              <Publish
+                key={v.id}
+                mode={mode}
+                v={v}
+                path={path}
+                disabled={busy || !!log.blocked.length}
+                refresh={load}
+              />
               <button
                 disabled={busy || !!log.blocked.length}
                 onClick={() =>

@@ -365,7 +365,7 @@ def install(app):
         except ValueError, UnicodeError, AttributeError, TypeError:
             base.valid(False)
 
-    from backend.app.services import til
+    from backend.app.services import publish, til
 
     @app.get("/api/til")
     def library_til(
@@ -382,15 +382,15 @@ def install(app):
 
     @app.post("/api/til/{local_date}/prepare")
     def prepare_til(local_date: str, body: dict):
-        return til.prepare(local_date, body)
+        return publish.automatic(til.prepare(local_date, body))
 
     @app.patch("/api/til/{local_date}")
     def edit_til(local_date: str, body: dict):
-        return til.prepare(local_date, body, True)
+        return publish.automatic(til.prepare(local_date, body, True))
 
     @app.post("/api/til/{local_date}/revisions/{revision}/accept")
     def accept_til(local_date: str, revision: int):
-        return til.decide(local_date, revision, True)
+        return publish.automatic(til.decide(local_date, revision, True))
 
     @app.post("/api/til/{local_date}/revisions/{revision}/reject")
     def reject_til(local_date: str, revision: int):
@@ -402,4 +402,16 @@ def install(app):
 
     @app.post("/api/day/close")
     def close_day(body: dict):
-        return til.close(body)
+        return publish.automatic(til.close(body), close=True)
+
+    @app.post("/api/settings/git/verify")
+    def verify_git():
+        return publish.verify()
+
+    @app.post("/api/til/{local_date}/publish")
+    def publish_til(local_date: str, body: dict):
+        return publish.publish(local_date, body)
+
+    @app.post("/api/til/{local_date}/reconcile")
+    def reconcile_til(local_date: str, body: dict):
+        return publish.run(local_date, body.get("revision"), "git", reconcile=True)
