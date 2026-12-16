@@ -7,3 +7,9 @@ node_modules/
 *.db
 .env
 .env.*
+
+frontend/dist/
+*.db-wal
+*.db-shm
+.mypy_cache/
+.ruff_cache/
