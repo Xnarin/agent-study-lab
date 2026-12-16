@@ -6,6 +6,7 @@ import "./style.css";
 import { Progress, Search, Filters, TopicLinks, RoadEdit } from "./Library";
 import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
+import { StarMap } from "./StarMap";
 
 const modes: Record<string, string> = {
   learn: "개념 학습",
@@ -310,6 +311,8 @@ function App() {
   const [toast, setToast] = useState("");
   const [live, setLive] = useState("");
   const [ready, setReady] = useState(false);
+  // bumps on every hash change so a revisit of the same route reloads
+  const [visit, setVisit] = useState(0);
   useEffect(() => {
     if (
       ready &&
@@ -326,6 +329,7 @@ function App() {
     function change() {
       if (location.hash !== "#today") setToast("");
       setRoute(location.hash.slice(1) || "today");
+      setVisit((v) => v + 1);
       setReady(false);
       setOnce(false);
       setDraft("");
@@ -367,16 +371,12 @@ function App() {
         ),
       );
     else if (view === "library" || view === "roadmap")
-      setList(
-        await all(
-          view === "roadmap" ? "concepts?include=evidence" : "concepts",
-        ),
-      );
+      setList(await all("concepts?include=evidence"));
     if ((location.hash.slice(1) || "today") === route) setReady(true);
   }
   useEffect(() => {
     load().catch((e) => setError(String(e)));
-  }, [route, budget]);
+  }, [route, budget, visit]);
   useEffect(() => {
     if (ready && focus) {
       const el = document.getElementById(focus);
@@ -481,35 +481,71 @@ function App() {
   const mock = view === "study" ? data.is_mock : cfg.provider === "mock";
   const active = data.status === "active";
   const finished = data.status === "completed";
+  const groups: [string, string[][]][] = [
+    [
+      "학습",
+      [
+        ["today", "오늘"],
+        ["review", "복습"],
+      ],
+    ],
+    [
+      "기록",
+      [
+        ["history", "학습 기록"],
+        ["labs", "실습 기록"],
+        ["til", "TIL"],
+      ],
+    ],
+    [
+      "지식",
+      [
+        ["roadmap", "개념 지도"],
+        ["progress", "진행도"],
+        ["intake", "자료 가져오기"],
+      ],
+    ],
+  ];
   const nav = [
-    ["today", "오늘"],
-    ["library", "개념 찾기"],
-    ["review", "복습"],
-    ["history", "학습 기록"],
-    ["labs", "실습 기록"],
-    ["til", "TIL"],
-    ["intake", "자료 가져오기"],
-    ["roadmap", "로드맵"],
-    ["progress", "진행도"],
+    ...groups.flatMap((g) => g[1]),
+    ["library", "개념 지도"],
     ["search", "통합 검색"],
     ["settings", "설정"],
   ];
+  const here = (key: string) =>
+    view === key || (key === "roadmap" && view === "library")
+      ? "page"
+      : undefined;
   return (
     <div className="shell">
       <aside>
-        <h1>Agent Study Lab</h1>
+        <h1>
+          <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" />
+            <circle className="dot" cx="12" cy="12" r="1.8" />
+          </svg>
+          Agent Study Lab
+        </h1>
+        <a className="find" href="#search" aria-current={here("search")}>
+          통합 검색
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </a>
         {today.resume && (
-          <a href={"#" + session(today.resume.id)}>학습 이어가기</a>
+          <a className="resume" href={"#" + session(today.resume.id)}>
+            학습 이어가기
+          </a>
         )}
         <nav>
-          {nav.map(([key, title]) => (
-            <a
-              key={key}
-              href={"#" + key}
-              aria-current={view === key ? "page" : undefined}
-            >
-              {title}
-            </a>
+          {groups.map(([name, items]) => (
+            <div className="group" key={name}>
+              <h2>{name}</h2>
+              {items.map(([key, title]) => (
+                <a key={key} href={"#" + key} aria-current={here(key)}>
+                  {title}
+                </a>
+              ))}
+            </div>
           ))}
         </nav>
         {today.recent?.length > 0 && (
@@ -522,13 +558,17 @@ function App() {
             ))}
           </div>
         )}
+        <a
+          className="settings"
+          href="#settings"
+          aria-current={here("settings")}
+        >
+          설정
+        </a>
       </aside>
       <main>
         <header>
-          <span>
-            {nav.find((n) => n[0] === view)?.[1] ||
-              (view === "study" ? "학습" : "개념 노트")}
-          </span>
+          <span>{view === "study" ? "학습" : ""}</span>
           <strong className={mock ? "mock" : ""}>
             {(view === "study" ? data.provider_kind : cfg.provider) === "bridge"
               ? "Bridge"
@@ -540,7 +580,7 @@ function App() {
           <>
             {view === "today" && (
               <>
-                <div className="row">
+                <div className="row title">
                   <h1>오늘의 학습</h1>
                   <Budget value={today.budget} change={setBudget} />
                 </div>
@@ -551,76 +591,92 @@ function App() {
                   </p>
                 )}
                 {today.resume && (
-                  <a className="line" href={"#" + session(today.resume.id)}>
+                  <a
+                    className="line resume"
+                    href={"#" + session(today.resume.id)}
+                  >
                     이어서 공부 · {label(today.resume)}
                   </a>
                 )}
-                <div className="line">
-                  <b>
-                    복습 예정 {today.due.length}개 · 약 {today.minutes}분
-                  </b>
-                  {today.due.length > 0 && (
-                    <a href={"#review/" + today.due.length}>복습 시작</a>
-                  )}
-                </div>
-                <section className="focus">
-                  {rec ? (
-                    <>
-                      <small>오늘의 추천　{rec.reason}</small>
-                      <h2>{rec.title_ko}</h2>
-                      <small>
-                        {rec.title_en} · 약 {rec.estimated_minutes}분
-                      </small>
-                      <p>{rec.objectives[0]?.description_ko}</p>
+                <div className="today">
+                  <section className="focus">
+                    {rec ? (
+                      <>
+                        <h2>{rec.title_ko}</h2>
+                        <small>
+                          {rec.title_en} · 약 {rec.estimated_minutes}분 ·{" "}
+                          {rec.reason}
+                        </small>
+                        <p>{rec.objectives[0]?.description_ko}</p>
+                        <button
+                          autoFocus
+                          className="primary"
+                          disabled={busy}
+                          onClick={() => start(rec.id)}
+                        >
+                          학습 시작
+                        </button>
+                      </>
+                    ) : (
+                      <p>추천할 새 주제가 없습니다.</p>
+                    )}
+                    <a className="button" href="#library">
+                      다른 주제 고르기
+                    </a>
+                    <button onClick={() => start(undefined, "free")}>
+                      자유 질문
+                    </button>
+                  </section>
+                  <div className="side">
+                    <section className="panel">
+                      <h2>복습</h2>
+                      <b>
+                        복습 예정 {today.due.length}개 · 약 {today.minutes}분
+                      </b>
+                      {today.due.length > 0 ? (
+                        <a
+                          className="button"
+                          href={"#review/" + today.due.length}
+                        >
+                          복습 시작
+                        </a>
+                      ) : (
+                        <small>오늘 예정된 카드가 없어요.</small>
+                      )}
+                    </section>
+                    <section className="panel">
+                      <h2>오늘의 일지</h2>
+                      <a href={"#til/" + today.local_date}>
+                        오늘의 TIL ·{" "}
+                        {today.til.revision
+                          ? "버전 " + today.til.revision
+                          : today.til.closed
+                            ? "기록 부족"
+                            : "작성 전"}{" "}
+                        {today.til.proposed && "변경 제안"}{" "}
+                        {today.til.stale && "재생성 필요"}
+                      </a>
                       <button
-                        autoFocus
-                        className="primary"
                         disabled={busy}
-                        onClick={() => start(rec.id)}
+                        onClick={() =>
+                          run(async () => {
+                            const r = await api("day/close", {
+                              local_date: today.local_date,
+                            });
+                            await load();
+                            if (r.result === "til_prepared")
+                              go("til/" + r.local_date);
+                            else
+                              setError(
+                                "오늘의 기록이 부족해 일지를 작성하지 않았습니다.",
+                              );
+                          })
+                        }
                       >
-                        학습 시작
+                        오늘 마치기
                       </button>
-                    </>
-                  ) : (
-                    <p>추천할 새 주제가 없습니다.</p>
-                  )}
-                  <a className="button" href="#library">
-                    다른 주제 고르기
-                  </a>
-                  <button onClick={() => start(undefined, "free")}>
-                    자유 질문
-                  </button>
-                </section>
-                <div className="line">
-                  <a href={"#til/" + today.local_date}>
-                    오늘의 TIL ·{" "}
-                    {today.til.revision
-                      ? "버전 " + today.til.revision
-                      : today.til.closed
-                        ? "기록 부족"
-                        : "작성 전"}{" "}
-                    {today.til.proposed && "변경 제안"}{" "}
-                    {today.til.stale && "재생성 필요"}
-                  </a>
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      run(async () => {
-                        const r = await api("day/close", {
-                          local_date: today.local_date,
-                        });
-                        await load();
-                        if (r.result === "til_prepared")
-                          go("til/" + r.local_date);
-                        else
-                          setError(
-                            "오늘의 기록이 부족해 일지를 작성하지 않았습니다.",
-                          );
-                      })
-                    }
-                  >
-                    오늘 마치기
-                  </button>
+                    </section>
+                  </div>
                 </div>
                 <h2>최근 학습</h2>
                 <History items={today.recent} />
@@ -674,8 +730,14 @@ function App() {
             {view === "search" && <Search />}
             {(view === "library" || view === "roadmap") && (
               <>
-                <h1>{view === "library" ? "개념 찾기" : "로드맵"}</h1>
-                {view === "roadmap" && <RoadEdit list={list} refresh={load} />}
+                <div className="row title">
+                  <h1>개념 지도</h1>
+                  <small>
+                    {list.filter((c) => c.studied).length}/{list.length} 개념
+                    학습
+                  </small>
+                </div>
+                <StarMap list={list} query={query} />
                 <input
                   type="search"
                   aria-label="개념 검색"
@@ -724,11 +786,18 @@ function App() {
                     ))}
                   </section>
                 ))}
+                <RoadEdit list={list} refresh={load} />
               </>
             )}
             {view === "concept" && concept && (
               <>
-                <h1>{concept.title_ko}</h1>
+                <div className="row title">
+                  <h1>{concept.title_ko}</h1>
+                  <span className="level">
+                    {concept.evidence.level}
+                    {concept.evidence.needs_review && " · 재검토 필요"}
+                  </span>
+                </div>
                 <button className="primary" onClick={() => start(id)}>
                   학습 시작
                 </button>
@@ -990,70 +1059,34 @@ function App() {
                     </button>
                   )}
                 </div>
-                {!streaming && (
-                  <>
-                    {!mock && (
-                      <details open={!!data.project}>
-                        <summary>
-                          {data.project?.name ?? "실습과 산출물"}
-                        </summary>
-                        {data.project && (
-                          <p>
-                            {data.project.description_ko}{" "}
-                            {data.project.user_role_ko}
-                          </p>
-                        )}
-                        {data.artifacts.map((a: Row) => (
-                          <p key={a.id}>
-                            <a href={"#artifact/" + a.id}>{a.title}</a>
-                          </p>
-                        ))}
-                        <a href={"#labs/new/" + id}>실습 기록 연결</a>
-                        <Attach owner={{ session_id: id }} refresh={load} />
+                <div className="study">
+                  <div className="talk">
+                    {data.summary && (
+                      <details open>
+                        <summary id={data.summary.id}>학습 요약</summary>
+                        {!!data.summary.stale && <strong>재생성 필요</strong>}
+                        <DocumentText text={data.summary.markdown} />
                       </details>
                     )}
-                    <details open={data.provider_kind === "bridge"}>
-                      <summary>Bridge 및 자료 가져오기</summary>
-                      <Intake key={id} study={data} refresh={load} />
-                    </details>
-                  </>
-                )}
-                {!streaming && (
-                  <Remove
-                    path={path}
-                    name="세션"
-                    version={data.row_version}
-                    done={() => go("history")}
-                  />
-                )}
-                <TopicLinks s={data} refresh={load} />
-                {data.summary && (
-                  <details open>
-                    <summary id={data.summary.id}>학습 요약</summary>
-                    {!!data.summary.stale && <strong>재생성 필요</strong>}
-                    <DocumentText text={data.summary.markdown} />
-                  </details>
-                )}
-                {active && data.offer_check && (
-                  <button
-                    onClick={() => change("change_mode", { mode: "learn" })}
-                  >
-                    기초 설명 보기
-                  </button>
-                )}
-                {active && data.mode === "interview" && (
-                  <p>
-                    한 문제씩 답변해 주세요. 피드백은 면접을 끝낸 뒤 확인할 수
-                    있습니다.
-                  </p>
-                )}
-                {active && data.mode === "practice" && (
-                  <p>
-                    코드와 실행 결과를 붙여넣으세요. 앱에서는 실행하지 않습니다.
-                  </p>
-                )}
-                <div className="study">
-                  <div>
+                    {active && data.offer_check && (
+                      <button
+                        onClick={() => change("change_mode", { mode: "learn" })}
+                      >
+                        기초 설명 보기
+                      </button>
+                    )}
+                    {active && data.mode === "interview" && (
+                      <p>
+                        한 문제씩 답변해 주세요. 피드백은 면접을 끝낸 뒤 확인할
+                        수 있습니다.
+                      </p>
+                    )}
+                    {active && data.mode === "practice" && (
+                      <p>
+                        코드와 실행 결과를 붙여넣으세요. 앱에서는 실행하지
+                        않습니다.
+                      </p>
+                    )}
                     {data.messages.map((m: Row) => {
                       const a = data.attempts.find(
                         (x: Row) => x.message_id === m.id,
@@ -1254,18 +1287,58 @@ function App() {
                       </div>
                     )}
                   </div>
-                  {concept && (
-                    <details className="context">
-                      <summary>개념 정보</summary>
-                      <Context
-                        c={concept}
-                        hide={
-                          data.mode === "interview" ||
-                          (data.mode === "recall" && !data.attempts.length)
-                        }
+                  <aside className="context" aria-label="학습 정보">
+                    {concept && (
+                      <>
+                        <h2>개념 정보</h2>
+                        <Context
+                          c={concept}
+                          hide={
+                            data.mode === "interview" ||
+                            (data.mode === "recall" && !data.attempts.length)
+                          }
+                        />
+                      </>
+                    )}
+                    <h2>세션 도구</h2>
+                    {!streaming && (
+                      <>
+                        {!mock && (
+                          <details open={!!data.project}>
+                            <summary>
+                              {data.project?.name ?? "실습과 산출물"}
+                            </summary>
+                            {data.project && (
+                              <p>
+                                {data.project.description_ko}{" "}
+                                {data.project.user_role_ko}
+                              </p>
+                            )}
+                            {data.artifacts.map((a: Row) => (
+                              <p key={a.id}>
+                                <a href={"#artifact/" + a.id}>{a.title}</a>
+                              </p>
+                            ))}
+                            <a href={"#labs/new/" + id}>실습 기록 연결</a>
+                            <Attach owner={{ session_id: id }} refresh={load} />
+                          </details>
+                        )}
+                        <details open={data.provider_kind === "bridge"}>
+                          <summary>Bridge 및 자료 가져오기</summary>
+                          <Intake key={id} study={data} refresh={load} />
+                        </details>
+                      </>
+                    )}
+                    <TopicLinks s={data} refresh={load} />
+                    {!streaming && (
+                      <Remove
+                        path={path}
+                        name="세션"
+                        version={data.row_version}
+                        done={() => go("history")}
                       />
-                    </details>
-                  )}
+                    )}
+                  </aside>
                 </div>
               </>
             )}

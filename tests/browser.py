@@ -463,7 +463,7 @@ def test_full_day(server, tmp_path):
     )
     assert len(list((root / "til").rglob("*.md"))) == 1
     assert len(p.request.get(p.url.split("/#")[0] + "/api/til").json()["items"]) == 1
-    link(p, "개념 찾기")
+    link(p, "개념 지도")
     p.get_by_role("main").get_by_role(
         "link", name="프로세스와 스레드", exact=True
     ).click()
