@@ -4,7 +4,7 @@ import pytest
 @pytest.mark.at("AT-39")
 def test_security(api, caplog):
     for headers in [
-        {"Host": "localhost.attacker.invalid:8765"},
+        {"Host": "localhost.attacker.invalid:8877"},
         {"Origin": "https://attacker.invalid"},
         {"Host": "127.0.0.1.attacker.invalid"},
         {"Origin": "null"},

@@ -65,7 +65,7 @@ def test_loopback():
     c = TestClient(app)
     assert (
         c.get("/api/health").status_code == 403
-        and c.post("http://localhost:8765/api/settings").status_code == 403
+        and c.post("http://localhost:8877/api/settings").status_code == 403
     ), "R-SEC-01 enforce Host/Origin"
 
 
@@ -98,14 +98,14 @@ def test_routes():
 @pytest.mark.at("AT-76")
 def test_schema(db):
     spec = Path("docs/DATA_MODEL.md").read_text(encoding="utf8")
-    expected = set(re.findall(r"### `(\w+)` · A0", spec))
+    expected = set(re.findall(r"### `(\w+)` · A[01]", spec))
     with db() as d:
         tables = {
             r["name"]
             for r in d.rows("select name from sqlite_master where type='table'")
         }
         assert tables == expected | {"alembic_version"}, (
-            "R-DATA-03 migrate only A0 tables"
+            "R-DATA-03 migrate only A0/A1 tables"
         )
         for table in expected:
             assert not {r["name"] for r in d.rows(f"pragma table_info({table})")} & {

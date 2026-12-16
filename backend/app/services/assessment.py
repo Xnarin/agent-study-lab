@@ -2,7 +2,8 @@ import json
 
 from backend.app.db.store import encode, now, transaction, uid
 from backend.app.domain.evidence import assistance, parse, timing, validate
-from backend.app.providers.mock import Failure, Mock
+from backend.app.providers.mock import Failure
+from backend.app.services import calls
 from backend.app.services.base import day, mutate, require, valid, visible
 
 
@@ -96,7 +97,7 @@ def inputs(db, a):
     )
 
 
-def record(db, a, raw, kind):
+def record(db, a, raw, kind, call_id=None):
     data = inputs(db, a)
     result = parse(raw)
     overall, rows = validate(
@@ -114,7 +115,8 @@ def record(db, a, raw, kind):
         misconception_ids_json=encode(result.misconception_ids),
         new_misconception_ko=result.new_misconception_ko,
         feedback_ko=result.feedback_ko,
-        prompt_version="a0.evaluate.1" if kind == "mock" else None,
+        ai_call_id=call_id,
+        prompt_version=calls.VERSION if kind == "mock" else None,
         rubric_question_id=a["question_id"],
         is_mock=a["is_mock"],
     )
@@ -128,12 +130,10 @@ def evaluate(aid, fixture=None):
         a = db.get("attempts", aid)
         data = inputs(db, a)
     try:
-        raw = Mock().run_structured(
-            "evaluate", dict(**data, fixture=fixture, prompt_version="a0.evaluate.1")
-        )
+        raw, call_id = calls.structured("evaluate", aid, data, fixture)
         with transaction(True) as db:
             if db.get("attempts", aid)["evaluation_state"] == "pending":
-                record(db, a, raw, "mock")
+                record(db, a, raw, "mock", call_id)
     except ValueError, Failure:
         with transaction(True) as db:
             if db.get("attempts", aid)["evaluation_state"] == "pending":

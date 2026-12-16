@@ -45,7 +45,21 @@ class Mock(Offline):
         if fixture == "invalid":
             return "{"
         if kind != "evaluate":
-            return data["output"]
+            if "output" in data:
+                return data["output"]
+            if kind == "generate_question":
+                return data["question"]
+            if kind == "summarize_session":
+                return dict(
+                    markdown="모의 세션 요약",
+                    concept_ids=data["concept_ids"],
+                    unresolved=[],
+                )
+            if kind == "propose_note":
+                return dict(markdown="모의 개념 노트", changes_ko="모의 변경")
+            if kind == "compose_til":
+                return dict(title="모의 기록", tags=[], markdown="모의 기록")
+            raise Failure("unsupported")
         wrong = "cs.async_concurrency.m.concurrency_equals_parallelism"
         hit = wrong in data["known"] and "병렬" in data["answer"]
         rows = [

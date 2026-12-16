@@ -3,8 +3,8 @@ import time
 
 from backend.app.db.seed import seed
 from backend.app.db.store import encode, migrate, now, transaction, uid
-from backend.app.providers.mock import Failure, Mock
-from backend.app.services import assessment
+from backend.app.providers.mock import Failure
+from backend.app.services import assessment, calls
 from backend.app.services.base import (
     found,
     mutate,
@@ -315,9 +315,7 @@ def stream_reply(sid, tid, rid, fixture, aid, evaluation_fixture):
     mid = None
     error = None
     try:
-        for chunk in Mock().run_turn(
-            dict(messages=context, fixture=fixture, prompt_version="a0.turn.1"), rid
-        ):
+        for chunk in calls.stream(tid, rid, context, fixture):
             body += chunk
             with transaction(True) as db:
                 if db.get("turn_requests", tid)["status"] not in OPEN:

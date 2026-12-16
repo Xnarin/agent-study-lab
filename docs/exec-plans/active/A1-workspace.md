@@ -1,0 +1,44 @@
+# Complete the local study workspace
+Phase A1 · 2026-12-16 · active on codex/impl-a1 from 278aadc
+
+## Purpose / Big Picture
+Extend the Offline loop with manual imports, editable evidence and discovery. Keep Native gated. See REQUIREMENTS §3 and IMPLEMENTATION_PLAN §3.
+
+## Progress
+- [x] 2026-12-16 12:25Z M1 AI 호출 기록과 민감정보 제거
+- [ ] M2 Bridge·가져오기·출처
+- [ ] M3 심층 탐구·실습·면접·진단
+- [ ] M4 정정·삭제·노트 버전
+- [ ] M5 개념·로드맵·진행도·검색
+- [ ] M6 세션 토큰·제공자 설정
+- [ ] M7 Mock 평가와 전체 검증
+
+## Surprises & Discoveries
+A0 archive flags and source edits can be overwritten by the seed loader. Check reload and restart.
+
+## Decision Log
+2026-12-16 Codex — port 8877 was available. Preserve ASL_PORT. No real Native track (AT-40). A0 decisions about new card times and Mock cards remain unchanged.
+
+## Outcomes & Retrospective
+Pending exit checks.
+
+## Context and Orientation
+Backend services use SQLite via Store. frontend/src/main.tsx owns hash navigation. Architecture checks compare contracts to docs/API and DATA_MODEL. No changes to normative files.
+
+## Plan of Work
+Follow M1–M7 in order. Update STATUS.md and commit with tests per step. Finish with check, test, e2e and both Mock evals.
+
+## Concrete Steps
+python scripts/dev.py migrate, seed, check, test, e2e. Run eval grading and eval tutor with --provider mock only.
+
+## Validation and Acceptance
+All automated A0 and A1 IDs in ACCEPTANCE_TESTS §2. Review screenshots and test migration with disposable data.
+
+## Idempotence and Recovery
+Use transactional migrations from a0, idempotent requests and payload deduplication. Do not reset learner data.
+
+## Interfaces and Dependencies
+API §2 through A1, existing pinned stack. Same editor layout, left navigation and inline evidence controls.
+
+## Artifacts and Notes
+- M1 AT-83 AT-09 AT-39 AT-59 — 호출 기록·오류·세션·아키텍처 테스트 통과

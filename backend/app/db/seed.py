@@ -5,6 +5,9 @@ import yaml
 from backend.app.db.store import encode, transaction
 
 DEFAULTS = dict(
+    native_verified=False,
+    evaluate_review_answers=True,
+    model_verdicts_trusted=False,
     timezone="Asia/Seoul",
     default_time_budget_minutes=25,
     provider="offline",

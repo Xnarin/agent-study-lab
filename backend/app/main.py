@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException
 from backend.app.api.routes import install
 from backend.app.services.sessions import startup
 
-PORT = int(os.getenv("ASL_PORT", "8765"))
+PORT = int(os.getenv("ASL_PORT", "8877"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
@@ -60,7 +60,7 @@ async def http_error(request: Request, exc: HTTPException):
 
 @app.get("/api/health")
 def health():
-    return {"schema": "A0"}
+    return {"schema": "A1"}
 
 
 install(app)
