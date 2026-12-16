@@ -46,7 +46,7 @@ def server(db_path, request):
         restart()
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            page = browser.new_page()
+            page = browser.new_page(reduced_motion="reduce")
             page.goto(url)
             yield page, restart
             browser.close()

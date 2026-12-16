@@ -491,7 +491,7 @@
     "dos": [
       "**Do** keep the ground indigo (night / deep / surface / raise) and draw every division as a 1px violet hairline.",
       "**Do** give gold fill only to the action that moves the learner forward, and use violet for links, focus and pressed state.",
-      "**Do** set headings in Noto Serif KR 600 and everything else in Noto Sans KR with tabular figures.",
+      "**Do** set headings in Noto Serif KR 600 and everything else in Pretendard with tabular figures.",
       "**Do** show growth through the star ramp (hollow, studied, pale, gold, gold with halo) wherever level is visualised.",
       "**Do** pair every pointer-only visual (the star map) with a labelled list or control that reaches the same place by keyboard.",
       "**Do** keep the provider badge visible, ember for Mock."

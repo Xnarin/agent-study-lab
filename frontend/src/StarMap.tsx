@@ -84,10 +84,13 @@ export function StarMap({ list, query }: { list: Row[]; query: string }) {
               />
               <polyline
                 className="path"
+                pathLength={1}
+                style={{ animationDelay: `${0.2 + k * 0.12}s` }}
                 points={pts.map((p) => `${p.x},${p.y}`).join(" ")}
               />
-              {pts.map(({ c, x, y }) => {
+              {pts.map(({ c, x, y }, i) => {
                 const l = level(c);
+                const tw = hash(c.id + "t");
                 const r = { P0: 3.6, P1: 2.8 }[c.effective as string] ?? 2.2;
                 return (
                   <g
@@ -98,6 +101,7 @@ export function StarMap({ list, query }: { list: Row[]; query: string }) {
                       (c.studied ? " studied" : "") +
                       (hit(c) ? "" : " dim")
                     }
+                    style={{ animationDelay: `${k * 0.12 + i * 0.05}s` }}
                     onClick={() => go("concept/" + c.id)}
                   >
                     <title>
@@ -106,7 +110,26 @@ export function StarMap({ list, query }: { list: Row[]; query: string }) {
                     {l >= 2 && (
                       <circle className="halo" cx={x} cy={y} r={r * 3} />
                     )}
-                    <circle className="core" cx={x} cy={y} r={r} />
+                    {c.effective === "P0" && (
+                      <path
+                        className="flare"
+                        d={`M${x - r * 3.4} ${y}H${x + r * 3.4}M${x} ${y - r * 3.4}V${y + r * 3.4}`}
+                        style={{
+                          animationDelay: `${(-tw * 6).toFixed(2)}s`,
+                          animationDuration: `${(3 + tw * 4).toFixed(2)}s`,
+                        }}
+                      />
+                    )}
+                    <circle
+                      className="core"
+                      cx={x}
+                      cy={y}
+                      r={r}
+                      style={{
+                        animationDelay: `${(-tw * 5).toFixed(2)}s`,
+                        animationDuration: `${(2.5 + tw * 3).toFixed(2)}s`,
+                      }}
+                    />
                     <circle className="hit" cx={x} cy={y} r={11} />
                   </g>
                 );

@@ -7,6 +7,7 @@ import { Progress, Search, Filters, TopicLinks, RoadEdit } from "./Library";
 import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
 import { StarMap } from "./StarMap";
+import { Sky } from "./Sky";
 
 const modes: Record<string, string> = {
   learn: "개념 학습",
@@ -518,10 +519,11 @@ function App() {
       : undefined;
   return (
     <div className="shell">
+      <Sky />
       <aside>
         <h1>
           <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" />
+            <circle className="ring" cx="12" cy="12" r="9.5" />
             <path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4" />
             <circle className="dot" cx="12" cy="12" r="1.8" />
           </svg>

@@ -42,19 +42,19 @@ typography:
     fontWeight: 600
     lineHeight: 1.35
   body:
-    fontFamily: "Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
+    fontFamily: "Pretendard, Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
     fontSize: "15.5px"
     fontWeight: 400
     lineHeight: 1.7
     fontFeature: "tnum"
   label:
-    fontFamily: "Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
+    fontFamily: "Pretendard, Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
     fontSize: "0.74rem"
     fontWeight: 600
     lineHeight: 1
     letterSpacing: "0.02em"
   control:
-    fontFamily: "Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
+    fontFamily: "Pretendard, Noto Sans KR, Malgun Gothic, system-ui, sans-serif"
     fontSize: "0.92rem"
     fontWeight: 600
     lineHeight: 1.3
@@ -136,7 +136,7 @@ The world explicitly refuses the light admin-dashboard default (white ground, te
 **Key Characteristics:**
 - Dark-only: indigo night ground with one faint violet nebula wash at the top right of the page.
 - Serif display headings in brass-gold; sans body in starlight ink.
-- 1px violet hairlines for every division; no shadows on surfaces.
+- 1px violet hairlines for every division; panels glow softly only on hover.
 - Gold marks the next step; violet marks links, focus and selection state.
 - One panel deep: no cards inside cards.
 
@@ -174,7 +174,7 @@ A cool indigo night with two lights in it: brass-gold for what to do next, pale 
 ## Typography
 
 **Display Font:** Noto Serif KR (with Batang, serif)
-**Body Font:** Noto Sans KR (with Malgun Gothic, system-ui, sans-serif)
+**Body Font:** Pretendard (with Noto Sans KR, Malgun Gothic, system-ui, sans-serif)
 
 **Character:** A bookish serif for the log's headings against a clean Korean sans for everything you read and operate. Tabular figures are set at the root so counts, minutes and dates align.
 
@@ -210,7 +210,7 @@ Flat. Surfaces carry no box shadows; depth is tonal (deep sky below the page, pa
 - **Star glint** (`box-shadow: 0 0 8px var(--gold)`): The 5px current-nav dot only.
 
 ### Named Rules
-**The Lamplight Only Rule.** Light comes from stars and the next step, never from a surface. No drop shadows on panels, buttons or menus.
+**The Lamplight Only Rule.** Light comes from stars and the next step. Panels are translucent over the night sky and glow faintly only on hover; the gold primary carries its own soft glow.
 
 ## Shapes
 
@@ -262,7 +262,7 @@ A deep-sky figure of 300x190 cells, four per row, each a track bounded by a hair
 ### Do:
 - **Do** keep the ground indigo (night / deep / surface / raise) and draw every division as a 1px violet hairline.
 - **Do** give gold fill only to the action that moves the learner forward, and use violet for links, focus and pressed state.
-- **Do** set headings in Noto Serif KR 600 and everything else in Noto Sans KR with tabular figures.
+- **Do** set headings in Noto Serif KR 600 and everything else in Pretendard with tabular figures.
 - **Do** show growth through the star ramp (hollow, studied, pale, gold, gold with halo) wherever level is visualised.
 - **Do** pair every pointer-only visual (the star map) with a labelled list or control that reaches the same place by keyboard.
 - **Do** keep the provider badge visible, ember for Mock.
@@ -271,5 +271,18 @@ A deep-sky figure of 300x190 cells, four per row, each a track bounded by a hair
 - **Don't** use a white or light ground, teal buttons, or flat unstyled link lists (the admin-dashboard default this world replaces).
 - **Don't** dress the app as a HUD: no scanlines, glowing frames, monospace telemetry or animated starfields.
 - **Don't** nest a bordered panel inside another panel.
-- **Don't** put shadows on surfaces; light belongs to stars and the next step.
+- **Don't** put drop shadows under surfaces; glow is light, not depth.
 - **Don't** add uppercase or letter-spaced labels above headings; metadata goes under the heading in faint small text.
+
+## Motion
+
+The night sky moves; the work surface stays still enough to read.
+
+- **Sky** (`Sky.tsx`, fixed behind the app, aria-hidden): three seeded dust layers that twinkle and drift slowly, 16 glinting four-point stars, a drifting nebula, and two meteors that cross every 13–17s.
+- **Titles:** gold page titles carry a slow light sweep (9s). The recommended concept title glows violet.
+- **Rail:** the logo ring turns (40s), the current-item dot pulses, group labels are serif with a small gold four-point star.
+- **Today:** two orbits and a small gold planet circle behind the recommended concept; its 학습 시작 breathes a soft glow.
+- **Concept map:** constellation lines draw in on load, stars pop in by study order, every star twinkles on its own beat, P0 stars carry a flare, hovering a star grows and lights it gold.
+- **Views** rise in over 0.6s when the route changes.
+- `prefers-reduced-motion: reduce` turns every animation off and shows the finished state. The e2e suite runs with reduced motion.
+- Apart from the one-time 0.6s rise of a view, looping animations never move a clickable control's box (opacity, glow and pseudo-elements only), so pointer targets stay put.
