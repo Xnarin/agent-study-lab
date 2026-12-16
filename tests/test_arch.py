@@ -93,3 +93,28 @@ def test_routes():
     expected = set(re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A0 \|", spec))
     actual = {(m, r.path) for r in app.routes for m in getattr(r, "methods", [])}
     assert actual <= expected, "R-API-01 remove undocumented routes"
+
+
+@pytest.mark.at("AT-76")
+def test_schema(db):
+    spec = Path("docs/DATA_MODEL.md").read_text(encoding="utf8")
+    expected = set(re.findall(r"### `(\w+)` · A0", spec))
+    with db() as d:
+        tables = {
+            r["name"]
+            for r in d.rows("select name from sqlite_master where type='table'")
+        }
+        assert tables == expected | {"alembic_version"}, (
+            "R-DATA-03 migrate only A0 tables"
+        )
+        for table in expected:
+            assert not {r["name"] for r in d.rows(f"pragma table_info({table})")} & {
+                "level",
+                "mastery",
+                "retention",
+                "stale",
+            }, "R-DATA-02 derive on read"
+        assert (
+            d.one("pragma foreign_keys")["foreign_keys"]
+            and d.one("pragma journal_mode")["journal_mode"] == "wal"
+        )

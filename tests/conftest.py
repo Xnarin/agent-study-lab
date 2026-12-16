@@ -34,3 +34,13 @@ def db_path(tmp_path, monkeypatch):
     path = tmp_path / "app.db"
     monkeypatch.setenv("ASL_DB_PATH", str(path))
     return path
+
+
+@pytest.fixture
+def db(db_path):
+    from backend.app.db.seed import seed
+    from backend.app.db.store import migrate, transaction
+
+    migrate()
+    seed()
+    return transaction
