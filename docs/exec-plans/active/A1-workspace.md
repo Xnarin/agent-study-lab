@@ -7,7 +7,7 @@ Extend the Offline loop with manual imports, editable evidence and discovery. Ke
 ## Progress
 - [x] 2026-12-16 12:25Z M1 AI 호출 기록과 민감정보 제거
 - [x] 2026-12-16 12:29Z M2 Bridge·가져오기·출처
-- [ ] M3 심층 탐구·실습·면접·진단
+- [x] 2026-12-16 12:31Z M3 심층 탐구·실습·면접·진단
 - [ ] M4 정정·삭제·노트 버전
 - [ ] M5 개념·로드맵·진행도·검색
 - [ ] M6 세션 토큰·제공자 설정
@@ -43,3 +43,4 @@ API §2 through A1, existing pinned stack. Same editor layout, left navigation a
 ## Artifacts and Notes
 - M1 AT-83 AT-09 AT-39 AT-59 — 호출 기록·오류·세션·아키텍처 테스트 통과
 - M2 AT-19 AT-20 AT-21 AT-22 AT-73 — API·구조 10개와 Chromium 가져오기 통과
+- M3 AT-03 AT-63 AT-64 — API 2개·세 문제 면접 Chromium 통과

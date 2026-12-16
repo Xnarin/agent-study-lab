@@ -269,3 +269,22 @@ def test_intake(server):
     click(p, "미리보기")
     click(p, "가져오고 학습 종료")
     expect(role(p, "button", "이어서 새 세션")).to_be_visible()
+
+
+@pytest.mark.at("AT-63")
+def test_interview(server):
+    p, _ = server
+    click(p, "학습 시작")
+    role(p, "combobox", "학습 모드").select_option("interview")
+    for i in range(3):
+        expect(role(p, "checkbox", "답변으로 제출")).to_be_checked()
+        role(p, "textbox", "학습 입력").fill("면접 답변 " + str(i))
+        click(p, "보내기")
+        expect(p.get_by_text("면접 답변 " + str(i), exact=True)).to_be_visible()
+        expect(role(p, "button", "다음 면접 질문")).to_be_enabled()
+        expect(p.get_by_text("모의 평가", exact=False)).to_have_count(0)
+        if i < 2:
+            click(p, "다음 면접 질문")
+    click(p, "학습 종료")
+    link(p, "요약 보기")
+    expect(p.get_by_text("모의 평가", exact=False).first).to_be_visible()

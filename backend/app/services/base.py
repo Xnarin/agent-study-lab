@@ -110,3 +110,50 @@ def mutate(scope, target, data, fn):
     if error:
         raise error
     return response
+
+
+def prepared(scope, target, data, prepare, apply):
+    """Commit request identity before provider work and replay only its final result."""
+    rid = data.get("request_id")
+    try:
+        valid(str(uuid.UUID(str(rid), version=4)) == rid)
+    except ValueError:
+        valid(False)
+    sig = digest([scope, target, data])
+    with transaction(True) as db:
+        old = db.one("select * from request_log where request_id=?", rid)
+        if old:
+            require(old["payload_hash"] == sig, "idempotency_mismatch")
+            require(old["status"] != "in_progress", "in_progress")
+            saved = json.loads(old["response_json"])
+            if old["status"] == "failed":
+                raise Problem(**saved)
+            return saved
+        db.put(
+            "request_log",
+            request_id=rid,
+            payload_hash=sig,
+            scope=scope,
+            status="in_progress",
+        )
+    try:
+        value = prepare()
+        with transaction(True) as db:
+            result = apply(db, value)
+            db.execute(
+                "update request_log set status='completed',response_json=?,updated_at=? where request_id=?",
+                encode(result),
+                now(),
+                rid,
+            )
+            return result
+    except Exception as exc:
+        error = exc if isinstance(exc, Problem) else Problem("invalid_input", 422)
+        with transaction(True) as db:
+            db.execute(
+                "update request_log set status='failed',response_json=?,updated_at=? where request_id=?",
+                encode(vars(error)),
+                now(),
+                rid,
+            )
+        raise

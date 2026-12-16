@@ -1,7 +1,7 @@
 from backend.app.db.cards import create_card
 from backend.app.db.store import digest, now, transaction, uid
 from backend.app.services import assessment, sessions
-from backend.app.services.base import day, mutate, visible
+from backend.app.services.base import day, visible
 
 
 def revisions(db, cid, mock=False):
@@ -211,7 +211,29 @@ def finish_tx(db, sid, b):
 
 
 def finish(sid, data):
-    return mutate("finish", sid, data, lambda db, b: finish_tx(db, sid, b))
+    from backend.app.services.base import prepared, require, version
+
+    def prepare():
+        with transaction() as db:
+            s = visible(db, "study_sessions", sid, True)
+            if s["status"] == "completed":
+                return
+            version(s, data)
+            require(
+                (sessions.latest(db, sid) or {}).get("status") not in sessions.OPEN,
+                "in_progress",
+            )
+            pending = db.rows(
+                "select id from attempts where session_id=? and is_mock and evaluation_state='pending'",
+                sid,
+            )
+        if s["mode"] == "interview":
+            for a in pending:
+                assessment.evaluate(a["id"])
+
+    return prepared(
+        "finish", sid, data, prepare, lambda db, _: finish_tx(db, sid, data)
+    )
 
 
 def stored(db, sid):

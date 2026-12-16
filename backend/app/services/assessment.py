@@ -77,6 +77,11 @@ def detail(db, aid, mock=False):
 
 def get(aid, mock):
     with transaction() as db:
+        a = visible(db, "attempts", aid, mock)
+        if a["session_id"]:
+            s = db.get("study_sessions", a["session_id"])
+            if s["mode"] == "interview" and s["status"] != "completed":
+                return a
         return detail(db, aid, mock)
 
 
@@ -166,7 +171,23 @@ def assess(aid, data):
             record(db, a, dict(schema_version=1, objectives=rows), "self")
         except ValueError:
             valid(False)
-        return detail(db, aid, True)
+        result = detail(db, aid, True)
+        if (
+            a["session_id"]
+            and a["assistance"] == "none"
+            and result["evaluations"][-1]["verdict"] == "correct"
+            and db.get("study_sessions", a["session_id"])["mode"] == "learn"
+        ):
+            from backend.app.services.sessions import add
+
+            result["offer_skip"] = True
+            add(
+                db,
+                a["session_id"],
+                "notice",
+                "자기평가를 기록했습니다. 기초 설명을 건너뛰고 다음 문제로 넘어갈 수 있어요.",
+            )
+        return result
 
     return mutate("self_assessment", aid, data, apply)
 

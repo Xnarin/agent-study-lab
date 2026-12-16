@@ -6,7 +6,7 @@ from pydantic import AnyHttpUrl, TypeAdapter
 from backend.app.db.cards import create_card
 from backend.app.db.store import digest, encode, now, transaction, uid
 from backend.app.domain.evidence import parse, validate
-from backend.app.domain.prompts_v1 import TUTOR, VERSION, clean
+from backend.app.domain.prompts_v1 import DEEP, TUTOR, VERSION, clean
 from backend.app.services import assessment, notes, sessions
 from backend.app.services.base import (
     Problem,
@@ -40,6 +40,7 @@ def packet(data):
         pid = uid("brg")
         context = dict(
             mode=s["mode"],
+            experience_prompts=DEEP if s["mode"] == "deep_dive" else [],
             concept=concept.get("title_ko"),
             objectives=goals,
             objective_ids=[

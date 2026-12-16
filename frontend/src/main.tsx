@@ -9,6 +9,9 @@ const modes: Record<string, string> = {
   learn: "개념 학습",
   recall: "떠올리기",
   free: "자유 질문",
+  practice: "실습",
+  interview: "면접",
+  deep_dive: "심층 탐구",
 };
 const label = (s: Row) => s.title_ko || "자유 질문";
 const session = (id: string) => "study/" + id;
@@ -310,12 +313,18 @@ function App() {
       setBusy(false);
     }
   }
-  function start(cid?: string, mode = "learn", parent?: string) {
+  function start(
+    cid?: string,
+    mode = "learn",
+    parent?: string,
+    familiar = false,
+  ) {
     return run(async () => {
       const s = await api("sessions", {
         concept_id: cid,
         mode,
         parent_session_id: parent,
+        familiar,
         time_budget_minutes: today.budget,
       });
       go(session(s.id));
@@ -539,6 +548,12 @@ function App() {
                 <button className="primary" onClick={() => start(id)}>
                   학습 시작
                 </button>
+                <button onClick={() => start(id, "learn", undefined, true)}>
+                  아는 개념 확인
+                </button>
+                <button onClick={() => start(id, "interview")}>
+                  면접 시작
+                </button>
                 <button onClick={() => start(id, "recall")}>떠올리기</button>
                 <Context c={concept} />
                 <h2>누적 노트</h2>
@@ -644,7 +659,13 @@ function App() {
                       }
                     >
                       {Object.entries(modes).map(([k, v]) => (
-                        <option key={k} value={k}>
+                        <option
+                          key={k}
+                          value={k}
+                          disabled={
+                            k === "practice" && !data.practice_available
+                          }
+                        >
                           {v}
                         </option>
                       ))}
@@ -699,6 +720,24 @@ function App() {
                     <DocumentText text={data.summary.markdown} />
                   </details>
                 )}
+                {active && data.offer_check && (
+                  <button
+                    onClick={() => change("change_mode", { mode: "learn" })}
+                  >
+                    기초 설명 보기
+                  </button>
+                )}
+                {active && data.mode === "interview" && (
+                  <p>
+                    한 문제씩 답변해 주세요. 피드백은 면접을 끝낸 뒤 확인할 수
+                    있습니다.
+                  </p>
+                )}
+                {active && data.mode === "practice" && (
+                  <p>
+                    코드와 실행 결과를 붙여넣으세요. 앱에서는 실행하지 않습니다.
+                  </p>
+                )}
                 <div className="study">
                   <div>
                     {data.messages.map((m: Row) => {
@@ -743,7 +782,7 @@ function App() {
                           <article>
                             {m.kind === "mode_change" ? modes[m.body] : m.body}
                           </article>
-                          {a && (
+                          {a && (data.mode !== "interview" || finished) && (
                             <>
                               <Result a={a} />
                               {active && !a.evaluations.length && (
@@ -832,7 +871,11 @@ function App() {
                             <button onClick={() => change("present_question")}>
                               {data.pending
                                 ? "다음 문제로 건너뛰기"
-                                : "이해도 확인"}
+                                : data.mode === "interview"
+                                  ? "다음 면접 질문"
+                                  : data.mode === "deep_dive"
+                                    ? "다음 탐구 질문"
+                                    : "이해도 확인"}
                             </button>
                             {data.pending && (
                               <>
@@ -857,7 +900,10 @@ function App() {
                       <summary>개념 정보</summary>
                       <Context
                         c={concept}
-                        hide={data.mode === "recall" && !data.attempts.length}
+                        hide={
+                          data.mode === "interview" ||
+                          (data.mode === "recall" && !data.attempts.length)
+                        }
                       />
                     </details>
                   )}

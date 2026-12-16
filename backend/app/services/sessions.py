@@ -3,6 +3,7 @@ import time
 
 from backend.app.db.seed import seed
 from backend.app.db.store import encode, migrate, now, transaction, uid
+from backend.app.domain.prompts_v1 import DEEP
 from backend.app.providers.mock import Failure
 from backend.app.services import assessment, calls
 from backend.app.services.base import (
@@ -23,6 +24,11 @@ def startup():
     migrate()
     seed()
     with transaction(True) as db:
+        db.execute(
+            "update request_log set status='failed',response_json=?,updated_at=? where status='in_progress'",
+            encode({"code": "interrupted", "status": 409}),
+            now(),
+        )
         db.execute(
             "update turn_requests set status='interrupted',error_code='interrupted',finished_at=?,updated_at=? where status in ('pending','streaming')",
             now(),
@@ -68,8 +74,16 @@ def questions(db, cid):
     )
 
 
-def present(db, sid, cid, qid=None):
+def present(db, sid, cid, qid=None, mode=None):
+    mode = mode or db.get("study_sessions", sid)["mode"]
+    if mode == "deep_dive":
+        n = sum(m["body"] in DEEP for m in messages(db, sid))
+        add(db, sid, "reference", DEEP[n % len(DEEP)], "assistant")
+        return
     choices = questions(db, cid)
+    if mode == "practice":
+        choices = [q for q in choices if q["practice"]]
+        require(choices, "practice_unavailable", 422)
     valid(choices)
     count = db.one(
         "select count(*) n from session_messages where session_id=? and kind='question'",
@@ -89,13 +103,19 @@ def present(db, sid, cid, qid=None):
         concept_id=cid,
         link_source="question",
     )
-    add(db, sid, "question", q["prompt_ko"], "assistant", q["id"])
+    body = q["prompt_ko"]
+    if mode == "practice":
+        body += "\n성공 조건 · 예측과 실제 측정값을 실행 환경과 함께 비교해 제출하세요. 코드는 텍스트로만 저장합니다."
+    add(db, sid, "question", body, "assistant", q["id"])
 
 
 def enter(db, sid, cid, mode):
-    valid(mode in ("free", "learn", "recall") and (cid or mode == "free"))
-    if mode == "recall":
-        present(db, sid, cid)
+    valid(
+        mode in ("free", "learn", "recall", "interview", "deep_dive", "practice")
+        and (cid or mode == "free")
+    )
+    if mode in ("recall", "interview", "practice", "deep_dive"):
+        present(db, sid, cid, mode=mode)
     if mode == "learn":
         c = db.get("concepts", cid)
         d = json.loads(c["detail_json"] or "{}")
@@ -149,7 +169,10 @@ def create(db, data):
         found(db.one("select id from concepts where id=? and not archived", cid))
     pause(db)
     kind = provider(db)
-    valid(kind in ("offline", "mock") and mode in ("learn", "free", "recall"))
+    valid(
+        kind in ("offline", "mock")
+        and mode in ("learn", "free", "recall", "interview", "deep_dive", "practice")
+    )
     sid = db.put(
         "study_sessions",
         id=uid("ses"),
@@ -167,7 +190,19 @@ def create(db, data):
         db.put(
             "session_concepts", session_id=sid, concept_id=cid, link_source="primary"
         )
-    enter(db, sid, cid, mode)
+    familiar = data.get("familiar") or db.one(
+        "select 1 from attempts a join questions q on question_id=q.id where q.concept_id=? and not a.is_mock limit 1",
+        cid,
+    )
+    if mode == "learn" and cid and familiar:
+        add(
+            db,
+            sid,
+            "notice",
+            "익숙한 개념이라면 이해도 확인부터 시작하거나 기초 설명을 열어 보세요.",
+        )
+    else:
+        enter(db, sid, cid, mode)
     if kind == "offline":
         add(db, sid, "notice", NOTICE)
     return db.get("study_sessions", sid)
@@ -182,11 +217,20 @@ def latest(db, sid):
 def snapshot(sid, mock=False):
     with transaction() as db:
         s = visible(db, "study_sessions", sid, mock)
+        history = messages(db, sid)
+        hidden = s["mode"] == "interview" and s["status"] != "completed"
         return dict(
             **s,
-            messages=messages(db, sid),
+            offer_check=any(m["body"].startswith("익숙한 개념") for m in history)
+            and not any(m["kind"] == "reference" for m in history),
+            practice_available=any(
+                q["practice"] for q in questions(db, s["primary_concept_id"])
+            ),
+            messages=history,
             attempts=[
                 assessment.detail(db, r["id"], mock)
+                if not hidden
+                else db.get("attempts", r["id"])
                 for r in db.rows(
                     "select id from attempts where session_id=? order by created_at",
                     sid,
@@ -232,8 +276,15 @@ def action(sid, data):
             m = pending(db, sid)
             require(m)
             q = db.get("questions", m["question_id"])
+            hints = [
+                idea for r in json.loads(q["rubric_json"]) for idea in r["expected"]
+            ]
+            n = sum(
+                x["kind"] == "hint" and x["ordinal"] > m["ordinal"]
+                for x in messages(db, sid)
+            )
             text = {
-                "hint": json.loads(q["rubric_json"])[0]["expected"][0],
+                "hint": hints[min(n, len(hints) - 1)],
                 "reveal": q["expected_answer_ko"],
                 "disclose_help": "다른 자료를 봤어요",
             }[a]
@@ -294,7 +345,7 @@ def submit(sid, data, tasks, retry=None):
                 tid,
                 rid,
                 b.get("fixture"),
-                aid,
+                aid if s["mode"] != "interview" else None,
                 b.get("evaluation_fixture"),
             )
 
