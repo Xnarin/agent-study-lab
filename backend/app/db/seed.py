@@ -158,7 +158,7 @@ def seed(root=Path("seeds")):
                     detail_json=encode(detail) if detail else None,
                     origin="seed",
                     seed_version=curriculum["seed_version"],
-                    archived=False,
+                    archived=(db.get("concepts", cid) or {}).get("archived", False),
                 )
                 for n, o in enumerate(d["objectives"]):
                     objectives.add(o["id"])
@@ -201,8 +201,13 @@ def seed(root=Path("seeds")):
                     kind=kind,
                 )
         for table, ids in [("concepts", seen), ("concept_objectives", objectives)]:
+            extra = (
+                "and concept_id in (select id from concepts where origin='seed')"
+                if table == "concept_objectives"
+                else ""
+            )
             for row in db.rows(
-                f"select id from {table} where origin in ('seed','template') and archived=0"
+                f"select id from {table} where origin in ('seed','template') and archived=0 {extra}"
             ):
                 if row["id"] not in ids:
                     db.update(table, row["id"], archived=True)

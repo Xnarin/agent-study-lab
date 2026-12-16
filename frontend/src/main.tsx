@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { api, all, go, type Row } from "./api";
 import { Review, Checklist, verdicts } from "./Review";
 import "./style.css";
+import { Progress, Search, Filters, TopicLinks, RoadEdit } from "./Library";
 import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
 
@@ -139,7 +140,16 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
           <p key={o.id}>
             {c.evidence.covered.includes(o.id) ? "✓ " : ""}
             {o.description_ko}{" "}
-            {last && <small>자기평가 · {verdicts[last.verdict]}</small>}
+            {last && (
+              <small>
+                {last.evaluator === "self"
+                  ? "자기평가"
+                  : last.evaluator === "correction"
+                    ? "직접 정정"
+                    : "모델 평가"}{" "}
+                · {verdicts[last.verdict]}
+              </small>
+            )}
           </p>
         );
       })}
@@ -155,7 +165,7 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
             <details>
               <summary>흔한 오해</summary>
               {c.misconceptions.map((m: Row) => (
-                <p key={m.id}>
+                <p key={m.id} id={m.id}>
                   <s>{m.statement_ko}</s>
                   <br />
                   {m.correction_ko}
@@ -196,7 +206,23 @@ function DocumentText({ text }: { text: string }) {
 }
 function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || "today");
-  const [view, id] = route.split("/");
+  const [view, id, focus] = route.split("/");
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.ctrlKey &&
+        e.key.toLowerCase() === "k" &&
+        !(e.target as HTMLElement).closest(
+          "input,textarea,select,[contenteditable]",
+        )
+      ) {
+        e.preventDefault();
+        go("search");
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   const [cfg, setCfg] = useState<Row>({});
   const [today, setToday] = useState<Row>({});
   const [data, setData] = useState<Row>({});
@@ -264,12 +290,24 @@ function App() {
           "sessions" + (settings.mock_enabled ? "?include_mock=true" : ""),
         ),
       );
-    else if (view === "library") setList(await all("concepts"));
+    else if (view === "library" || view === "roadmap")
+      setList(
+        await all(
+          view === "roadmap" ? "concepts?include=evidence" : "concepts",
+        ),
+      );
     if ((location.hash.slice(1) || "today") === route) setReady(true);
   }
   useEffect(() => {
     load().catch((e) => setError(String(e)));
   }, [route, budget]);
+  useEffect(() => {
+    if (ready && focus) {
+      const el = document.getElementById(focus);
+      if (el instanceof HTMLDetailsElement) el.open = true;
+      el?.scrollIntoView({ block: "center" });
+    }
+  }, [ready, focus]);
   const path = "sessions/" + id;
   const turn = data.turn;
   const streaming =
@@ -371,6 +409,9 @@ function App() {
     ["review", "복습"],
     ["history", "학습 기록"],
     ["intake", "자료 가져오기"],
+    ["roadmap", "로드맵"],
+    ["progress", "진행도"],
+    ["search", "통합 검색"],
     ["settings", "설정"],
   ];
   return (
@@ -490,12 +531,20 @@ function App() {
             {view === "history" && (
               <>
                 <h1>학습 기록</h1>
+                <Filters
+                  modes={modes}
+                  update={setList}
+                  mock={cfg.mock_enabled}
+                />
                 <History items={list} />
               </>
             )}
-            {view === "library" && (
+            {view === "progress" && <Progress />}
+            {view === "search" && <Search />}
+            {(view === "library" || view === "roadmap") && (
               <>
-                <h1>개념 찾기</h1>
+                <h1>{view === "library" ? "개념 찾기" : "로드맵"}</h1>
+                {view === "roadmap" && <RoadEdit list={list} refresh={load} />}
                 <input
                   type="search"
                   aria-label="개념 검색"
@@ -526,6 +575,7 @@ function App() {
                           <a href={"#concept/" + c.id}>{c.title_ko}</a>
                           <br />
                           <small>
+                            {c.evidence && c.evidence.level + " · "}
                             {c.effective} ·{" "}
                             {c.detail_level === "outline" ? "개요" : "상세"}
                             {c.missing.length > 0 &&
@@ -558,11 +608,30 @@ function App() {
                   면접 시작
                 </button>
                 <button onClick={() => start(id, "recall")}>떠올리기</button>
+                <RoadEdit key={id} c={concept} refresh={load} />
                 <Context c={concept} />
+                {concept.links.map((l: Row) => (
+                  <p key={l.kind + l.id + l.source_id}>
+                    {l.kind === "related"
+                      ? "관련 개념"
+                      : l.source_id === id
+                        ? "다음 개념"
+                        : "선행 개념"}{" "}
+                    · <a href={"#concept/" + l.id}>{l.title_ko}</a>
+                  </p>
+                ))}
                 <h2>누적 노트</h2>
                 <EditNote concept={concept} refresh={load} />
-                {concept.notes.map((n: Row, i: number) => (
-                  <details open={i === 0} key={n.id}>
+                {concept.notes.map((n: Row) => (
+                  <details
+                    id={n.id}
+                    open={
+                      n.id ===
+                      concept.notes.find((x: Row) => x.status === "accepted")
+                        ?.id
+                    }
+                    key={n.id}
+                  >
                     <summary>
                       버전 {n.revision} ·{" "}
                       {
@@ -591,6 +660,27 @@ function App() {
                 <h2>복습 카드</h2>
                 {concept.cards.map((c: Row) => (
                   <p key={c.id}>
+                    {c.prompt_ko}
+                    <br />
+                    <button
+                      onClick={() =>
+                        run(async () => {
+                          await api(
+                            "reviews/" +
+                              c.id +
+                              "/" +
+                              (c.status === "active" ? "suspend" : "unsuspend"),
+                            {
+                              reason: "사용자 요청",
+                              expected_row_version: c.row_version,
+                            },
+                          );
+                          await load();
+                        })
+                      }
+                    >
+                      {c.status === "active" ? "복습 중지" : "복습 재개"}
+                    </button>
                     {c.needs_review && "검토 필요 · "}
                     {c.status === "active" ? "복습 예정" : "중지"} ·{" "}
                     {new Date(c.due_at).toLocaleString("ko-KR", {
@@ -740,9 +830,10 @@ function App() {
                     done={() => go("history")}
                   />
                 )}
+                <TopicLinks s={data} refresh={load} />
                 {data.summary && (
                   <details open>
-                    <summary>학습 요약</summary>
+                    <summary id={data.summary.id}>학습 요약</summary>
                     {!!data.summary.stale && <strong>재생성 필요</strong>}
                     <DocumentText text={data.summary.markdown} />
                   </details>
@@ -776,6 +867,7 @@ function App() {
                       return (
                         <section
                           key={m.id}
+                          id={m.id}
                           className={"message " + m.kind + " " + m.role}
                         >
                           <small>

@@ -72,9 +72,19 @@ def history(db, mock=False, cid=None):
     return rows
 
 
-def sessions(cursor, limit, mock):
+def sessions(cursor, limit, mock, cid, mode, start, to):
     with transaction() as db:
-        return page(history(db, mock), cursor, limit)
+        return page(
+            [
+                x
+                for x in history(db, mock, cid)
+                if (not mode or x["mode"] == mode)
+                and x["date"] >= start
+                and (not to or x["date"] <= to)
+            ],
+            cursor,
+            limit,
+        )
 
 
 def catalog(db):
@@ -99,11 +109,13 @@ def catalog(db):
     return rows
 
 
-def concepts(cursor, limit, track, q):
+def concepts(cursor, limit, track, q, include):
     with transaction() as db:
         return page(
             [
-                r
+                dict(**r, evidence=evidence(db, r["id"])[0])
+                if include == "evidence"
+                else r
                 for r in catalog(db)
                 if (not track or track == r["track_id"])
                 and q.casefold()
@@ -155,6 +167,12 @@ def concept(cid):
         )
         return dict(
             **c,
+            links=db.rows(
+                "select c.id,c.title_ko,e.kind,e.source_id from concept_edges e join concepts c on c.id=case when e.target_id=? then e.source_id else e.target_id end where e.source_id=? or e.target_id=?",
+                cid,
+                cid,
+                cid,
+            ),
             objectives=objectives(db, cid),
             prior=prior,
             sessions=rows,

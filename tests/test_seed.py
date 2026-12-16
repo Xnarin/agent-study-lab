@@ -83,7 +83,7 @@ def test_spec(tmp_path):
 
     def check(root):
         return subprocess.run(
-            [sys.executable, "scripts/check_spec.py", str(root)],
+            [sys.executable, "-X", "utf8", "scripts/check_spec.py", str(root)],
             capture_output=True,
             text=True,
             encoding="utf8",

@@ -95,7 +95,7 @@ def test_routes():
         (m, path)
         for m, path in re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A1 \|", spec)
         if re.match(
-            r"/api/(bridge|intake|sources|notes|attempts/[^/]+(?:/corrections)?$|sessions/[^/]+$)",
+            r"/api/(bridge|intake|sources|notes|attempts/[^/]+(?:/corrections)?$|sessions|reviews|questions|concepts|search|progress)",
             path,
         )
     )

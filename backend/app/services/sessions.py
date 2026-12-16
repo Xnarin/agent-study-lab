@@ -226,6 +226,10 @@ def snapshot(sid, mock=False):
             practice_available=any(
                 q["practice"] for q in questions(db, s["primary_concept_id"])
             ),
+            links=db.rows(
+                "select c.title_ko,c.id from concepts c join session_concepts sc on c.id=sc.concept_id where sc.session_id=?",
+                sid,
+            ),
             messages=history,
             attempts=[
                 assessment.detail(db, r["id"], mock)

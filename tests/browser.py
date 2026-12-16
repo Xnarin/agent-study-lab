@@ -309,3 +309,30 @@ def test_delete(server):
         p.get_by_text("학습을 시작하면 여기에 기록이 쌓입니다.", exact=True)
     ).to_be_visible()
     assert "원격" in warnings[0] and "Git" in warnings[0]
+
+
+@pytest.mark.at("AT-24", "AT-66")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_discover(server):
+    p, _ = server
+    click(p, "학습 시작")
+    role(p, "textbox", "학습 입력").fill("왜 락을 써야 할까?")
+    click(p, "보내기")
+    expect(p.get_by_text("왜 락을 써야 할까?", exact=True)).to_be_visible()
+    click(p, "학습 종료")
+    expect(role(p, "link", "요약 보기")).to_be_visible()
+    link(p, "학습 기록")
+    role(p, "combobox", "모드 필터").select_option("free")
+    click(p, "필터 적용")
+    expect(
+        p.get_by_text("학습을 시작하면 여기에 기록이 쌓입니다.", exact=True)
+    ).to_be_visible()
+    p.keyboard.press("Control+k")
+    role(p, "searchbox", "통합 검색").fill("왜 락을")
+    role(p, "combobox", "검색 범위").select_option("message")
+    p.get_by_role("main").get_by_role("link").first.click()
+    expect(p.get_by_text("학습 요약", exact=True)).to_be_visible()
+    p.get_by_role("heading", name="프로세스와 스레드").get_by_role("link").click()
+    for h in ("학습 목표", "답변 기록", "누적 노트", "복습 카드", "관련 학습"):
+        expect(role(p, "heading", h)).to_be_visible()
+    expect(p.get_by_text("버전 1", exact=False).first).to_be_visible()

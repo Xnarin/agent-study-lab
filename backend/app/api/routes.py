@@ -1,4 +1,4 @@
-from fastapi import BackgroundTasks, Request
+from fastapi import BackgroundTasks, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -118,8 +118,14 @@ def install(app):
         return views.providers()
 
     @app.get("/api/concepts")
-    def concepts(cursor: int = 0, limit: int = 50, track: str = "", q: str = ""):
-        return views.concepts(cursor, limit, track, q)
+    def concepts(
+        cursor: int = 0,
+        limit: int = 50,
+        track: str = "",
+        q: str = "",
+        include: str = "",
+    ):
+        return views.concepts(cursor, limit, track, q, include)
 
     @app.get("/api/concepts/{concept_id}")
     def concept(concept_id: str):
@@ -130,8 +136,16 @@ def install(app):
         return views.source(source_id)
 
     @app.get("/api/sessions")
-    def history(cursor: int = 0, limit: int = 50, include_mock: bool = False):
-        return views.sessions(cursor, limit, include_mock)
+    def history(
+        cursor: int = 0,
+        limit: int = 50,
+        include_mock: bool = False,
+        mode: str = "",
+        concept_id: str | None = None,
+        start: str = Query("", alias="from"),
+        to: str = "",
+    ):
+        return views.sessions(cursor, limit, include_mock, concept_id, mode, start, to)
 
     from backend.app.services import intake
 
@@ -200,3 +214,45 @@ def install(app):
     @app.post(note_path + "/revisions/{revision}/reject")
     def reject(concept_id: str, revision: int):
         return changes.decide(concept_id, revision, False)
+
+    from backend.app.services import library
+
+    @app.post("/api/concepts")
+    def add_concept(body: dict):
+        return library.create(body)
+
+    @app.patch("/api/concepts/{concept_id}")
+    def patch_concept(concept_id: str, body: dict):
+        return library.concept_update(concept_id, body)
+
+    @app.post("/api/concepts/{concept_id}/objectives")
+    def add_objective(concept_id: str, body: dict):
+        return library.objective(concept_id, body)
+
+    @app.put(path + "/concepts/{concept_id}")
+    def link(session_id: str, concept_id: str, expected_row_version: int):
+        return library.link(session_id, concept_id, expected_row_version, False)
+
+    @app.delete(path + "/concepts/{concept_id}")
+    def unlink(session_id: str, concept_id: str, expected_row_version: int):
+        return library.link(session_id, concept_id, expected_row_version, True)
+
+    @app.post("/api/reviews/{card_id}/suspend")
+    def suspend(card_id: str, body: dict):
+        return library.suspend(card_id, body, True)
+
+    @app.post("/api/reviews/{card_id}/unsuspend")
+    def unsuspend(card_id: str, body: dict):
+        return library.suspend(card_id, body, False)
+
+    @app.post("/api/questions/{question_id}/card")
+    def add_card(question_id: str):
+        return library.add_card(question_id)
+
+    @app.get("/api/search")
+    def search(q: str = "", types: str = "", cursor: int = 0, limit: int = 50):
+        return library.search(q, types, cursor, limit)
+
+    @app.get("/api/progress")
+    def progress():
+        return library.progress()
