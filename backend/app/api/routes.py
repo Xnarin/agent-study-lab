@@ -1,0 +1,62 @@
+from fastapi import BackgroundTasks, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from backend.app.services import base
+from backend.app.services import sessions as s
+
+
+def install(app):
+    @app.exception_handler(base.Problem)
+    @app.exception_handler(RequestValidationError)
+    async def error(request: Request, exc):
+        if not isinstance(exc, base.Problem):
+            exc = base.Problem("invalid_input", 422)
+        data = dict(
+            code=exc.code,
+            message={
+                "stale_version": "기록이 변경됐어요. 다시 열어 주세요.",
+                "invalid_input": "입력을 확인해 주세요.",
+            }.get(exc.code, "요청을 처리할 수 없습니다."),
+            retryable=exc.status >= 500,
+            request_id=getattr(request.state, "rid", None),
+        )
+        if exc.current:
+            data["current"] = exc.current
+        return JSONResponse(data, exc.status)
+
+    @app.post("/api/sessions")
+    def create(body: dict):
+        return base.mutate("session_create", None, body, s.create)
+
+    path = "/api/sessions/{session_id}"
+
+    @app.get(path)
+    def get(session_id: str, include_mock: bool = False):
+        return s.snapshot(session_id, include_mock)
+
+    @app.post(path + "/actions")
+    def action(session_id: str, body: dict):
+        return s.action(session_id, body)
+
+    @app.post(path + "/turns", status_code=202)
+    def turn(session_id: str, body: dict, tasks: BackgroundTasks):
+        return s.submit(session_id, body, tasks)
+
+    turns = path + "/turns/{request_id}"
+
+    @app.get(turns)
+    def status(session_id: str, request_id: str, include_mock: bool = False):
+        return s.status(session_id, request_id, include_mock)
+
+    @app.get(turns + "/stream")
+    def stream(session_id: str, request_id: str, include_mock: bool = False):
+        s.status(session_id, request_id, include_mock)
+        return StreamingResponse(
+            s.events(session_id, request_id, include_mock),
+            media_type="text/event-stream",
+        )
+
+    @app.post(turns + "/retry", status_code=202)
+    def retry(session_id: str, request_id: str, body: dict, tasks: BackgroundTasks):
+        return s.submit(session_id, body, tasks, request_id)

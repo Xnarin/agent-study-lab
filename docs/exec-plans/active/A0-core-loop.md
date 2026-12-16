@@ -8,7 +8,7 @@ Study from Today, submit evidence once and revisit it in History, concept notes 
 - [x] 08:12Z 2026-12-16 clean main → impl/a0, checked tools
 - [x] 2026-12-16 08:19Z Scaffold — setup/check/test/e2e passed (4 pytest, 1 browser)
 - [x] 2026-12-16 08:22Z Schema — migrate, seed and 8 pytest passed on disposable SQLite
-- [ ] Sessions
+- [x] 2026-12-16 08:24Z Sessions — 10 pytest and mypy passed. Restart browser flow and finish/rating replay remain for later milestones.
 - [ ] Assessment
 - [ ] Finish
 - [ ] Review
@@ -45,6 +45,7 @@ See milestone commits and progress.
 
 ## Interfaces and Dependencies
 API §2 A0 rows. See AGENTS.md and lockfiles for versions.
+
 
 
 

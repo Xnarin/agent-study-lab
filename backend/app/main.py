@@ -5,6 +5,9 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.app.api.routes import install
+from backend.app.services.sessions import startup
+
 PORT = int(os.getenv("ASL_PORT", "8765"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -33,6 +36,8 @@ def health():
     return {"schema": "A0"}
 
 
+install(app)
 app.mount("/", StaticFiles(directory="frontend/dist", html=True, check_dir=False))
 if __name__ == "__main__":
+    startup()
     uvicorn.run(app, host="127.0.0.1", port=PORT, access_log=False)

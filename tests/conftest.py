@@ -44,3 +44,26 @@ def db(db_path):
     migrate()
     seed()
     return transaction
+
+
+@pytest.fixture
+def api(db, monkeypatch):
+    import uuid
+
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import PORT, app
+
+    url = f"http://127.0.0.1:{PORT}"
+    client = TestClient(app, base_url=url, headers={"Origin": url})
+    monkeypatch.setenv("ASL_DEV", "1")
+    monkeypatch.setenv("ASL_PROVIDER", "offline")
+
+    def post(path, **fields):
+        data = {"request_id": str(uuid.uuid4()), **fields}
+        r = client.post("/api/" + path, json=data)
+        assert r.is_success, r.text
+        return r.json()
+
+    client.send_data = post
+    return client
