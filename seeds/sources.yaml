@@ -1,0 +1,60 @@
+# Source registry. Normative data; schema in docs/CURRICULUM.md §3.2.
+# link_checked = date an HTTP GET returned 200. It does NOT mean the content was reviewed
+# or that the learner read it (see docs/ASSUMPTIONS.md U-SRC-01).
+schema_version: 1
+sources:
+  - id: src.ostep
+    title: "Operating Systems: Three Easy Pieces (OSTEP)"
+    url: https://pages.cs.wisc.edu/~remzi/OSTEP/
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.python_threading
+    title: "threading — Thread-based parallelism (Python documentation)"
+    url: https://docs.python.org/3/library/threading.html
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.python_asyncio
+    title: "asyncio — Asynchronous I/O (Python documentation)"
+    url: https://docs.python.org/3/library/asyncio.html
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.python_asyncio_dev
+    title: "Developing with asyncio (Python documentation)"
+    url: https://docs.python.org/3/library/asyncio-dev.html
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.python_docs_ko
+    title: "Python 문서 (한국어)"
+    url: https://docs.python.org/ko/3/
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.d2l
+    title: "Dive into Deep Learning"
+    url: https://d2l.ai/
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.pytorch_docs
+    title: "PyTorch documentation"
+    url: https://pytorch.org/docs/stable/index.html
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.hf_learn
+    title: "Hugging Face Learn (LLM, Agents courses)"
+    url: https://huggingface.co/learn
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.langgraph_docs
+    title: "LangGraph overview (LangChain documentation)"
+    url: https://docs.langchain.com/oss/python/langgraph/overview
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.postgresql_docs
+    title: "PostgreSQL documentation"
+    url: https://www.postgresql.org/docs/
+    provenance: link_only
+    link_checked: 2026-12-16
+  - id: src.fastapi_docs
+    title: "FastAPI documentation"
+    url: https://fastapi.tiangolo.com/
+    provenance: link_only
+    link_checked: 2026-12-16

@@ -1,0 +1,9 @@
+evals/reports/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.sqlite3
+*.db
+.env
+.env.*

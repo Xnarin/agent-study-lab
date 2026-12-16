@@ -1,0 +1,237 @@
+# Full AI Agent Engineer curriculum outline (v4 outline, split into individually studyable concepts).
+# Normative data; schema in docs/CURRICULUM.md §3.1. IDs are stable: never rename or reuse.
+# prereq = prerequisite edges (suggested order, DAG); related = association edges.
+schema_version: 1
+seed_version: 1
+start_sequence:
+  - cs.process_thread
+  - ml.training_inference
+  - cs.async_concurrency
+  - python.mutability_references
+  - llm.embedding
+  - cs.http
+
+tracks:
+  - id: cs
+    title_ko: 컴퓨터 과학
+    title_en: Computer Science
+    enabled: true
+    sources: [src.ostep]
+    concepts:
+      - {id: cs.process_thread, ko: 프로세스와 스레드, en: Process and thread, priority: P0, minutes: 30, aliases: [process, thread, 프로세스, 스레드], detailed: true}
+      - {id: cs.async_concurrency, ko: 동시성·병렬성과 비동기 I/O, en: Concurrency, parallelism and async I/O, priority: P0, minutes: 35, aliases: [concurrency, parallelism, async, blocking, 동시성, 병렬성, 비동기, 블로킹], prereq: [cs.process_thread], detailed: true}
+      - {id: cs.memory, ko: 메모리 구조(스택·힙·가상 메모리), en: Memory layout and virtual memory, priority: P0, minutes: 30, aliases: [stack, heap, virtual memory, 가상 메모리], related: [cs.process_thread]}
+      - {id: cs.race_lock, ko: 경쟁 상태와 락, en: Race conditions and locks, priority: P0, minutes: 30, aliases: [race condition, mutex, lock, 락, 뮤텍스], prereq: [cs.process_thread]}
+      - {id: cs.complexity, ko: 시간·공간 복잡도, en: Time and space complexity, priority: P0, minutes: 25, aliases: [Big-O, 빅오], related: [coding.complexity]}
+      - {id: cs.array_list, ko: 배열과 동적 배열, en: Array and dynamic array, priority: P0, minutes: 20, aliases: [array, list, 배열]}
+      - {id: cs.hash_table, ko: 해시 테이블, en: Hash table, priority: P0, minutes: 25, aliases: [hash map, dict, 해시]}
+      - {id: cs.stack_queue, ko: 스택과 큐, en: Stack and queue, priority: P0, minutes: 20, aliases: [stack, queue, deque, 스택, 큐]}
+      - {id: cs.tree, ko: 트리, en: Tree, priority: P0, minutes: 25, aliases: [binary tree, BST, 이진 트리]}
+      - {id: cs.graph, ko: 그래프, en: Graph, priority: P0, minutes: 25, aliases: [graph, adjacency list, 인접 리스트]}
+      - {id: cs.bfs_dfs, ko: BFS와 DFS, en: BFS and DFS, priority: P0, minutes: 30, aliases: [BFS, DFS, 너비 우선 탐색, 깊이 우선 탐색], prereq: [cs.graph], related: [coding.bfs_dfs]}
+      - {id: cs.tcp, ko: TCP와 연결, en: TCP, priority: P0, minutes: 30, aliases: [TCP, handshake, 3-way handshake]}
+      - {id: cs.http, ko: HTTP, en: HTTP, priority: P0, minutes: 30, aliases: [HTTP, REST, status code, 상태 코드], related: [cs.tcp]}
+      - {id: cs.dns, ko: DNS, en: DNS, priority: P0, minutes: 20, aliases: [DNS, 도메인]}
+      - {id: cs.tls, ko: TLS와 HTTPS, en: TLS and HTTPS, priority: P0, minutes: 25, aliases: [TLS, SSL, HTTPS, 인증서], prereq: [cs.tcp]}
+      - {id: cs.sql_basics, ko: SQL 기초, en: SQL basics, priority: P0, minutes: 30, aliases: [SQL, SELECT, 쿼리]}
+      - {id: cs.index, ko: 데이터베이스 인덱스, en: Database index, priority: P0, minutes: 30, aliases: [index, B-tree, 인덱스], prereq: [cs.sql_basics]}
+      - {id: cs.join, ko: JOIN, en: SQL JOIN, priority: P0, minutes: 25, aliases: [JOIN, inner join, outer join, 조인], prereq: [cs.sql_basics]}
+      - {id: cs.transaction_acid, ko: 트랜잭션과 ACID, en: Transactions and ACID, priority: P0, minutes: 30, aliases: [transaction, ACID, 트랜잭션], prereq: [cs.sql_basics]}
+      - {id: cs.isolation_mvcc, ko: 격리 수준과 MVCC, en: Isolation levels and MVCC, priority: P1, minutes: 35, aliases: [isolation level, MVCC, 격리 수준], prereq: [cs.transaction_acid]}
+      - {id: cs.deadlock, ko: 교착 상태, en: Deadlock, priority: P1, minutes: 25, aliases: [deadlock, 데드락, 교착], prereq: [cs.race_lock], related: [cs.isolation_mvcc]}
+      - {id: cs.design_principles, ko: 설계 원칙, en: Software design principles, priority: P1, minutes: 30, aliases: [SOLID, coupling, cohesion, 결합도, 응집도]}
+      - {id: cs.distributed_consistency, ko: 분산 일관성과 CAP, en: Distributed consistency and CAP, priority: P2, minutes: 35, aliases: [CAP, consistency, eventual consistency, 일관성], prereq: [cs.transaction_acid]}
+
+  - id: python
+    title_ko: 파이썬
+    title_en: Python
+    enabled: true
+    sources: [src.python_docs_ko]
+    concepts:
+      - {id: python.mutability_references, ko: 가변성·참조·복사, en: Mutability, references and copy, priority: P0, minutes: 25, aliases: [mutable, immutable, shallow copy, deep copy, 얕은 복사, 깊은 복사]}
+      - {id: python.oop, ko: 객체 지향(클래스), en: Classes and OOP, priority: P0, minutes: 30, aliases: [class, inheritance, 클래스, 상속]}
+      - {id: python.exceptions, ko: 예외 처리, en: Exceptions, priority: P0, minutes: 20, aliases: [exception, try, raise, 예외]}
+      - {id: python.iterator_generator, ko: 이터레이터와 제너레이터, en: Iterators and generators, priority: P0, minutes: 25, aliases: [iterator, generator, yield, 제너레이터]}
+      - {id: python.typing_pydantic, ko: 타입 힌트와 Pydantic, en: Type hints and Pydantic, priority: P0, minutes: 30, aliases: [typing, type hint, Pydantic, 타입 힌트]}
+      - {id: python.asyncio_event_loop, ko: asyncio와 이벤트 루프, en: asyncio and the event loop, priority: P0, minutes: 35, aliases: [asyncio, event loop, coroutine, 코루틴, 이벤트 루프], prereq: [cs.async_concurrency]}
+      - {id: python.gil, ko: GIL, en: Global Interpreter Lock, priority: P1, minutes: 25, aliases: [GIL, free-threading], prereq: [cs.process_thread]}
+      - {id: python.multiprocessing, ko: 멀티프로세싱, en: multiprocessing, priority: P1, minutes: 25, aliases: [multiprocessing, process pool, 프로세스 풀], prereq: [cs.process_thread], related: [python.gil]}
+      - {id: python.decorator, ko: 데코레이터, en: Decorators, priority: P1, minutes: 20, aliases: [decorator, 데코레이터]}
+      - {id: python.context_manager, ko: 컨텍스트 매니저, en: Context managers, priority: P1, minutes: 20, aliases: [with, context manager], prereq: [python.exceptions]}
+      - {id: python.pytest_mock, ko: pytest와 mock, en: pytest and mocking, priority: P1, minutes: 30, aliases: [pytest, mock, fixture, 테스트]}
+      - {id: python.profiling, ko: 프로파일링, en: Profiling, priority: P2, minutes: 25, aliases: [profiling, cProfile, 프로파일링]}
+
+  - id: ml
+    title_ko: 머신러닝·딥러닝
+    title_en: Machine learning and deep learning
+    enabled: true
+    sources: [src.d2l, src.pytorch_docs]
+    concepts:
+      - {id: ml.training_inference, ko: 모델 학습과 추론, en: Training vs inference, priority: P0, minutes: 30, aliases: [training, inference, 학습, 추론], detailed: true}
+      - {id: ml.vectors_matrices, ko: 벡터와 행렬, en: Vectors and matrices, priority: P0, minutes: 25, aliases: [vector, matrix, dot product, 내적, 행렬]}
+      - {id: ml.probability, ko: 확률 기초, en: Probability basics, priority: P0, minutes: 25, aliases: [probability, distribution, 확률, 분포]}
+      - {id: ml.supervised_unsupervised, ko: 지도·비지도 학습, en: Supervised and unsupervised learning, priority: P0, minutes: 20, aliases: [supervised, unsupervised, 지도 학습, 비지도 학습]}
+      - {id: ml.data_split, ko: 학습·검증·테스트 데이터, en: Train/validation/test split, priority: P0, minutes: 20, aliases: [train set, validation set, test set, 검증 데이터], prereq: [ml.training_inference]}
+      - {id: ml.loss_gradient, ko: 손실 함수와 경사 하강, en: Loss and gradient descent, priority: P0, minutes: 30, aliases: [loss, gradient, gradient descent, 손실, 경사 하강법], prereq: [ml.training_inference]}
+      - {id: ml.overfitting, ko: 과적합과 일반화, en: Overfitting and generalization, priority: P0, minutes: 25, aliases: [overfitting, regularization, 과적합, 정규화], prereq: [ml.data_split]}
+      - {id: ml.neural_network_backprop, ko: 신경망과 역전파, en: Neural networks and backpropagation, priority: P0, minutes: 35, aliases: [neural network, backpropagation, 역전파], prereq: [ml.loss_gradient]}
+      - {id: ml.metrics, ko: 평가 지표, en: Evaluation metrics, priority: P0, minutes: 25, aliases: [accuracy, precision, recall, F1, 정밀도, 재현율], prereq: [ml.data_split]}
+      - {id: ml.attention_transformer, ko: 어텐션과 트랜스포머, en: Attention and Transformer, priority: P0, minutes: 40, aliases: [attention, transformer, self-attention, 어텐션, 트랜스포머], prereq: [ml.neural_network_backprop]}
+      - {id: ml.pytorch_training, ko: PyTorch 학습 실험, en: PyTorch training experiment, priority: P1, minutes: 45, aliases: [PyTorch, training loop, 학습 루프], prereq: [ml.neural_network_backprop]}
+      - {id: ml.reinforcement_learning, ko: 강화학습 심화, en: Advanced reinforcement learning, priority: P2, minutes: 40, aliases: [RL, reinforcement learning, 강화학습]}
+
+  - id: llm
+    title_ko: LLM
+    title_en: Large language models
+    enabled: true
+    sources: [src.hf_learn]
+    concepts:
+      - {id: llm.tokenization, ko: 토큰화, en: Tokenization, priority: P0, minutes: 20, aliases: [token, tokenizer, BPE, 토큰]}
+      - {id: llm.embedding, ko: 임베딩, en: Embeddings, priority: P0, minutes: 25, aliases: [embedding, vector, 임베딩, 벡터], related: [ml.vectors_matrices]}
+      - {id: llm.next_token_generation, ko: 다음 토큰 생성, en: Next-token generation, priority: P0, minutes: 25, aliases: [autoregressive, next token, 자기회귀], prereq: [llm.tokenization]}
+      - {id: llm.context_window, ko: 컨텍스트 윈도우, en: Context window, priority: P0, minutes: 20, aliases: [context window, context length, 컨텍스트 길이], prereq: [llm.tokenization]}
+      - {id: llm.sampling, ko: 샘플링(temperature·top-p), en: Sampling, priority: P0, minutes: 20, aliases: [temperature, top-p, top-k, 샘플링], prereq: [llm.next_token_generation]}
+      - {id: llm.hallucination, ko: 환각, en: Hallucination, priority: P0, minutes: 20, aliases: [hallucination, 할루시네이션, 환각], related: [llm.next_token_generation]}
+      - {id: llm.structured_output, ko: 구조화 출력, en: Structured output, priority: P0, minutes: 25, aliases: [JSON mode, structured output, schema, 구조화 출력]}
+      - {id: llm.prompt_context_engineering, ko: 프롬프트·컨텍스트 엔지니어링, en: Prompt and context engineering, priority: P0, minutes: 30, aliases: [prompt engineering, context engineering, 프롬프트]}
+      - {id: llm.model_selection, ko: 모델 선택, en: Model selection, priority: P1, minutes: 25, aliases: [model selection, 모델 선택]}
+      - {id: llm.sft_alignment, ko: SFT와 정렬, en: SFT and alignment, priority: P1, minutes: 35, aliases: [SFT, fine-tuning, RLHF, alignment, 파인튜닝, 정렬], prereq: [ml.training_inference]}
+      - {id: llm.prefill_decode_kv_cache, ko: Prefill·Decode와 KV 캐시, en: Prefill, decode and KV cache, priority: P1, minutes: 35, aliases: [prefill, decode, KV cache, KV 캐시], prereq: [ml.attention_transformer, llm.next_token_generation]}
+      - {id: llm.lora, ko: LoRA, en: LoRA, priority: P2, minutes: 30, aliases: [LoRA, PEFT], prereq: [llm.sft_alignment]}
+      - {id: llm.quantization, ko: 양자화, en: Quantization, priority: P2, minutes: 30, aliases: [quantization, int8, 4-bit, 양자화]}
+      - {id: llm.serving, ko: LLM 서빙, en: LLM serving, priority: P2, minutes: 35, aliases: [serving, vLLM, batching, 서빙], prereq: [llm.prefill_decode_kv_cache]}
+
+  - id: rag
+    title_ko: RAG
+    title_en: Retrieval-augmented generation
+    enabled: true
+    sources: [src.hf_learn]
+    concepts:
+      - {id: rag.parsing_chunking, ko: 문서 파싱과 청킹, en: Parsing and chunking, priority: P0, minutes: 25, aliases: [chunking, parsing, 청킹, 청크]}
+      - {id: rag.similarity, ko: 유사도, en: Similarity measures, priority: P0, minutes: 20, aliases: [cosine similarity, dot product, 코사인 유사도], prereq: [llm.embedding]}
+      - {id: rag.vector_search, ko: 벡터 검색과 벡터 DB, en: Vector search and vector DB, priority: P0, minutes: 30, aliases: [vector DB, ANN, HNSW, 벡터 DB], prereq: [rag.similarity]}
+      - {id: rag.pipeline, ko: 검색-생성 파이프라인, en: Retrieval-generation pipeline, priority: P0, minutes: 30, aliases: [RAG pipeline, retriever, generator, 파이프라인], prereq: [rag.vector_search, rag.parsing_chunking]}
+      - {id: rag.hybrid_bm25, ko: BM25와 하이브리드 검색, en: BM25 and hybrid search, priority: P1, minutes: 30, aliases: [BM25, hybrid search, 하이브리드 검색], prereq: [rag.pipeline]}
+      - {id: rag.rerank, ko: 리랭킹, en: Reranking, priority: P1, minutes: 25, aliases: [rerank, cross-encoder, 리랭커], prereq: [rag.pipeline]}
+      - {id: rag.query_rewrite, ko: 질의 재작성·분해, en: Query rewriting and decomposition, priority: P1, minutes: 25, aliases: [query rewrite, query decomposition, 질의 재작성], prereq: [rag.pipeline]}
+      - {id: rag.metadata_filter, ko: 메타데이터 필터, en: Metadata filters, priority: P1, minutes: 20, aliases: [metadata filter, 필터], prereq: [rag.vector_search]}
+      - {id: rag.retrieval_metrics, ko: 검색 평가 지표(Recall@K·MRR), en: Retrieval metrics, priority: P1, minutes: 25, aliases: [Recall@K, MRR, nDCG, 검색 지표], prereq: [rag.pipeline]}
+      - {id: rag.text_to_sql, ko: Text-to-SQL, en: Text-to-SQL, priority: P1, minutes: 30, aliases: [Text-to-SQL, NL2SQL], prereq: [cs.sql_basics]}
+      - {id: rag.evaluation, ko: RAG 평가, en: RAG evaluation, priority: P1, minutes: 30, aliases: [faithfulness, groundedness, RAG 평가], prereq: [rag.retrieval_metrics]}
+      - {id: rag.graph_rag, ko: 온톨로지·지식 그래프·Graph RAG, en: Ontology, knowledge graph and Graph RAG, priority: P2, minutes: 40, aliases: [Graph RAG, knowledge graph, ontology, 지식 그래프], prereq: [rag.pipeline]}
+
+  - id: agent
+    title_ko: 에이전트
+    title_en: Agents
+    enabled: true
+    sources: [src.langgraph_docs, src.hf_learn]
+    concepts:
+      - {id: agent.workflow_vs_agent, ko: 워크플로와 에이전트의 차이, en: Workflow vs agent, priority: P0, minutes: 25, aliases: [workflow, agent, 워크플로, 에이전트]}
+      - {id: agent.loop_termination, ko: 에이전트 루프와 종료 조건, en: Agent loop and termination, priority: P0, minutes: 25, aliases: [agent loop, max iterations, 종료 조건], prereq: [agent.workflow_vs_agent]}
+      - {id: agent.tool_calling, ko: 도구 호출과 스키마, en: Tool calling and schemas, priority: P0, minutes: 30, aliases: [tool calling, function calling, 도구 호출], prereq: [llm.structured_output]}
+      - {id: agent.orchestration, ko: 오케스트레이션, en: Orchestration, priority: P0, minutes: 30, aliases: [orchestration, graph, 오케스트레이션], prereq: [agent.workflow_vs_agent]}
+      - {id: agent.state_checkpoint, ko: 상태와 체크포인트, en: State and checkpointing, priority: P0, minutes: 30, aliases: [state, checkpoint, 체크포인트], prereq: [agent.orchestration]}
+      - {id: agent.routing_planning, ko: 라우팅과 계획, en: Routing and planning, priority: P0, minutes: 30, aliases: [routing, planning, router, 라우팅], prereq: [agent.orchestration]}
+      - {id: agent.context_management, ko: 에이전트 컨텍스트 관리, en: Agent context management, priority: P0, minutes: 25, aliases: [context management, 컨텍스트 관리], prereq: [llm.context_window]}
+      - {id: agent.memory, ko: 에이전트 메모리, en: Agent memory, priority: P1, minutes: 25, aliases: [memory, long-term memory, 메모리], prereq: [agent.context_management]}
+      - {id: agent.mcp, ko: MCP, en: Model Context Protocol, priority: P1, minutes: 25, aliases: [MCP, Model Context Protocol], prereq: [agent.tool_calling]}
+      - {id: agent.hitl, ko: Human-in-the-loop, en: Human-in-the-loop, priority: P1, minutes: 20, aliases: [HITL, approval, 사람 승인], prereq: [agent.state_checkpoint]}
+      - {id: agent.multi_agent, ko: 멀티 에이전트, en: Multi-agent systems, priority: P1, minutes: 30, aliases: [multi-agent, supervisor, 멀티 에이전트], prereq: [agent.orchestration]}
+      - {id: agent.failure_recovery, ko: 실패 처리와 복구, en: Failure handling and recovery, priority: P1, minutes: 25, aliases: [retry, fallback, recovery, 복구], prereq: [agent.loop_termination]}
+      - {id: agent.runtime, ko: 에이전트 런타임, en: Agent runtime, priority: P2, minutes: 30, aliases: [runtime, durable execution, 런타임], prereq: [agent.state_checkpoint]}
+      - {id: agent.a2a, ko: A2A, en: Agent-to-agent protocol, priority: P2, minutes: 25, aliases: [A2A, agent-to-agent], prereq: [agent.multi_agent]}
+
+  - id: eval
+    title_ko: 평가
+    title_en: Evaluation
+    enabled: true
+    concepts:
+      - {id: eval.goals_dataset, ko: 평가 목표와 데이터셋, en: Evaluation goals and datasets, priority: P0, minutes: 25, aliases: [eval dataset, golden set, 평가 데이터셋]}
+      - {id: eval.task_success, ko: 작업 성공률, en: Task success, priority: P0, minutes: 20, aliases: [task success, success rate, 성공률], prereq: [eval.goals_dataset]}
+      - {id: eval.tool_accuracy, ko: 도구 호출 정확도, en: Tool-call accuracy, priority: P0, minutes: 20, aliases: [tool accuracy, 도구 정확도], prereq: [agent.tool_calling]}
+      - {id: eval.deterministic_checks, ko: 결정적 검사, en: Deterministic checks, priority: P0, minutes: 20, aliases: [assertion, schema check, 결정적 검사], prereq: [eval.goals_dataset]}
+      - {id: eval.regression_tests, ko: 엣지·실패·회귀 테스트, en: Edge, failure and regression tests, priority: P0, minutes: 25, aliases: [regression test, edge case, 회귀 테스트], prereq: [eval.goals_dataset]}
+      - {id: eval.llm_judge, ko: LLM 평가자와 편향, en: LLM-as-judge and bias, priority: P1, minutes: 30, aliases: [LLM judge, LLM-as-a-judge, 평가 편향], prereq: [eval.goals_dataset]}
+      - {id: eval.tracing, ko: 트레이싱, en: Tracing, priority: P1, minutes: 20, aliases: [tracing, span, 트레이싱]}
+      - {id: eval.guardrails, ko: 가드레일, en: Guardrails, priority: P1, minutes: 25, aliases: [guardrail, 가드레일]}
+      - {id: eval.prompt_injection, ko: 프롬프트 인젝션, en: Prompt injection, priority: P1, minutes: 25, aliases: [prompt injection, 프롬프트 인젝션], related: [eval.guardrails]}
+      - {id: eval.simulation, ko: 시뮬레이션 평가, en: Simulation-based evaluation, priority: P1, minutes: 25, aliases: [simulation, user simulator, 시뮬레이션]}
+      - {id: eval.cost_latency, ko: 비용과 지연 시간, en: Cost and latency, priority: P1, minutes: 20, aliases: [latency, cost, token cost, 지연 시간, 비용]}
+      - {id: eval.red_team, ko: 레드팀, en: Red teaming, priority: P2, minutes: 30, aliases: [red team, 레드팀], prereq: [eval.prompt_injection]}
+      - {id: eval.ab_test, ko: A/B 테스트, en: A/B testing, priority: P2, minutes: 25, aliases: [A/B test, online experiment, 온라인 실험], prereq: [eval.goals_dataset]}
+
+  - id: backend
+    title_ko: 백엔드
+    title_en: Backend
+    enabled: true
+    sources: [src.fastapi_docs, src.postgresql_docs]
+    concepts:
+      - {id: backend.api_fastapi, ko: API 설계와 FastAPI, en: API design and FastAPI, priority: P0, minutes: 30, aliases: [API, FastAPI, REST API], related: [cs.http]}
+      - {id: backend.db_modeling, ko: DB 모델링과 SQL 활용, en: Database modeling, priority: P0, minutes: 30, aliases: [schema design, normalization, ERD, 정규화], prereq: [cs.sql_basics]}
+      - {id: backend.async_io, ko: 백엔드 비동기 I/O, en: Async I/O in backends, priority: P0, minutes: 25, aliases: [async I/O, non-blocking, 논블로킹], prereq: [cs.async_concurrency]}
+      - {id: backend.timeout_retry, ko: 타임아웃과 재시도, en: Timeouts and retries, priority: P0, minutes: 25, aliases: [timeout, retry, backoff, 재시도]}
+      - {id: backend.testing, ko: 백엔드 테스트, en: Backend testing, priority: P0, minutes: 25, aliases: [integration test, unit test, 통합 테스트], related: [python.pytest_mock]}
+      - {id: backend.auth_rbac, ko: 인증과 RBAC, en: Authentication and RBAC, priority: P1, minutes: 30, aliases: [auth, OAuth, JWT, RBAC, 인증, 인가], prereq: [backend.api_fastapi]}
+      - {id: backend.redis_queue, ko: Redis와 작업 큐, en: Redis and job queues, priority: P1, minutes: 30, aliases: [Redis, queue, Celery, 큐]}
+      - {id: backend.sse_websocket, ko: SSE와 WebSocket, en: SSE and WebSocket, priority: P1, minutes: 25, aliases: [SSE, WebSocket, streaming, 스트리밍], prereq: [cs.http]}
+      - {id: backend.idempotency, ko: 멱등성, en: Idempotency, priority: P1, minutes: 20, aliases: [idempotency, idempotency key, 멱등성], prereq: [backend.timeout_retry]}
+      - {id: backend.rate_limit_pool, ko: 레이트 리밋과 커넥션 풀, en: Rate limits and connection pools, priority: P1, minutes: 25, aliases: [rate limit, connection pool, 커넥션 풀]}
+      - {id: backend.system_design, ko: 시스템 설계, en: System design, priority: P1, minutes: 45, aliases: [system design, scalability, 시스템 디자인], prereq: [backend.db_modeling]}
+      - {id: backend.msa, ko: 마이크로서비스, en: Microservices, priority: P2, minutes: 30, aliases: [MSA, microservices, 마이크로서비스], prereq: [backend.system_design]}
+
+  - id: infra
+    title_ko: 인프라
+    title_en: Infrastructure
+    enabled: true
+    concepts:
+      - {id: infra.git, ko: Git, en: Git, priority: P0, minutes: 25, aliases: [git, branch, merge, rebase, 브랜치]}
+      - {id: infra.linux, ko: 리눅스 기초, en: Linux basics, priority: P0, minutes: 25, aliases: [linux, shell, process, 셸]}
+      - {id: infra.docker, ko: Docker, en: Docker, priority: P0, minutes: 30, aliases: [docker, container, image, 컨테이너], prereq: [infra.linux]}
+      - {id: infra.cloud, ko: 클라우드 기초, en: Cloud basics, priority: P1, minutes: 30, aliases: [cloud, AWS, GCP, Azure, 클라우드]}
+      - {id: infra.cicd, ko: CI/CD, en: CI/CD, priority: P1, minutes: 25, aliases: [CI, CD, GitHub Actions, 배포 파이프라인], prereq: [infra.git]}
+      - {id: infra.secrets, ko: 시크릿 관리, en: Secrets management, priority: P1, minutes: 20, aliases: [secrets, API key, vault, 시크릿]}
+      - {id: infra.logging_monitoring, ko: 로그와 모니터링, en: Logging and monitoring, priority: P1, minutes: 25, aliases: [logging, metrics, monitoring, 모니터링]}
+      - {id: infra.llmops, ko: LLMOps, en: LLMOps, priority: P1, minutes: 30, aliases: [LLMOps, prompt versioning, 모델 운영]}
+      - {id: infra.kubernetes, ko: Kubernetes, en: Kubernetes, priority: P2, minutes: 35, aliases: [kubernetes, k8s, 쿠버네티스], prereq: [infra.docker]}
+      - {id: infra.gpu, ko: GPU 인프라, en: GPU infrastructure, priority: P2, minutes: 30, aliases: [GPU, CUDA, 그래픽카드]}
+      - {id: infra.iac, ko: 인프라 코드(IaC), en: Infrastructure as code, priority: P2, minutes: 30, aliases: [IaC, Terraform, 테라폼]}
+
+  - id: project
+    title_ko: 프로젝트 딥다이브
+    title_en: Project deep dive
+    enabled: true
+    concepts:
+      - {id: project.ownership, ko: 내 역할과 기여 범위, en: Ownership and contribution, priority: P0, minutes: 25, aliases: [ownership, contribution, 기여도, 역할]}
+      - {id: project.motivation, ko: 프로젝트를 한 이유, en: Why this project, priority: P0, minutes: 20, aliases: [motivation, problem statement, 동기]}
+      - {id: project.architecture_dataflow, ko: 아키텍처와 데이터 흐름, en: Architecture and data flow, priority: P0, minutes: 30, aliases: [architecture, data flow, 아키텍처, 데이터 흐름]}
+      - {id: project.tradeoffs, ko: 기술 선택과 트레이드오프, en: Technical choices and trade-offs, priority: P0, minutes: 30, aliases: [trade-off, 트레이드오프, 기술 선택]}
+      - {id: project.validation, ko: 검증과 성과 측정, en: Validation and results, priority: P0, minutes: 25, aliases: [validation, metrics, 성과, 검증]}
+      - {id: project.failures, ko: 실제 실패와 대응, en: Real failures and responses, priority: P0, minutes: 25, aliases: [failure, incident, 장애, 실패]}
+      - {id: project.limitations, ko: 한계와 개선점, en: Limitations and improvements, priority: P0, minutes: 20, aliases: [limitation, improvement, 한계, 개선]}
+      - {id: project.cross_project, ko: 프로젝트 간 비교, en: Cross-project comparison, priority: P1, minutes: 30, aliases: [cross-project, 비교], prereq: [project.tradeoffs]}
+      - {id: project.system_design_interview, ko: 시스템 설계 면접, en: System design interview, priority: P1, minutes: 45, aliases: [system design interview, 설계 면접], related: [backend.system_design]}
+      - {id: project.role_drills, ko: 직무별 심화 질문, en: Role-specific drills, priority: P2, minutes: 30, aliases: [role drill, 직무 면접]}
+
+  - id: coding
+    title_ko: 코딩 테스트
+    title_en: Coding test
+    enabled: true
+    concepts:
+      - {id: coding.complexity, ko: 복잡도 분석(코딩 테스트), en: Complexity analysis for problems, priority: P0, minutes: 20, aliases: [complexity, 시간 복잡도]}
+      - {id: coding.arrays_maps, ko: 배열과 맵 활용, en: Arrays and maps, priority: P0, minutes: 30, aliases: [two pointers, prefix sum, hash map, 투 포인터, 누적 합]}
+      - {id: coding.sort_search, ko: 정렬과 탐색, en: Sorting and searching, priority: P0, minutes: 30, aliases: [sorting, binary search, 이분 탐색, 정렬]}
+      - {id: coding.bfs_dfs, ko: BFS/DFS 문제 풀이, en: BFS/DFS problems, priority: P0, minutes: 35, aliases: [BFS, DFS, grid search, 그래프 탐색], prereq: [coding.complexity]}
+      - {id: coding.counterexample, ko: 문제 해결과 반례 찾기, en: Problem solving and counterexamples, priority: P0, minutes: 25, aliases: [counterexample, edge case, 반례]}
+      - {id: coding.dp, ko: 동적 계획법, en: Dynamic programming, priority: P1, minutes: 40, aliases: [DP, dynamic programming, 동적 계획법], prereq: [coding.complexity]}
+      - {id: coding.greedy, ko: 그리디, en: Greedy algorithms, priority: P1, minutes: 30, aliases: [greedy, 그리디, 탐욕법]}
+      - {id: coding.heap, ko: 힙과 우선순위 큐, en: Heap and priority queue, priority: P1, minutes: 30, aliases: [heap, priority queue, heapq, 우선순위 큐]}
+      - {id: coding.graph_patterns, ko: 그래프 알고리즘 패턴, en: Graph algorithm patterns, priority: P1, minutes: 40, aliases: [Dijkstra, topological sort, union-find, 다익스트라, 위상 정렬], prereq: [coding.bfs_dfs]}
+      - {id: coding.advanced, ko: 고급 알고리즘, en: Advanced algorithms, priority: P2, minutes: 40, aliases: [segment tree, advanced, 세그먼트 트리]}
+
+  - id: domain
+    title_ko: 산업 도메인
+    title_en: Industry domain
+    enabled: false   # enabled when the user selects a domain; finance is out of scope
+    concepts:
+      - {id: domain.workflow_data_metrics, ko: 선택 도메인의 업무·데이터·지표, en: Selected domain workflow, data and metrics, priority: P1, minutes: 30, aliases: [domain, 도메인, 업무 흐름]}
+      - {id: domain.specialization, ko: 산업별 심화, en: Industry-specific specialization, priority: P2, minutes: 30, aliases: [industry, 산업]}
