@@ -1,41 +1,76 @@
-# Integrations, automation and cost
+# Integrations
 
-## A. ChatGPT plan provider (parallel verification, not gate)
-Official Sign in with ChatGPT plan usage for eligible local personal/open-source tools is the target. It does not grant the app existing chat history, memory or tools, or an API key. Use the current official registration, PKCE/loopback, token validation and scope flow; do not scrape ChatGPT web or steal/reuse cookies. Check exact eligibility, required permission and current supported models during implementation. Implement according to official docs rather than hardcoded guessed endpoints/parameters.
+> v4.1 · 2026-12-16 · Normative · Owns: Native (ChatGPT plan) verification track, Git publishing procedure, Velog export/verification, daily close scheduling, cost safeguards.
+> Every external fact here is unverified until recorded in `ASSUMPTIONS.md` with evidence.
 
-Official references (checked 2026-12-16):
+## 1. Native: ChatGPT plan integration (independent track)
+
+### 1.1 Goal and constraints
+Use the official "Sign in with ChatGPT" plan usage for a local personal tool, if the user's account is eligible. It gives no access to existing ChatGPT history, memory or tools and is not an API key. Never scrape ChatGPT web or reuse browser cookies. Endpoints, parameters, scopes and models come from the official documentation at implementation time, not from this file.
+
+Official references (links checked by the v4 author on 2026-12-16; not re-read for v4.1):
 - https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
 - https://developers.openai.com/siwc/token-sharing-open-source/sign-in
 - https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations
 - https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
 - https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits
 
-Preview limits change. Verify supported Responses streaming request fields and final event; do not assume built-in tools, server-side conversations, file search or structured output. Persist dialogue locally; use stateless requests when required. Use current approved client/host registration and token refresh; never store secrets in repo/frontend/DB. User performs actual consent; scope missing, 401/403, 429 quota, incomplete stream handled separately. A successful login is not proof of inference entitlement.
+- **R-INT-01** · MUST · A0 · F24 — The Native track runs in parallel with A0/A1 on its own branch or ExecPlan. Its failure or delay changes no phase exit; Bridge and Offline remain the working paths.
+- **R-INT-02** · MUST · A1 · F24 — Native code lives only in `providers/native` and the auth adapter, behind the provider interface; learning logic never depends on it.
 
-**Shared allowance:** eligible external usage can share Work/Codex allowance, and applicable credits can be consumed if permitted. Development agent and tutor may compete for quota. Before enabling, user checks app allowance/credit permissions in ChatGPT and disables extra credit use or auto-purchase if available. App never initiates purchase, reset or paid API fallback; cannot guarantee account-level zero charges without checking user controls. Offer app-level soft call budget and show real availability/errors, never invent remaining quota. Prefer concise context and single call per turn. Mock tests use no allowance. No account access/credential tests performed in this design phase.
+### 1.2 Cost and shared allowance
+Plan usage may share the allowance with Codex/development work, and credits may be consumed if the account allows it (U-NAT-05).
+- **R-INT-03** · MUST · A1 · F24 — Before enabling Native the app shows a checklist the user confirms: extra-credit use or auto-purchase is disabled in their ChatGPT settings if such a control exists; development agents and the tutor share limits. The app never initiates purchase, reset or paid API fallback.
+- **R-INT-04** · SHOULD · A1 · F24 — An app-level soft budget (calls per day, default 200) pauses automatic Native calls with a notice; the user can continue explicitly. Remaining provider quota is never estimated.
 
-Verification checklist: (1) sign in and correct scope, (2) actual available model list, (3) completed simple streamed reply, (4) valid typed evaluation or safe ungraded fallback, (5) renew/restart, disconnect, (6) simulate quota/stream interruption without data loss, (7) 10 representative manual-vs-AI grading cases (see tests). Record observed results; use Bridge until actual provider passes. OAuth spike runs alongside first slice; no failure blocks app implementation.
+### 1.3 Verification checklist (run with the user's consent on their own account)
+Record date, account plan type (no identifiers), model IDs observed, raw results and pass/fail in `ASSUMPTIONS.md`.
+1. Sign-in completes with the expected scope; token stored only in the OS credential store.
+2. The model list actually returned by the service.
+3. One streamed `turn` completes with a final event (or non-streaming completion if streaming is unsupported).
+4. One `evaluate` call returns valid JSON per `AI_TUTOR.md` §5.2 or fails safely into `pending`.
+5. Token refresh after restart; disconnect removes credentials.
+6. Simulated quota and interrupted stream lose no learner input.
+7. Grading evaluation set (`evals/grading/`) meets R-AI-13, using reviewed labels.
 
-Bridge: generate session prompt, existing ChatGPT study, one export intake, validated provenance. No automatic browser manipulation, no promise of access to same conversation. If ChatGPT itself unavailable, Offline fixed review/notes and saved answers; no fake adapted feedback. Mock for tests only. Local LLM optional after hardware/quality validation, not default.
+- **R-INT-05** · MUST · A1 · F24 — `native_verified` becomes true only when checks 1–6 pass; check 7 controls whether model verdicts count (R-AI-13). If the checks fail, Native stays disabled with the observed reason, the UI stays Bridge-first, and the track is retried only when the official documentation or the account changes. There is no deadline.
 
-## B. TIL, Git and Velog
-**Daily close:** 22:30 Asia/Seoul proposed default (configurable) or `오늘 마치기`. If no eligible meaningful content, no empty post. Group same-day records, distinguish independent answers, corrected points, notes and real lab evidence. Use model once per day/revision when available; otherwise deterministic Markdown from saved facts/notes, `템플릿 초안` status. No generated numbers, unrun tests, unverified reading or misleading claims. Exclude private transcripts, ratings, personal info, hidden records and secrets. Do not describe AI-written text as user achievement. Maintain evidence IDs privately and revisions. Same-date additional sessions create updated draft, not duplicate file. Later revisions respect user edits; no auto overwrite conflict. TIL is not required for learning completion.
+## 2. Git publishing (B)
 
-Template:
-```
-# YYYY-MM-DD TIL | topic
-## 다룬 개념
-## 헷갈렸던 부분과 교정
-## 직접 적용한 내용 (있을 때만, 실제 증거)
-## 다음에 확인할 것
-## 참고 자료 (확인 여부 명시)
-```
-No manual TIL writing required. Optional edits or deeper weekly technical articles are user choice, not mandated. Velog title/tags/body derived from same Markdown; copy button in TIL view. No official stable write API confirmed here; automatic publishing deferred until policy/auth and actual approved test verified. Never use hidden cookies or unauthorized scraping. Manual Velog post remains supported even if Git unavailable.
+### 2.1 Setup
+The user chooses a dedicated local working copy (not this application's repository), its remote and branch, and a path pattern (default `til/YYYY/MM/YYYY-MM-DD.md`). Existing Git credentials are used; the app never asks for or stores a token for Git.
 
-**Git CLI:** use existing Git credentials, dedicated user-selected learning-log working copy (not application repo). Suggested `til/YYYY/MM/YYYY-MM-DD.md`; selected labs optional later. No PAT/REST contents API or generalized outbox. Modes: LOCAL_ONLY default, PRIVATE_AUTO explicitly enabled; public publication only user-reviewed manual action. Require repo/branch/path allowlist, no symlinks or traversal, check configured remote and branch before each auto push. Check privacy via reliable metadata (e.g. user-authorized `gh repo view ... --json visibility` if installed); Git remote alone does not establish visibility. If cannot confirm private, block auto push and leave local file. Recheck each run; never presume remote is private. No credential prompts from background subprocess; timeout and report.
+### 2.2 Modes
+- `local_only` (default): write the file; `커밋` (`POST /api/til/{local_date}/publish`, channel `git`) runs §2.3 steps 1–7 and stops at `committed`; never push.
+- `private_auto` (opt-in): after an accepted revision, write, commit and push automatically if every check in §2.3 passes.
+- Public publishing (R-GIT-04): `공개 발행` after preview, per revision, writes a public-safe Markdown export (channel `local_file`, user-chosen path) for the user to post themselves; the app never pushes to a remote that is not verified private, and never automatically.
 
-Safe steps: acquire local lock; validate generated file path and current revision hash; detect existing uncommitted/staged user edits (if any, stop and report, do not stage or overwrite); write atomically; check secret/evidence policy; stage only expected path; verify staged diff names; commit only those files with stable date/revision message; push explicit remote and branch (no force). If existing generated file changed manually, preserve and offer diff. If remote diverged, stop, show conflict, no automatic merge/rebase/reset; user resolves. Handle no changes as success only when remote confirmation or explicit local-only status is known. Store commit SHA and verify pushed commit reachable from remote tip via safe fetch/check; uncertain result remains pending, reconcile before retry. Do not duplicate commit for same content after restart. A successful commit is not a successful push. Avoid including any database, env, logs, credentials or raw transcripts. Secret scanning is best effort, not a guarantee; user controls review/scope. Actual publication test only with user's designated test repo approval.
+### 2.3 Safety procedure (every publish)
+- **R-INT-06** · MUST · B · F20 — Steps, in order; any failure stops with `blocked`/`conflict`/`failed` and keeps the local file:
+  1. acquire an in-process lock for the working copy;
+  2. verify the working copy path is the configured one, is a Git repository, has the configured branch checked out and the configured remote URL;
+  3. verify the target path is inside the allowlisted folder, has no `..`, and no symlink on the path;
+  4. `git status --porcelain`: if anything is modified or staged outside the target path, stop (`blocked`, list the files); if the target file differs from the last generated content, stop (`conflict`, offer diff);
+  5. run the pre-publish content check (R-LRN-21) on the Markdown;
+  6. write the file atomically; `git add -- <target path>` only; verify `git diff --cached --name-only` equals exactly the target path;
+  7. `git commit -m "til: YYYY-MM-DD r<revision>"` (skip with success if the content is unchanged and already committed);
+  8. for `private_auto` only: verify visibility (§2.4); `git fetch <remote> <branch>`; if the remote is not an ancestor of HEAD, stop (`conflict`); `git push <remote> HEAD:<branch>` with no force flag;
+  9. verify the remote branch contains the commit; otherwise `unknown` and reconcile before any retry.
+- **R-INT-07** · MUST · B · F20 — Never: `git add -A`/`.`, `--force`, `reset --hard`, automatic merge/rebase, credential prompts (set `GIT_TERMINAL_PROMPT=0`, timeout 60 s), committing DB files, logs, `.env`, credentials or raw transcripts.
 
-**Scheduler:** local in-process job or startup catch-up, no guarantee when app/PC off. Determine unfinished eligible dates at startup from records and statuses; generate once by input hash. If model limit reached, local draft works; if Git fails, keep file and mark status `local_saved / commit_ready / committed / pushed / blocked / conflict / unknown`. Retrying checks same revision/remote and user's policy again. No infinite retries. Optional Windows Task Scheduler integration later only if wanted and tested. Closing study session is always independent of publishing.
+### 2.4 Visibility check
+- **R-INT-08** · MUST · B · F20 — Before each automatic push, confirm the remote repository is private through reliable metadata, e.g. `gh repo view <owner/repo> --json visibility` when `gh` is installed and authenticated (U-GIT-01). A remote URL alone proves nothing. Unknown → `blocked` with `비공개 여부를 확인할 수 없어 자동 push를 막았습니다`.
 
-References: https://git-scm.com/docs/git-add ; https://git-scm.com/docs/git-push ; https://cli.github.com/manual/gh_repo_view ; https://www.sqlite.org/fts5.html ; https://github.com/open-spaced-repetition/py-fsrs . Pin versions and verify real behavior during implementation.
+### 2.5 Real test
+A real push test runs only against a test repository the user names and approves (AT-41). Automated tests use temporary local bare repositories.
+
+## 3. Velog
+- **R-INT-09** · MUST · B · F22 — Velog support is draft + export: title, tags and body from the TIL Markdown; copy buttons and `.md` download. Works without Git.
+- **R-INT-10** · MUST · C · F22 — Automatic posting is considered only after a separate verification finds an official, stable write method and policy permission (U-VEL-01), and the user opts in. Hidden cookies, scraping and browser automation are not allowed.
+
+## 4. Daily close scheduling (B)
+- **R-INT-11** · MUST · B · F23 — An in-process timer triggers close at `daily_close_time` while the app runs. At startup, every past local date with eligible evidence and no `daily_closes` row is closed with trigger `catch_up`. The app never claims a scheduled run happened while it was off.
+- **R-INT-12** · MUST · B · F23 — Close prepares the TIL (reuse by input hash), writes the local file if `til_folder` is set, and publishes per mode. Each step's failure is recorded on `publications`; retries are user-triggered and bounded (`ARCHITECTURE.md` §5). Finishing a study session never depends on publishing.
+- Windows Task Scheduler integration is not planned; it would need a spec change.
+
+References: https://git-scm.com/docs/git-add ; https://git-scm.com/docs/git-push ; https://cli.github.com/manual/gh_repo_view ; https://github.com/open-spaced-repetition/py-fsrs ; https://www.sqlite.org/fts5.html .

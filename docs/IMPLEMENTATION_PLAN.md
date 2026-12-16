@@ -1,33 +1,62 @@
-# Implementation sequence — no fixed time cap
+# Implementation plan
 
-User chose to delegate coding and does not want a prescribed development time limit. Preserve desired capabilities, implement small verifiable slices. Study can start outside app and imported later; no phase waits on a real external credential.
+> v4.1 · 2026-12-16 · Normative for order · Owns: phase order, milestone order inside each phase, cross-phase dependencies, the handoff prompt.
+> Scope per phase: `REQUIREMENTS.md` §3. Tables per phase: `DATA_MODEL.md` headings. Endpoints per phase: `API.md`. Exit criteria: `ACCEPTANCE_TESTS.md` §3. No development time cap.
 
-## Parallel spike: SIWC
-Official auth registration and minimum real response experiment, mock contract, rate-limit/credit safeguards, grading smoke tests. Keep runtime adapter independent of learning logic. User consent and account settings required for real verification. If unavailable, mark unverified and continue Bridge/Offline. Do not switch to paid API or unofficial endpoints.
-
-## Phase A — first usable learning workspace
-1. Scaffold React/Vite + FastAPI, SQLite migration, single local launcher, config and mock fixture.
-2. Seed track outline and three detailed concepts; create Today and Study with mode selector, saved messages/attempts, resume/retry and direct answer flow.
-3. Implement Bridge session packet/intake, Offline fixed cards and Mock tests. Add official provider when verified.
-4. Add rubric validation, corrections, FSRS fixed review and auto local note. Link Knowledge concept, History original sessions, Search, simple evidence-based Progress/Roadmap. Prove full loop via test A44 subset.
-5. Use real study immediately with available provider. Confirm input is not repeated, not every turn a test. No need to wait for publishing.
-
-## Phase B — core full-day integration
-1. Unified intake for selected code/output, simple labs and project records; connect existing project/algorithm practice to concepts.
-2. Daily TIL generation, versioned local archive and TIL library; add git CLI private opt-in + visibility verification, manual public workflow and Velog copy. Include startup catch-up and errors.
-3. Search includes labs/TIL; verify one day with multiple sessions yields one current file and no manually repeated content.
-
-## Phase C — deeper learning and retrieval
-Expand detailed curriculum, project deep dive, timed text interview, weekly mixed review, coding-test links and failed-solution analysis, resource correction workflow, progress filters, backup/restore and settings. Use evidence from actual study to prioritize. Keep all final scope without building separate mini-apps. Seven-day personal evaluation to identify friction (not a mandatory freeze). Add selected editor/file intake only if useful.
-
-## Phase D — optional, not required for initial release
-Verified Velog automatic publishing, PDFs/document retrieval, voice, secure remote/mobile access, reminders, hiring requirement mapping, semantic search, richer code integration. No claim of automatic API support without test. No separate paid API unless user later requests and consents. Avoid infra for hypothetical scale.
-
-## Development handoff
-- User chooses available development coding model; complex initial architecture and integration review can use Astra-family/high-reasoning option; smaller UI/fixtures/tests can use Sol-family if available. These are user-facing model names, not runtime dependencies, and no performance comparison performed. Tutor model chosen from actually available official provider models. Shared usage can affect both; use Mock for development.
-- Before coding, inspect repository and existing files, plan without rewriting unrelated work, mark assumptions. After each phase run migrations/tests and UI smoke, list actual results. Preserve no-working-button rule and data provenance. No destructive action or actual external posting without authorization.
-
-Suggested initial instruction to coding agent:
+## 1. Order
 ```
-Implement Agent Study Lab using AGENTS.md and docs/MVP_SPEC.md as the starting contract. Read related detailed docs when implementing each subsystem. Build the first usable vertical slice and verify it end-to-end. Start with Bridge/Offline/Mock and investigate official ChatGPT plan authorization in parallel; don't block learning on account consent. Retain Knowledge, History, Search, Review, TIL and project/coding practice as defined. Reduce complexity, not user-facing product purpose. Use Git CLI for a dedicated private log only after explicit opt-in. Do not add an artificial time cap. Report actual tests, integration blockers and unresolved requirements. Do not fabricate completion or use paid inference by default.
+A0 ──► A1 ──► B ──► C
+ └─ Native verification track (parallel, any time after A0 milestone 3; never a gate)
 ```
+Start studying with the app as soon as A0 exits; studying before that can happen in ChatGPT and be imported in A1.
+
+## 2. A0 — core learning loop
+1. **Scaffold + harness**: backend/frontend skeleton, `scripts/dev.py` commands (`HARNESS.md` §2), pinned versions, temporary-DB test fixture, Mock provider skeleton, architecture tests (§4.2). Fill `AGENTS.md` → Repository layout / Commands / Pinned versions. Observable: `dev.py check`, `test`, `e2e` run (even with one smoke test).
+2. **Schema + seeds**: A0 migrations; seed loader with template objective/question (R-CUR-06) and idempotent reload. Observable: AT-53, AT-57, AT-76.
+3. **Sessions and turns**: sessions, messages, turn requests (Mock streaming, Offline no-turn), actions, restore, idempotency. Observable: AT-12, AT-13, AT-14, AT-77.
+4. **Assessment**: questions/presentation, answer submission, assistance/timing, self-assessment, Mock evaluation validation. Observable: AT-05, AT-06, AT-08, AT-09, AT-47, AT-48, AT-62.
+5. **Finish + derived docs**: template summary, cumulative concept note, card creation, derived evidence. Observable: AT-49, AT-50, AT-52.
+6. **Review**: FSRS wrapper (pinned py-fsrs), review screen. Observable: AT-15, AT-16, AT-17, AT-07.
+7. **Today, History, minimal concept page, Settings**: Observable: AT-01, AT-23, AT-55, AT-74.
+8. **A0 e2e loop and security basics**: AT-44, AT-45, AT-02, AT-39, AT-72, AT-27, AT-28. Exit.
+
+## 3. A1 — first complete workspace
+1. AI call pipeline (`ai_calls`, structured-output parsing, no auto-retry) with Mock for all call kinds.
+2. Bridge packet + Intake (preview/commit/drafts) + sources. AT-19, AT-20, AT-21, AT-22, AT-73.
+3. Remaining modes: deep_dive, practice, interview, check question. AT-03, AT-63, AT-64.
+4. Corrections, deletion, stale marking, note editing/proposals. AT-10, AT-25, AT-51, AT-70.
+5. Knowledge (full), Roadmap, Progress, Search, History filters. AT-24, AT-65, AT-66, AT-67, AT-68, AT-69.
+6. CSRF token, Settings for providers, Native UI states with Mock stand-in. AT-71, AT-75, AT-46, AT-56.
+7. Grading/tutor eval runners (Mock). AT-61. Exit.
+
+## 4. B — complete daily workflow
+1. Projects, practice records, artifacts (text + selected file). AT-11, AT-42, AT-58, AT-82.
+2. TIL generation, revisions, library, Velog draft. AT-29, AT-30, AT-31, AT-32, AT-37.
+3. Local file + Git publishing (temporary bare repos in tests), visibility check. AT-33, AT-34, AT-35, AT-54.
+4. Daily close timer and catch-up; search over labs/TIL; full-day e2e. AT-36, AT-60. Exit. AT-41 only with user approval.
+
+## 5. C — deeper use
+Weekly review, export/backup/restore, timed/mixed and project interviews, curriculum expansion workflow, richer source inspection, full settings; MAY items only after a user-approved spec change. AT-38, AT-43, AT-78–AT-81.
+
+## 6. Native verification track
+ExecPlan `native-verification.md`. Read the current official docs (`INTEGRATIONS.md` §1.1), implement the auth adapter and `providers/native` behind the interface, run the checklist §1.3 **with the user** (real sign-in, real calls), record evidence in `ASSUMPTIONS.md`. Until checks pass, Native stays disabled. No deadline.
+
+## 7. Handoff prompt (for the coding agent)
+Short on purpose; the repository holds the rest.
+
+```
+Goal: implement Agent Study Lab phase A0 so that the core learning loop works in the real app
+(Today → Study (Offline/Mock) → answer → self/pending evaluation → finish → History → concept page → Review).
+
+Start: read AGENTS.md. Create docs/exec-plans/active/A0-core-loop.md from docs/PLANS.md and keep it current.
+Done when: every A0 test in docs/ACCEPTANCE_TESTS.md passes, `python scripts/dev.py check` passes,
+and you have run the app and looked at Today, Study, Review and History yourself.
+
+You decide implementation details (structure, libraries within ARCHITECTURE.md, UI components).
+Work autonomously: implement, test, read failures, fix, repeat. Ask me only for the "Must ask" cases in
+docs/HARNESS.md §7. If two documents conflict or a requirement is unclear, stop that part, record it in the
+ExecPlan Decision Log, finish the rest, and report.
+
+Report: changed files, commands and results, AT IDs passing/failing, deviations, open questions.
+```
+Use the same prompt for later phases with the phase name, its ExecPlan name and its loop description changed.

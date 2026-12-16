@@ -1,0 +1,110 @@
+# Detailed seed. Schema: docs/CURRICULUM.md §3.3. Content source: v4 CURRICULUM detailed seed, expanded.
+schema_version: 1
+concept_id: cs.process_thread
+summary_ko: >-
+  프로세스는 주소 공간·열린 파일 같은 자원을 소유하고 다른 프로세스와 격리되는 실행 환경이고,
+  스레드는 프로세스 안에서 CPU에 스케줄링되는 실행 흐름이다. 같은 프로세스의 스레드는 자원을 공유하므로
+  통신은 쉽지만 경쟁 상태(race condition) 위험이 생긴다.
+prior_knowledge_ko:
+  - 프로그램(파일)과 실행 중인 프로그램의 차이
+  - 메모리 영역(코드·데이터·힙·스택)의 대략적인 역할
+  - CPU 코어 하나는 한 순간에 하나의 실행 흐름을 실행한다는 개념
+objectives:
+  - id: cs.process_thread.o.ownership
+    description_ko: 프로세스(자원 소유·격리 단위)와 스레드(실행 단위)를 구분해 설명한다.
+    required: true
+  - id: cs.process_thread.o.sharing
+    description_ko: >-
+      같은 프로세스의 스레드가 공유하는 자원과 스레드마다 따로 가지는 것(스택, 레지스터·프로그램 카운터 같은
+      실행 문맥)을 설명하고, 공유로 인해 생기는 경쟁 상태 위험을 말한다.
+    required: true
+worked_example_ko: |
+  같은 프로세스 안의 두 스레드는 주소 공간(힙, 전역 변수, 코드)을 공유하지만, 각자 자기 스택과 실행 문맥
+  (프로그램 카운터, 레지스터)을 가진다. 그래서 한 스레드가 힙에 만든 객체를 다른 스레드가 바로 읽을 수 있다.
+  반면 서로 다른 두 프로세스는 보통 별도의 가상 주소 공간을 가지므로, 데이터를 주고받으려면 파이프·소켓 같은
+  IPC나 명시적으로 설정한 공유 메모리를 써야 한다.
+misconceptions:
+  - id: cs.process_thread.m.isolated_heap
+    statement_ko: 스레드마다 완전히 분리된 힙이 있어서 다른 스레드의 객체에 접근할 수 없다.
+    correction_ko: 같은 프로세스의 스레드는 힙을 공유한다. 스레드마다 따로 가지는 것은 스택과 실행 문맥이다.
+    objectives: [cs.process_thread.o.sharing]
+  - id: cs.process_thread.m.thread_own_address_space
+    statement_ko: 스레드도 프로세스처럼 각자 독립된 가상 주소 공간을 가진다.
+    correction_ko: 가상 주소 공간은 프로세스 단위다. 같은 프로세스의 스레드는 하나의 주소 공간을 공유한다.
+    objectives: [cs.process_thread.o.ownership]
+questions:
+  - key: cs.process_thread.q.compare
+    content_version: 1
+    task_type: explanation
+    card: true
+    review_default: true
+    transfer: false
+    practice: false
+    objectives: [cs.process_thread.o.ownership, cs.process_thread.o.sharing]
+    prompt_ko: 프로세스와 스레드의 차이를 자원 공유와 실행 관점에서 설명해 봐.
+    expected_answer_ko: >-
+      프로세스는 자기 가상 주소 공간과 파일 같은 자원을 소유하고 다른 프로세스와 격리되는 단위다. 스레드는
+      프로세스 안에서 실행되는 흐름(스케줄링 단위)이다. 같은 프로세스의 스레드들은 코드·힙·전역 데이터 같은
+      프로세스 자원을 공유하고, 스택과 레지스터·프로그램 카운터 같은 실행 문맥은 각자 가진다. 그래서 스레드 간
+      데이터 공유는 쉽지만 동시에 같은 데이터를 바꾸면 경쟁 상태가 생길 수 있다.
+    rubric:
+      - objective: cs.process_thread.o.ownership
+        expected:
+          - 프로세스는 자기 주소 공간과 자원을 소유하고 다른 프로세스와 격리된다
+          - 스레드는 프로세스 안의 실행 흐름(실행 단위)이다
+        partial: 둘 중 하나만 맞게 설명하거나, 격리/소유 관점 없이 "더 작은 단위" 정도로만 말한 경우
+        accept: [프로세스는 실행 중인 프로그램 인스턴스, 스레드는 경량 프로세스라는 표현은 실행 단위 설명이 함께 있으면 인정]
+        misconceptions: [cs.process_thread.m.thread_own_address_space]
+      - objective: cs.process_thread.o.sharing
+        expected:
+          - 같은 프로세스의 스레드는 힙·전역 데이터 등 프로세스 자원을 공유한다
+          - 스택과 실행 문맥(레지스터, 프로그램 카운터)은 스레드마다 따로 있다
+          - 공유 때문에 동기화가 없으면 경쟁 상태가 생길 수 있다
+        partial: 공유는 말했지만 스레드별 스택/문맥이나 경쟁 상태 위험 중 하나가 빠진 경우
+        misconceptions: [cs.process_thread.m.isolated_heap]
+    sources: [src.ostep, src.python_threading]
+  - key: cs.process_thread.q.shared_vs_private
+    content_version: 1
+    task_type: recall
+    card: true
+    review_default: true
+    transfer: false
+    practice: false
+    objectives: [cs.process_thread.o.sharing]
+    prompt_ko: 같은 프로세스 안의 스레드들이 공유하는 것과 스레드마다 따로 가지는 것을 각각 말해 봐.
+    expected_answer_ko: >-
+      공유: 코드, 전역·정적 데이터, 힙, 열린 파일 같은 프로세스 자원. 스레드마다 따로: 스택, 레지스터와 프로그램
+      카운터 같은 실행 문맥(그리고 스레드 로컬 저장소).
+    rubric:
+      - objective: cs.process_thread.o.sharing
+        expected:
+          - 공유하는 것으로 힙(또는 전역 데이터)과 프로세스 자원을 든다
+          - 따로 가지는 것으로 스택을 든다
+          - 따로 가지는 것으로 레지스터/프로그램 카운터 등 실행 문맥을 든다
+        partial: 공유/개별 중 한쪽만 맞거나 스택만 말하고 실행 문맥을 빠뜨린 경우
+        misconceptions: [cs.process_thread.m.isolated_heap]
+    sources: [src.ostep]
+  - key: cs.process_thread.q.shared_counter
+    content_version: 1
+    task_type: application
+    card: false
+    review_default: false
+    transfer: true
+    practice: false
+    objectives: [cs.process_thread.o.sharing]
+    prompt_ko: >-
+      한 프로세스 안에서 두 스레드가 에이전트 요청을 처리하면서 메모리에 있는 요청 카운터를 동시에 1씩
+      증가시킨다. 어떤 문제가 생길 수 있고, 어떻게 막을 수 있을까? (실행은 가정하지 않는다)
+    expected_answer_ko: >-
+      카운터 증가는 읽기-수정-쓰기 여러 단계라서 원자적이지 않다. 두 스레드가 같은 값을 읽고 각각 1을 더해 쓰면
+      한 번의 증가가 사라지는 갱신 손실(경쟁 상태)이 생긴다. 락(뮤텍스)으로 임계 구역을 보호하거나, 원자적 연산,
+      한 스레드만 쓰도록 큐로 모으는 방식 등으로 막는다. 파이썬에서도 `x += 1`은 원자성이 보장되지 않는다.
+    rubric:
+      - objective: cs.process_thread.o.sharing
+        expected:
+          - 카운터가 두 스레드에 공유된다는 점을 짚는다
+          - 증가 연산이 원자적이지 않아 갱신 손실(경쟁 상태)이 생길 수 있다
+          - 락·원자 연산·단일 작성자 등 동기화 방법을 제시한다
+        partial: 문제는 맞게 짚었지만 해결책이 없거나, 해결책만 있고 원인 설명이 없는 경우
+    sources: [src.python_threading]
+sources: [src.ostep, src.python_threading]

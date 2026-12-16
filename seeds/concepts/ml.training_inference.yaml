@@ -1,0 +1,108 @@
+# Detailed seed. Schema: docs/CURRICULUM.md §3.3. Content source: v4 CURRICULUM detailed seed, expanded.
+schema_version: 1
+concept_id: ml.training_inference
+summary_ko: >-
+  학습은 손실 함수를 줄이도록 옵티마이저가 그래디언트를 이용해 파라미터를 갱신하는 과정이고, 추론은 학습된
+  파라미터를 고정한 채 입력에 대한 출력을 계산하는 과정이다. 학습 데이터와 분리된 검증·테스트 데이터로
+  처음 보는 데이터에서의 성능(일반화)을 확인한다.
+prior_knowledge_ko:
+  - 파라미터를 가진 함수 y = f(x; θ)라는 표현
+  - 기울기(미분)가 함수가 증가하는 방향을 알려 준다는 직관
+  - 데이터셋, 입력과 정답(레이블)의 의미
+objectives:
+  - id: ml.training_inference.o.parameters
+    description_ko: 학습(손실을 줄이도록 옵티마이저가 파라미터를 갱신)과 추론(학습된 파라미터로 출력만 계산)을 구분한다.
+    required: true
+  - id: ml.training_inference.o.generalization
+    description_ko: 손실과 그래디언트의 역할, 그리고 학습 데이터와 분리된 검증·테스트 데이터로 일반화 성능을 평가하는 이유를 설명한다.
+    required: true
+worked_example_ko: |
+  스팸 메일을 분류하는 간단한 선형 분류기를 생각하자. 학습 단계에서는 레이블이 있는 메일들에 대해 예측과 정답의
+  차이를 손실로 계산하고, 그 손실의 그래디언트를 따라 옵티마이저가 가중치를 조금씩 바꾼다. 학습이 끝나면 가중치를
+  고정한다. 추론 단계에서는 새 메일이 들어오면 고정된 가중치로 점수만 계산해 스팸 여부를 출력한다. 이때 가중치는
+  바뀌지 않는다. 학습에 쓰지 않은 메일 묶음으로 정확도를 재야 처음 보는 메일에서도 잘 동작하는지 알 수 있다.
+misconceptions:
+  - id: ml.training_inference.m.api_trains
+    statement_ko: 모델 API에 요청을 보낼 때마다 모델이 그 대화로 자동으로 학습된다.
+    correction_ko: 일반적인 추론 요청은 파라미터를 바꾸지 않는다. 모델을 바꾸려면 별도의 학습(파인튜닝) 과정이 필요하다. 대화 맥락은 입력으로 전달될 뿐이다.
+    objectives: [ml.training_inference.o.parameters]
+  - id: ml.training_inference.m.train_accuracy_enough
+    statement_ko: 학습 데이터에서 정확도가 높으면 실제 데이터에서도 성능이 높다.
+    correction_ko: 학습 데이터 성능은 과적합 때문에 낙관적일 수 있다. 분리된 검증·테스트 데이터로 일반화를 확인해야 한다.
+    objectives: [ml.training_inference.o.generalization]
+questions:
+  - key: ml.training_inference.q.compare
+    content_version: 1
+    task_type: explanation
+    card: true
+    review_default: true
+    transfer: false
+    practice: false
+    objectives: [ml.training_inference.o.parameters, ml.training_inference.o.generalization]
+    prompt_ko: 모델 학습과 추론의 차이를 파라미터, 손실함수, 데이터 관점에서 설명해 봐.
+    expected_answer_ko: >-
+      학습은 학습 데이터에 대해 손실 함수를 계산하고 그 그래디언트를 이용해 옵티마이저가 파라미터를 갱신하는
+      과정이다. 추론은 학습된 파라미터를 고정한 채 새 입력의 출력을 계산하는 과정으로, 일반적으로 파라미터가
+      바뀌지 않는다. 학습에 쓰지 않은 검증·테스트 데이터로 성능을 재야 처음 보는 데이터에 대한 일반화를 판단할 수 있다.
+    rubric:
+      - objective: ml.training_inference.o.parameters
+        expected:
+          - 학습은 손실을 줄이도록 옵티마이저가 파라미터를 갱신한다
+          - 추론은 학습된(고정된) 파라미터로 출력만 계산한다
+        partial: 학습/추론 중 하나만 정확하거나 파라미터 갱신 여부를 언급하지 않은 경우
+        misconceptions: [ml.training_inference.m.api_trains]
+      - objective: ml.training_inference.o.generalization
+        expected:
+          - 손실/그래디언트가 파라미터를 어느 방향으로 바꿀지 알려 준다
+          - 학습과 분리된 검증·테스트 데이터로 일반화 성능을 평가한다
+        partial: 데이터 분리나 일반화 중 하나를 빠뜨린 경우
+        misconceptions: [ml.training_inference.m.train_accuracy_enough]
+    sources: [src.d2l]
+  - key: ml.training_inference.q.validation_split
+    content_version: 1
+    task_type: explanation
+    card: true
+    review_default: true
+    transfer: false
+    practice: false
+    objectives: [ml.training_inference.o.generalization]
+    prompt_ko: 검증(validation) 데이터를 학습 데이터와 분리해서 쓰는 이유는 무엇이고, 테스트 데이터와는 어떻게 다른가?
+    expected_answer_ko: >-
+      학습 데이터에서의 성능은 모델이 그 데이터에 맞춰져 있어(과적합) 낙관적이다. 검증 데이터는 학습에 쓰지 않고
+      하이퍼파라미터·모델 선택이나 조기 종료처럼 개발 중 판단에 쓴다. 테스트 데이터는 그런 선택이 모두 끝난 뒤
+      최종 일반화 성능을 한 번 추정하는 데 쓰며, 선택에 반복해서 쓰면 테스트 점수도 낙관적으로 편향된다.
+    rubric:
+      - objective: ml.training_inference.o.generalization
+        expected:
+          - 학습 데이터 성능은 과적합 때문에 낙관적일 수 있다
+          - 검증 데이터는 모델·하이퍼파라미터 선택 등 개발 중 판단에 쓴다
+          - 테스트 데이터는 최종 평가용이며 선택에 쓰면 편향된다
+        partial: 분리 이유는 말했지만 검증과 테스트의 역할 차이를 구분하지 못한 경우
+        misconceptions: [ml.training_inference.m.train_accuracy_enough]
+    sources: [src.d2l]
+  - key: ml.training_inference.q.agent_wrong_answer
+    content_version: 1
+    task_type: application
+    card: false
+    review_default: false
+    transfer: true
+    practice: false
+    objectives: [ml.training_inference.o.parameters]
+    prompt_ko: >-
+      LLM 에이전트가 사내 문서 질문에 틀린 답을 했다. 프롬프트나 검색(retrieval)을 고치는 것과 모델을 재학습
+      (파인튜닝)하는 것은 각각 무엇을 바꾸는 것이고, 먼저 무엇을 확인하겠는가?
+    expected_answer_ko: >-
+      프롬프트·검색 수정은 추론 때 모델에 들어가는 입력(지시와 컨텍스트)을 바꾸는 것이고 파라미터는 그대로다.
+      파인튜닝은 학습으로 파라미터 자체를 바꾸는 것이라 데이터·비용·평가가 더 필요하다. 먼저 검색 결과에 정답
+      근거 문서가 들어 있었는지, 프롬프트 지시가 그 근거를 쓰게 했는지 확인하고, 평가용 질문 묶음으로 원인을
+      구분한 뒤에 학습이 필요한지 판단한다.
+    rubric:
+      - objective: ml.training_inference.o.parameters
+        expected:
+          - 프롬프트·검색 수정은 추론 입력만 바꾸고 파라미터는 바뀌지 않는다
+          - 파인튜닝은 학습으로 파라미터를 바꾼다
+          - 검색 결과·프롬프트부터 확인하는 등 원인 분리 순서를 제시한다
+        partial: 두 방법의 차이는 맞지만 무엇을 먼저 확인할지 제시하지 못한 경우
+        misconceptions: [ml.training_inference.m.api_trains]
+    sources: [src.hf_learn]
+sources: [src.d2l, src.hf_learn]

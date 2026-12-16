@@ -1,37 +1,459 @@
-# Data model — normalized evidence, lightweight projections
+# Data model
 
-Use integer or UUID stable IDs, UTC timestamps, explicit foreign keys and version columns on mutable records. All core tables have created_at and updated_at where meaningful. No duplicated transcript in event warehouse, no persisted mutable `mastery_level` or `retention_status`. Compute views from effective attempts and review events. Settings in local YAML (non-secret), credentials in OS secret store. Migration order follows feature phases.
+> v4.1 · 2026-12-16 · Normative · Owns: tables, columns, keys, constraints, ID policy, derivation and invalidation rules.
+> Enum values live in `STATES_AND_ENUMS.md` (`enum(<name>)` below). Endpoints live in `API.md`. `scripts/check_spec.py` parses the `### \`table\` · <phase>` headings.
 
-## Core tables (Phase A)
-| Table | Required fields / constraints |
-|---|---|
-| concepts | id, track_key, title, aliases_json, priority, objectives_json (stable IDs), estimated_minutes, seed_version, archived; unique stable ID |
-| concept_edges | source_id, target_id, kind (`prerequisite/related`); unique triple; prerequisite DAG only |
-| study_sessions | id, mode, primary_concept_id nullable, status, started_at, ended_at, version, parent_session_id nullable, bridge_id nullable; close evidence hash |
-| session_messages | id, session_id, ordinal, role (`user/assistant/unknown`), body, origin (`native/bridge/import/mock`), request_id, turn_status, assistance_event, created_at; unique(session,ordinal), unique(session,request_id,role) for turn messages |
-| questions | id, concept_id, objective_ids_json, prompt, rubric_json, rubric_version, task_type, source_refs_json, fixed_card_key nullable, created_at; immutable once used |
-| attempts | id, question_id, session_id nullable, message_id nullable, answer, origin, assistance, assistance_reason, timing, transfer flag, evaluated_at, ai_verdict, effective_verdict, objective_results_json, evidence_quote/offsets, evaluator_model/prompt_version, needs_review, correction_history_json, request_id unique; preserve original assessment |
-| review_cards | id, concept_id, question_id, objective_key, version, canonical_answer, fsrs_state_json, fsrs_version, due_at, active, version_counter; one active card per objective+fixed question key |
-| review_events | id, card_id, attempt_id, actual_rating, reviewed_at, prior_state_json, next_state_json, request_id unique; unique(card_id,attempt_id) |
-| study_notes | id, concept_id nullable, session_id nullable, revision, markdown, evidence_refs_json, source_refs_json, unresolved_json, status, input_hash; unique(session,revision) where session exists; user edit/derived flag |
+## 1. Principles
+- **R-DATA-01** · MUST · A0 · F16 — SQLite is the single canonical store. Notes, summaries, cards, TIL, search results and progress are derived from originals (sessions, messages, attempts, evaluations, review events, practice records, artifacts, sources) and never replace them.
+- **R-DATA-02** · MUST · A0 · F16 — Mastery level, retention status and "stale" flags are computed at read time. No column stores them.
+- **R-DATA-03** · MUST · A0 · F16 — Schema changes go through Alembic migrations from the first schema. A phase's migration adds only the tables/columns marked for that phase.
+- **R-DATA-04** · MUST · A0 · F16 — Timestamps are UTC ISO-8601 (`utc`). A *local date* is computed with the `timezone` setting (default `Asia/Seoul`) at the moment of computation; TIL rows store the timezone they used.
+- **R-DATA-05** · MUST · A0 · F16 — Foreign keys ON, WAL mode, busy timeout, short write transactions. Provider calls never run inside a DB transaction.
+- **R-DATA-06** · MUST · A0 · F24 — Rows produced under the Mock provider carry `is_mock = 1` and are excluded from Today recommendation, Progress, Knowledge evidence, search defaults, TIL and publishing.
 
-Core is nine tables (including edge table); the exact count is not a metric. Use simple JSON for bounded objective results and correction history, with typed validation. If concurrent edit history needs stronger queries later, split into append-only table; no speculative event store now. Multiple concept references on a session are derived from question/attempt and note associations or explicit link table when necessary; don't duplicate sessions.
+## 2. ID policy
+- **R-DATA-07** · MUST · A0 · F01 — Curriculum entities use stable, human-readable string IDs that are never reused or renamed. A rename is a new ID plus an alias and `replaced_by` on the old row.
 
-## Phase B/C tables
-| Table | Required fields / constraints |
-|---|---|
-| sources | id, title, url, excerpt, provenance (`link_only/user_excerpt/verified_excerpt/unverified_model`), retrieved_at nullable, concept_id/session_id nullable, content_hash, correction status |
-| artifacts | id, session_id, concept_id nullable, project_id nullable, kind (code/output/prediction/experiment/solution), path or text, content_hash, provenance, verification (`self_report/user_output/app_verified/ai_example/unknown`), include_in_export false by default, hypothesis/actual/conclusion optional |
-| projects | id, name, local_repo_ref or approved link, description, user_role nullable, archived, selected artifact IDs; not proof of authorship |
-| daily_tils | id, local_date KST, revision, title, tags_json, markdown, evidence_manifest_json, input_hash, content_hash, status, user_edited, exclusions_json, created_at; unique(local_date,revision); one current version via max accepted revision or explicit current flag unique per date |
-| publication_state | local_date, revision, channel, target path, approved scope/hash, local commit SHA nullable, confirmed remote SHA nullable, status, last_error, updated_at; unique(date,revision,channel); compact persistent status, not generalized outbox |
+| Entity | Format | Example |
+|---|---|---|
+| track | `^[a-z][a-z0-9]*$` | `cs` |
+| concept | `<track>.<slug>`, slug `[a-z0-9_]+`; the prefix is the track | `cs.process_thread` |
+| objective | `<concept_id>.o.<slug>` | `cs.process_thread.o.ownership` |
+| question key | `<concept_id>.q.<slug>` | `cs.process_thread.q.compare` |
+| question version | `<question_key>@<content_version>` | `cs.process_thread.q.compare@1` |
+| misconception | `<concept_id>.m.<slug>` | `cs.process_thread.m.isolated_heap` |
+| seed source | `src.<slug>` | `src.python_threading` |
 
-Model turn state can live on messages or small `turn_requests` table if needed for reliable streaming (one request per user action). Mock session flag excludes from real views and TIL. Source and artifact linking may use join tables where multiple references matter; avoid duplicate content blobs.
+Reserved slugs: objective `core` and question `explain` are created automatically for concepts without a detailed seed (`CURRICULUM.md` §4); detailed seeds MUST NOT use them. Generated questions use key `<concept_id>.q.gen_<ulid lowercase>`; user-written questions use `<concept_id>.q.user_<ulid lowercase>`. Bridge imports never create questions: imported answers reference questions that were in the packet.
 
-## Derived data / invariants
-- History: ordered raw session messages with original speaker and source. Completed sessions not rewritten to resume; fork or separate linked session. Summary references original IDs. Deleting a raw record explicitly invalidates related assessment, card, note and TIL claims; derived index rebuilt. Remote copies need separate user action.
-- Concept page: select latest accepted note revisions, linked raw evidence, relevant source and cards. Do not merge concepts automatically if ambiguous; aliases preserve original IDs or migration references.
-- Progress: compute independently demonstrated objective coverage and latest independent failures, assisted evidence separately. Retention from actual delayed attempts and scheduled reviews; FSRS prediction not proof. Distinguish no data and wrong data.
-- Assessment correction: effective verdict change is atomic with appended old/new verdict/reason/time; stale projections refreshed. If changed question/answer invalidates card, suspend version rather than retroactively altering schedule. If prior user rating was mistaken, explicit reschedule/reset action, not automatic silent history rewrite.
-- TIL: gather eligible non-mock records by actual KST activity time; cross-midnight messages use own dates. `input_hash` over sorted evidence IDs+versions+exclusions; identical inputs reuse current version. If user-edited and new evidence arrives, generate proposed new revision/diff, don't overwrite. Archive snapshots in DB; file at date path is accepted current revision only. No public raw chat or assessment data.
-- Backup/export: snapshot DB + JSON schema version + Markdown; no auth tokens or credential settings. Verify restore on temporary database, never overwrite live data without explicit user confirmation.
+- **R-DATA-08** · MUST · A0 · F16 — Runtime entities use `<prefix>_<ULID>` (26-char Crockford base32, uppercase) generated by the server.
+
+| Prefix | Table | Prefix | Table |
+|---|---|---|---|
+| `ses` | study_sessions | `sum` | session_summaries |
+| `msg` | session_messages | `cnr` | concept_note_revisions |
+| `trn` | turn_requests | `aic` | ai_calls |
+| `att` | attempts | `ink` | intake_items |
+| `evl` | evaluations | `brg` | bridge_packets |
+| `crd` | review_cards | `src` | sources (runtime) |
+| `rve` | review_events | `prc` | practice_records |
+| `art` | artifacts | `prj` | projects |
+| `til` | til_revisions | `pub` | publications |
+
+- **R-DATA-09** · MUST · A0 · F09 — `request_id` is a client-generated UUID v4 string, unique in `request_log`.
+- Revision numbers are integers starting at 1 per parent (session, concept, local date).
+
+## 3. Tables
+
+Types: `text`, `int`, `bool`, `utc`, `json` (validated by a Pydantic model), `enum(<name>)`, `fk(<table>)`. All mutable tables have `created_at` and `updated_at` (`utc`), omitted below.
+
+### `tracks` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | track ID |
+| title_ko, title_en | text | from seed |
+| ordinal | int | display order |
+| enabled | bool | `domain` is false until the user selects a domain |
+
+### `concepts` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | concept ID; prefix MUST equal `track_id` |
+| track_id | fk(tracks) | |
+| title_ko, title_en | text | |
+| aliases_json | json | seed aliases (KO/EN) |
+| user_aliases_json | json | user additions; preserved on seed reload |
+| priority | enum(priority) | seed value |
+| priority_override | enum(priority) nullable | user value; effective priority = override ?? priority |
+| estimated_minutes | int | |
+| ordinal | int | order within track (seed order) |
+| detail_level | enum(detail_level) | |
+| detail_json | json nullable | worked example, prior knowledge, summary, practice notes from the detailed seed |
+| origin | enum(concept_origin) | |
+| seed_version | int nullable | seed version that last wrote this row |
+| replaced_by | text nullable | concept ID |
+| archived | bool | |
+
+### `concept_objectives` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | objective ID |
+| concept_id | fk(concepts) | |
+| description_ko | text | |
+| required | bool | required objectives define L2 coverage |
+| origin | enum(objective_origin) | |
+| ordinal | int | |
+| archived | bool | template objective is archived when a detailed seed arrives |
+
+### `concept_edges` · A0
+| Column | Type | Rule |
+|---|---|---|
+| source_id | fk(concepts) | for `prerequisite`: source must come before target |
+| target_id | fk(concepts) | |
+| kind | enum(edge_kind) | |
+| | | PK(source_id, target_id, kind); `prerequisite` edges form a DAG (checked on insert); no self edges |
+
+### `misconceptions` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | misconception ID |
+| concept_id | fk(concepts) | |
+| statement_ko, correction_ko | text | |
+| objective_ids_json | json | objectives of the same concept |
+
+### `sources` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `src.<slug>` (seed) or `src_<ULID>` |
+| title | text | |
+| url | text nullable | http(s) only |
+| excerpt | text nullable | |
+| provenance | enum(source_provenance) | |
+| origin | enum(source_origin) | |
+| content_hash | text nullable | sha256 of excerpt |
+| retrieved_at | utc nullable | only for `verified_excerpt` |
+| link_checked_at | utc nullable | HTTP reachability only; not a content claim |
+
+### `concept_sources` · A0
+| Column | Type | Rule |
+|---|---|---|
+| concept_id | fk(concepts) | PK(concept_id, source_id) |
+| source_id | fk(sources) | |
+
+### `settings` · A0
+| Column | Type | Rule |
+|---|---|---|
+| key | text PK | keys and defaults in `ARCHITECTURE.md` §6 |
+| value_json | json | never a secret |
+
+### `request_log` · A0
+| Column | Type | Rule |
+|---|---|---|
+| request_id | text PK | |
+| scope | enum(idempotency_scope) | |
+| payload_hash | text | sha256 of canonical JSON body |
+| status | enum(request_status) | |
+| response_json | json nullable | replayed for duplicates |
+| resource_id | text nullable | created/affected resource |
+
+### `study_sessions` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `ses_` |
+| mode | enum(session_mode) | current mode; changes recorded as `mode_change` messages |
+| status | enum(session_status) | at most one `active` row (partial unique index) |
+| provider_kind | enum(provider_kind) | provider at creation; per-turn provider is on `turn_requests` |
+| primary_concept_id | fk(concepts) nullable | null for free study without a concept |
+| parent_session_id | fk(study_sessions) nullable | fork source |
+| project_id | fk(projects) nullable | **B** column (added by the B migration) |
+| time_budget_minutes | int nullable | from Today |
+| started_at, ended_at | utc | |
+| row_version | int | optimistic lock; required on state-changing session requests |
+| finish_input_hash | text nullable | hash of evidence used at finish |
+| is_mock | bool | |
+
+### `session_concepts` · A0
+| Column | Type | Rule |
+|---|---|---|
+| session_id | fk(study_sessions) | PK(session_id, concept_id) |
+| concept_id | fk(concepts) | |
+| link_source | enum(session_link_source) | first link source kept; user removal deletes the row |
+
+### `session_messages` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `msg_` |
+| session_id | fk(study_sessions) | |
+| ordinal | int | UNIQUE(session_id, ordinal); gapless per session |
+| role | enum(message_role) | |
+| kind | enum(message_kind) | |
+| origin | enum(message_origin) | |
+| status | enum(message_status) | |
+| body | text | verbatim; Markdown rendered as untrusted |
+| question_id | fk(questions) nullable | set for `question`, `answer`, `hint`, `reveal`, `feedback` |
+| turn_request_id | fk(turn_requests) nullable | assistant messages from a turn |
+| intake_item_id | fk(intake_items) nullable | **A1** column; imported messages |
+
+### `turn_requests` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `trn_` |
+| session_id | fk(study_sessions) | at most one row per session in `pending`/`streaming` (partial unique index) |
+| request_id | text UNIQUE | client request ID of this attempt |
+| user_message_id | fk(session_messages) | the saved learner message |
+| attempt_no | int | 1 for the original, +1 per explicit retry; UNIQUE(user_message_id, attempt_no) |
+| provider_kind | enum(provider_kind) | |
+| model | text nullable | actual model ID |
+| status | enum(turn_status) | |
+| error_code | enum(provider_error) nullable | |
+| assistant_message_id | fk(session_messages) nullable | |
+| started_at, finished_at | utc | |
+
+### `questions` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `<question_key>@<content_version>` |
+| question_key | text | |
+| content_version | int | UNIQUE(question_key, content_version) |
+| concept_id | fk(concepts) | |
+| origin | enum(question_origin) | |
+| task_type | enum(task_type) | |
+| prompt_ko | text | |
+| expected_answer_ko | text | shown on reveal |
+| rubric_json | json | per objective: expected ideas, partial rule, accepted variants, misconception IDs |
+| card_eligible | bool | fixed review question |
+| review_default | bool | create card when the concept is studied even without an attempt |
+| transfer | bool | novel application; never updates FSRS |
+| practice | bool | expects code/output text submission |
+| source_ids_json | json | known source IDs only |
+| first_presented_at | utc nullable | row is immutable after this is set, except `card_eligible` may change from false to true (`복습 카드로 추가`) |
+| is_mock | bool | |
+
+### `question_objectives` · A0
+| Column | Type | Rule |
+|---|---|---|
+| question_id | fk(questions) | PK(question_id, objective_id); objectives of the question's concept only |
+| objective_id | fk(concept_objectives) | |
+
+### `attempts` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `att_` |
+| question_id | fk(questions) | |
+| session_id | fk(study_sessions) nullable | null for review answers outside a session |
+| message_id | fk(session_messages) nullable | the `answer` message |
+| review_card_id | fk(review_cards) nullable | set for review answers |
+| answer_text | text | verbatim; may be empty only when assistance = `answer_seen` (skip) |
+| origin | enum(attempt_origin) | |
+| assistance | enum(assistance) | computed by the server from hint/reveal events; imports default `unknown` |
+| assistance_reason | text nullable | |
+| timing | enum(timing) | rule in `LEARNING_DESIGN.md` §3 |
+| evaluation_state | enum(evaluation_state) | |
+| is_mock | bool | |
+
+### `evaluations` · A0
+Append-only. Effective evaluation of an attempt = the latest row by `created_at`.
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `evl_` |
+| attempt_id | fk(attempts) | |
+| evaluator_kind | enum(evaluator_kind) | |
+| verdict | enum(verdict) | overall verdict derived by the server from objective verdicts (`AI_TUTOR.md` §5.3) |
+| feedback_ko | text nullable | |
+| misconception_ids_json | json | known misconception IDs of the concept |
+| new_misconception_ko | text nullable | free-text misconception not in seeds |
+| ai_call_id | fk(ai_calls) nullable | **A1** column |
+| prompt_version | text nullable | |
+| rubric_question_id | fk(questions) | rubric version used |
+| reason | text nullable | required for `correction` |
+| supersedes_id | fk(evaluations) nullable | previous effective row for `correction` |
+| is_mock | bool | |
+
+### `evaluation_objectives` · A0
+| Column | Type | Rule |
+|---|---|---|
+| evaluation_id | fk(evaluations) | PK(evaluation_id, objective_id) |
+| objective_id | fk(concept_objectives) | must belong to the question |
+| verdict | enum(verdict) | |
+| quote | text nullable | exact substring of `answer_text` after NFC normalization |
+| quote_start, quote_end | int nullable | offsets computed by the server, never trusted from the model |
+| reason_ko | text nullable | |
+
+### `review_cards` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `crd_` |
+| question_key | text | at most one `active` card per key (partial unique index) |
+| question_id | fk(questions) | the version this card asks |
+| status | enum(card_status) | |
+| suspend_reason | text nullable | |
+| fsrs_state_json | json | library card state |
+| fsrs_lib_version | text | pinned py-fsrs version that produced the state |
+| due_at | utc | |
+| last_reviewed_at | utc nullable | |
+| row_version | int | required by rate requests |
+| is_mock | bool | |
+
+### `review_events` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `rve_` |
+| card_id | fk(review_cards) | |
+| attempt_id | fk(attempts) nullable | set null only if the user deletes the attempt; UNIQUE(card_id, attempt_id) |
+| rating | enum(review_rating) | explicit user choice |
+| reviewed_at | utc | |
+| prior_state_json, next_state_json | json | |
+| fsrs_lib_version | text | |
+
+### `session_summaries` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `sum_` |
+| session_id | fk(study_sessions) | UNIQUE(session_id, revision) |
+| revision | int | |
+| status | enum(revision_status) | |
+| generator | enum(doc_generator) | |
+| markdown | text | |
+| input_hash | text | sha256 over sorted evidence IDs + versions |
+
+### `concept_note_revisions` · A0
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `cnr_` |
+| concept_id | fk(concepts) | UNIQUE(concept_id, revision) |
+| revision | int | |
+| base_revision | int nullable | revision this one was derived from |
+| status | enum(revision_status) | |
+| generator | enum(doc_generator) | `user` marks a user-edited revision |
+| markdown | text | |
+| input_hash | text | |
+| decided_at | utc nullable | |
+
+### `derived_evidence` · A0
+Backlinks from derived documents to originals; drives cross-links and staleness.
+| Column | Type | Rule |
+|---|---|---|
+| doc_type | enum(derived_doc_type) | PK(doc_type, doc_id, ref_type, ref_id) |
+| doc_id | text | revision row ID (`sum_`, `cnr_`, `til_`) |
+| ref_type | enum(evidence_ref_type) | |
+| ref_id | text | ID of the original (kept after the original is deleted) |
+| invalidated_at | utc nullable | set when the original is deleted or its effective evaluation/source changes |
+
+### `ai_calls` · A1
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `aic_` |
+| kind | enum(ai_call_kind) | |
+| provider_kind | enum(provider_kind) | |
+| model | text nullable | |
+| prompt_version | text | |
+| status | enum(ai_call_status) | |
+| error_code | enum(provider_error) nullable | |
+| raw_output | text nullable | kept for invalid output diagnosis; secrets redacted |
+| subject_id | text nullable | turn, attempt, session, concept or date the call served |
+| started_at, finished_at | utc | |
+
+### `bridge_packets` · A1
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `brg_` |
+| session_id | fk(study_sessions) | |
+| prompt_version | text | e.g. `bridge_v1` |
+| packet_text | text | exact text the user copied |
+| question_ids_json | json | questions included in the packet |
+
+### `intake_items` · A1
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `ink_` |
+| kind | enum(intake_kind) | |
+| status | enum(intake_status) | |
+| raw_payload | text | verbatim; size cap in `ARCHITECTURE.md` §5 |
+| payload_hash | text | UNIQUE(payload_hash) among `committed` rows; with `bridge_packet_id` for Bridge |
+| bridge_packet_id | fk(bridge_packets) nullable | |
+| parsed_json | json nullable | preview structure |
+| error | text nullable | parse/validation error kept with the draft |
+| session_id | fk(study_sessions) nullable | session created or appended on commit |
+| committed_at | utc nullable | |
+
+### `session_sources` · A1
+| Column | Type | Rule |
+|---|---|---|
+| session_id | fk(study_sessions) | PK(session_id, source_id) |
+| source_id | fk(sources) | |
+
+### `projects` · B
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `prj_` |
+| name | text | |
+| repo_ref | text nullable | approved URL or local folder name; never read automatically |
+| description_ko | text nullable | |
+| user_role_ko | text nullable | stated by the user; not proof of authorship |
+| archived | bool | |
+
+### `practice_records` · B
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `prc_` |
+| kind | enum(practice_kind) | |
+| title | text | |
+| session_id | fk(study_sessions) nullable | |
+| project_id | fk(projects) nullable | |
+| question_id | fk(questions) nullable | practice question it answers |
+| hypothesis_ko, expected_ko, actual_ko | text nullable | `lab` |
+| environment_ko | text nullable | OS, runtime versions as stated |
+| outcome | enum(lab_outcome) nullable | `lab` |
+| platform, problem_url | text nullable | `coding`; link only, no problem text copy |
+| judge_result | enum(judge_result) nullable | `coding` |
+| reflection_ko | text nullable | user's own failure analysis |
+| verification | enum(verification) | |
+| is_mock | bool | |
+
+### `practice_concepts` · B
+| Column | Type | Rule |
+|---|---|---|
+| practice_id | fk(practice_records) | PK(practice_id, concept_id) |
+| concept_id | fk(concepts) | |
+
+### `artifacts` · B
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `art_` |
+| kind | enum(artifact_kind) | |
+| title | text | |
+| content_text | text | stored copy; no path references to read later |
+| file_name | text nullable | original name of a user-selected file |
+| content_hash | text | |
+| verification | enum(verification) | |
+| session_id | fk(study_sessions) nullable | |
+| practice_id | fk(practice_records) nullable | |
+| project_id | fk(projects) nullable | |
+| include_in_export | bool | default false |
+
+### `til_revisions` · B
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `til_` |
+| local_date | text | `YYYY-MM-DD`; UNIQUE(local_date, revision) |
+| timezone | text | IANA zone used for this date |
+| revision | int | |
+| base_revision | int nullable | |
+| status | enum(revision_status) | |
+| generator | enum(doc_generator) | |
+| title | text | |
+| tags_json | json | |
+| markdown | text | |
+| exclusions_json | json | evidence refs the user excluded |
+| input_hash | text | identical input reuses the current revision |
+| content_hash | text | |
+| decided_at | utc nullable | |
+
+### `daily_closes` · B
+| Column | Type | Rule |
+|---|---|---|
+| local_date | text PK | |
+| trigger | enum(close_trigger) | first trigger that closed the date |
+| result | enum(close_result) | |
+| closed_at | utc | a repeat close with no new evidence reuses the current revision; new evidence produces a new revision through `prepare` |
+
+### `publications` · B
+| Column | Type | Rule |
+|---|---|---|
+| id | text PK | `pub_` |
+| til_revision_id | fk(til_revisions) | UNIQUE(til_revision_id, channel) |
+| channel | enum(publication_channel) | |
+| status | enum(publication_status) | |
+| target_path | text | relative path inside the allowlisted folder |
+| content_hash | text | |
+| remote, branch | text nullable | `git` |
+| local_commit_sha, remote_sha | text nullable | `git` |
+| error_code, last_error | text nullable | |
+| attempt_count | int | bounded retries |
+
+## 4. Derivation and invalidation
+- **R-DATA-10** · MUST · A0 · F07 — Every derived revision writes `derived_evidence` rows for the originals it used, in the same transaction.
+- **R-DATA-11** · MUST · A1 · F16 — Deleting an original (session with its messages/attempts/evaluations, attempt, source, practice record, artifact) or correcting an evaluation/source sets `invalidated_at` on matching `derived_evidence` rows in the same transaction. A derived revision is *stale* when any of its evidence rows is invalidated. Stale documents are shown with a `재생성 필요` badge and regenerated only through the normal prepare/finish flows (new revision), never edited in place.
+- **R-DATA-12** · MUST · A0 · F07 — Concept note current revision = highest `accepted`. Session summary current revision = highest `accepted`. TIL current revision = highest `accepted` for the date.
+- **R-DATA-13** · MUST · A1 · F18 — Deleting a session deletes its messages, turn requests, attempts, evaluations and session links; review events keep their rating with `attempt_id` set null; cards are not rescheduled automatically. Published remote copies are never deleted by the app; the UI warns.
+- **R-DATA-14** · MUST · A0 · F01 — Seed reload is idempotent: it inserts new IDs, updates seed-owned fields, never touches `priority_override`, `user_aliases_json` or user-origin rows, never deletes (IDs missing from the seed are archived), and creates a new question version when seed content of a question changes.
