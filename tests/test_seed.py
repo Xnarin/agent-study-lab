@@ -132,5 +132,5 @@ def test_upgrade_preserves_messages(db_path):
     with transaction() as d:
         m = d.get("session_messages", mid)
         assert m["body"] == "이전 학습 기록" and m["intake_item_id"] is None
-        assert d.one("select version_num from alembic_version")["version_num"] == "a1"
+        assert d.one("select version_num from alembic_version")["version_num"] == "b"
         assert not d.rows("pragma foreign_key_check")

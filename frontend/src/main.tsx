@@ -273,6 +273,7 @@ function DocumentText({ text }: { text: string }) {
     </article>
   );
 }
+import { Labs, Attach } from "./Labs";
 function App() {
   const [route, setRoute] = useState(location.hash.slice(1) || "today");
   const [view, id, focus] = route.split("/");
@@ -355,6 +356,7 @@ function App() {
       setConcept(c);
       setSubmit(true);
     } else if (view === "concept") setConcept(await api("concepts/" + id));
+    else if (view === "artifact") setData(await api("artifacts/" + id));
     else if (view === "source") setData(await api("sources/" + id));
     else if (view === "history")
       setList(
@@ -482,6 +484,7 @@ function App() {
     ["library", "개념 찾기"],
     ["review", "복습"],
     ["history", "학습 기록"],
+    ["labs", "실습 기록"],
     ["intake", "자료 가져오기"],
     ["roadmap", "로드맵"],
     ["progress", "진행도"],
@@ -604,6 +607,14 @@ function App() {
                 <a href={data.url} target="_blank" rel="noopener noreferrer">
                   {data.url}
                 </a>
+              </>
+            )}
+            {view === "labs" && <Labs focus={id} session={focus} />}
+            {view === "artifact" && (
+              <>
+                <h1>{data.title}</h1>
+                <p>사용자 제출 · {data.file_name ?? "텍스트"}</p>
+                <pre>{data.content_text}</pre>
               </>
             )}
             {view === "history" && (
@@ -766,6 +777,20 @@ function App() {
                     })}
                   </p>
                 ))}
+                <h2>실습과 산출물</h2>
+                {concept.labs.map((a: Row) => (
+                  <p key={a.id}>
+                    <a href={"#labs/" + a.id}>{a.title}</a> ·{" "}
+                    {a.verification === "user_submitted"
+                      ? "사용자 제출"
+                      : "사용자 보고"}
+                  </p>
+                ))}
+                {concept.artifacts.map((a: Row) => (
+                  <p key={a.id}>
+                    <a href={"#artifact/" + a.id}>{a.title}</a>
+                  </p>
+                ))}
                 <h2>관련 학습</h2>
                 <History items={concept.sessions} />
               </>
@@ -918,10 +943,32 @@ function App() {
                   )}
                 </div>
                 {!streaming && (
-                  <details open={data.provider_kind === "bridge"}>
-                    <summary>Bridge 및 자료 가져오기</summary>
-                    <Intake key={id} study={data} refresh={load} />
-                  </details>
+                  <>
+                    {!mock && (
+                      <details open={!!data.project}>
+                        <summary>
+                          {data.project?.name ?? "실습과 산출물"}
+                        </summary>
+                        {data.project && (
+                          <p>
+                            {data.project.description_ko}{" "}
+                            {data.project.user_role_ko}
+                          </p>
+                        )}
+                        {data.artifacts.map((a: Row) => (
+                          <p key={a.id}>
+                            <a href={"#artifact/" + a.id}>{a.title}</a>
+                          </p>
+                        ))}
+                        <a href={"#labs/new/" + id}>실습 기록 연결</a>
+                        <Attach owner={{ session_id: id }} refresh={load} />
+                      </details>
+                    )}
+                    <details open={data.provider_kind === "bridge"}>
+                      <summary>Bridge 및 자료 가져오기</summary>
+                      <Intake key={id} study={data} refresh={load} />
+                    </details>
+                  </>
                 )}
                 {!streaming && (
                   <Remove

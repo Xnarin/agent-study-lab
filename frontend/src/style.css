@@ -335,3 +335,50 @@ article span {
 .intake {
   max-width: 740px;
 }
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.tabs [aria-pressed="true"],
+button.primary {
+  color: white;
+  background: var(--accent);
+}
+.entry {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.entry > summary small {
+  color: var(--muted);
+  margin-left: 14px;
+}
+.journal {
+  max-width: 690px;
+  margin: 18px 0;
+  padding: 12px 20px 22px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+.journal label {
+  display: block;
+  margin: 10px 0 14px;
+}
+.journal :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  margin: 5px 0;
+  width: 100%;
+  min-width: 0;
+}
+.journal textarea {
+  min-height: 74px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+aside nav a {
+  padding-block: 7px;
+}

@@ -38,7 +38,7 @@ async def local_only(request, call_next):
             },
             403,
         )
-    if request.method in ("POST", "PATCH"):
+    if request.method in ("POST", "PATCH") and request.url.path != "/api/artifacts":
         try:
             data = await request.json()
             if isinstance(data, dict) and "request_id" in data:
@@ -77,7 +77,7 @@ async def http_error(request: Request, exc: HTTPException):
 
 @app.get("/api/health")
 def health():
-    return {"schema": "A1"}
+    return {"schema": "B"}
 
 
 install(app)

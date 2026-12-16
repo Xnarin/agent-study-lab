@@ -358,3 +358,26 @@ def test_budget(server, monkeypatch):
     click(p, "보내기")
     expect(p.get_by_text("일일 한도로", exact=False)).to_be_visible()
     expect(p.get_by_text("한도 확인", exact=True)).to_be_visible()
+
+
+@pytest.mark.at("AT-11", "AT-42")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_lab(server):
+    p, _ = server
+    p.set_default_timeout(6000)
+    link(p, "실습 기록")
+    p.get_by_text("실험 추가", exact=True).click()
+    p.get_by_label("기록 제목").first.fill("동시성 실험")
+    p.get_by_label("실제 결과").first.fill("예상과 달랐다")
+    p.get_by_label("실험 결과").first.select_option("mismatched")
+    click(p, "실험 저장")
+    p.get_by_text("동시성 실험", exact=False).first.click()
+    expect(p.get_by_text("실제 결과 예상과 달랐다", exact=True)).to_be_visible()
+    p.get_by_text("산출물 추가", exact=True).click()
+    p.get_by_label("산출물 제목").fill("측정 기록")
+    p.locator("input[type=file]").set_input_files(
+        {"name": "output.txt", "mimeType": "text/plain", "buffer": b"result"}
+    )
+    click(p, "산출물 저장")
+    link(p, "측정 기록")
+    expect(p.get_by_text("result", exact=True)).to_be_visible()

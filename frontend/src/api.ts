@@ -10,15 +10,20 @@ export async function api(
       "X-ASL-Token":
         document.querySelector<HTMLMetaElement>('meta[name="asl-token"]')
           ?.content ?? "",
-      "Content-Type": "application/json",
+      ...(data instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
     },
-    body: data
-      ? JSON.stringify(
-          method === "POST"
-            ? { request_id: crypto.randomUUID(), ...data }
-            : data,
-        )
-      : undefined,
+    body:
+      data instanceof FormData
+        ? data
+        : data
+          ? JSON.stringify(
+              method === "POST"
+                ? { request_id: crypto.randomUUID(), ...data }
+                : data,
+            )
+          : undefined,
   });
   const value = await response.json();
   if (!response.ok) throw new Error(value.message + " (" + value.code + ")");

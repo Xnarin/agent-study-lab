@@ -151,7 +151,11 @@ def evidence(db, cid):
         )
     ]
     required = {o["id"] for o in objectives(db, cid) if o["required"]}
-    return derive(required, attempts), attempts
+    submitted = db.one(
+        "select p.id from practice_records p join practice_concepts pc on p.id=pc.practice_id where not p.is_mock and pc.concept_id=? and verification='user_submitted' and (outcome='matched' or judge_result='accepted')",
+        cid,
+    )
+    return derive(required, attempts, bool(submitted)), attempts
 
 
 def concept(cid):
@@ -176,6 +180,15 @@ def concept(cid):
             objectives=objectives(db, cid),
             prior=prior,
             sessions=rows,
+            labs=db.rows(
+                "select p.id,p.title,p.verification from practice_records p join practice_concepts pc on p.id=pc.practice_id where not p.is_mock and pc.concept_id=?",
+                cid,
+            ),
+            artifacts=db.rows(
+                "select a.id,a.title from artifacts a where a.practice_id in (select practice_id from practice_concepts where concept_id=?) or a.session_id in (select session_id from session_concepts where concept_id=?)",
+                cid,
+                cid,
+            ),
             evidence=ev,
             attempts=attempts[::-1],
             notes=changes.enrich(db, notes.revisions(db, cid)),

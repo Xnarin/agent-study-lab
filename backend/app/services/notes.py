@@ -103,8 +103,25 @@ def compose(db, s, c, transcript, attempts, sources):
             f"{a['prompt_ko']}\n“{a['answer_text']}”  {label}"
             + (" · 도움 받음" if a["assistance"] != "none" else "")
         )
+    labs = db.rows(
+        "select id,title,verification from practice_records where session_id=? and not is_mock",
+        s["id"],
+    )
+    evidence.update(("practice", r["id"]) for r in labs)
     common = (
-        section("답변과 평가", assessments)
+        section(
+            "실습",
+            [
+                r["title"]
+                + (
+                    " (사용자 제출)"
+                    if r["verification"] == "user_submitted"
+                    else " (사용자 보고)"
+                )
+                for r in labs
+            ],
+        )
+        + section("답변과 평가", assessments)
         + section("피드백", corrections)
         + section("남은 질문", open_questions)
         + section("참고 자료", [r["title"] + " (링크만)" for r in sources])

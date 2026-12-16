@@ -91,6 +91,11 @@ def test_enums():
 def test_routes():
     spec = Path("docs/API.md").read_text(encoding="utf8")
     expected = set(re.findall(r"\| (\w+) \| (/api/[^ ]+) \| A[01] \|", spec))
+    expected.update(
+        (m, path)
+        for m, path in re.findall(r"\| (\w+) \| (/api/[^ ]+) \| B \|", spec)
+        if re.match("/api/(projects|practice|questions|artifacts)", path)
+    )
     actual = {(m, r.path) for r in app.routes for m in getattr(r, "methods", [])}
     assert actual == expected, "R-API-01 remove undocumented routes"
 
@@ -98,14 +103,14 @@ def test_routes():
 @pytest.mark.at("AT-76")
 def test_schema(db):
     spec = Path("docs/DATA_MODEL.md").read_text(encoding="utf8")
-    expected = set(re.findall(r"### `(\w+)` · A[01]", spec))
+    expected = set(re.findall(r"### `(\w+)` · (?:A[01]|B)", spec))
     with db() as d:
         tables = {
             r["name"]
             for r in d.rows("select name from sqlite_master where type='table'")
         }
         assert tables == expected | {"alembic_version"}, (
-            "R-DATA-03 migrate only A0/A1 tables"
+            "R-DATA-03 migrate only A0/A1/B tables"
         )
         for table in expected:
             assert not {r["name"] for r in d.rows(f"pragma table_info({table})")} & {

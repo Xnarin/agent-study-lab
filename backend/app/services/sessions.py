@@ -173,12 +173,19 @@ def create(db, data):
         kind in ("offline", "mock", "bridge")
         and mode in ("learn", "free", "recall", "interview", "deep_dive", "practice")
     )
+    project = data.get("project_id")
+    artifacts = data.get("artifact_ids", [])
+    valid(isinstance(artifacts, list) and (not artifacts or project))
+    if project is not None:
+        valid(isinstance(project, str) and mode == "deep_dive" and kind != "mock")
+        require(not visible(db, "projects", project)["archived"])
     sid = db.put(
         "study_sessions",
         id=uid("ses"),
         mode=mode,
         status="active",
         primary_concept_id=cid,
+        **({"project_id": project} if project else {}),
         parent_session_id=parent,
         time_budget_minutes=budget,
         provider_kind=kind,
@@ -190,6 +197,11 @@ def create(db, data):
         db.put(
             "session_concepts", session_id=sid, concept_id=cid, link_source="primary"
         )
+    for aid in artifacts:
+        valid(isinstance(aid, str))
+        artifact = visible(db, "artifacts", aid)
+        require(artifact["project_id"] == project and not artifact["session_id"])
+        db.update("artifacts", aid, session_id=sid)
     familiar = data.get("familiar") or db.one(
         "select 1 from attempts a join questions q on question_id=q.id where q.concept_id=? and not a.is_mock limit 1",
         cid,
@@ -236,6 +248,10 @@ def snapshot(sid, mock=False):
             links=db.rows(
                 "select c.title_ko,c.id from concepts c join session_concepts sc on c.id=sc.concept_id where sc.session_id=?",
                 sid,
+            ),
+            project=db.get("projects", s["project_id"]),
+            artifacts=db.rows(
+                "select id,title,kind from artifacts where session_id=?", sid
             ),
             messages=history,
             attempts=[

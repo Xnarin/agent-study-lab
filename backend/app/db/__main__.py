@@ -6,4 +6,4 @@ from backend.app.db.store import migrate
 migrate()
 if sys.argv[1] == "seed":
     seed()
-print("A1", sys.argv[1], "OK")
+print("B", sys.argv[1], "OK")

@@ -272,3 +272,95 @@ def install(app):
     @app.post("/api/evaluations/run-pending")
     def batch(body: dict):
         return gate.evaluate(body)
+
+    from backend.app.services import labs
+
+    @app.get("/api/practice")
+    def practices(kind: str = "", cursor: int = 0, limit: int = 50):
+        return labs.listing(False, kind, cursor, limit)
+
+    @app.post("/api/practice")
+    def practice(body: dict):
+        return labs.practice(body)
+
+    @app.patch("/api/practice/{practice_id}")
+    def update_practice(practice_id: str, body: dict):
+        return labs.practice(body, practice_id)
+
+    @app.delete("/api/practice/{practice_id}")
+    def remove_practice(practice_id: str, confirm: bool = False):
+        return labs.remove(practice_id, confirm)
+
+    @app.get("/api/projects")
+    def projects(cursor: int = 0, limit: int = 50):
+        return labs.listing(True, "", cursor, limit)
+
+    @app.post("/api/projects")
+    def project(body: dict):
+        return labs.project(body)
+
+    @app.patch("/api/projects/{project_id}")
+    def update_project(project_id: str, body: dict):
+        return labs.project(body, project_id)
+
+    @app.post("/api/questions")
+    def question(body: dict):
+        return labs.question(body)
+
+    @app.get("/api/artifacts/{artifact_id}")
+    def artifact(artifact_id: str):
+        return labs.get_artifact(artifact_id)
+
+    @app.post("/api/artifacts")
+    async def upload(request: Request):
+        import json
+        from email.parser import BytesParser
+        from email.policy import default
+
+        from starlette.concurrency import run_in_threadpool
+
+        content = request.headers.get("content-type", "")
+        raw = bytearray()
+        async for chunk in request.stream():
+            base.valid(len(raw) + len(chunk) <= labs.MAX + 16384)
+            raw.extend(chunk)
+        try:
+            if content.startswith("application/json"):
+                body = json.loads(raw)
+                base.valid(isinstance(body, dict))
+                return await run_in_threadpool(labs.artifact, body)
+            base.valid(content.startswith("multipart/form-data"))
+            message = BytesParser(policy=default).parsebytes(
+                b"Content-Type: " + content.encode() + b"\r\n\r\n" + raw
+            )
+            data: dict = {}
+            filename = None
+            for part in message.iter_parts():
+                key = part.get_param("name", header="content-disposition")
+                base.valid(
+                    part.get_content_disposition() == "form-data"
+                    and not part.is_multipart()
+                    and "Content-Transfer-Encoding" not in part
+                )
+                if key == "file":
+                    filename = part.get_filename()
+                    base.valid(
+                        filename
+                        and part.get_content_type()
+                        not in ("inode/symlink", "application/symlink")
+                    )
+                    key = "content_text"
+                else:
+                    base.valid(not part.get_filename() and key != "content_text")
+                base.valid(key not in data)
+                payload = part.get_payload(decode=True)
+                if not isinstance(payload, bytes):
+                    raise ValueError
+                data[key] = payload.decode("utf8")
+            base.valid(filename and not message.defects)
+            if "include_in_export" in data:
+                base.valid(data["include_in_export"] in ("true", "false"))
+                data["include_in_export"] = data["include_in_export"] == "true"
+            return await run_in_threadpool(labs.artifact, data, filename)
+        except ValueError, UnicodeError, AttributeError, TypeError:
+            base.valid(False)

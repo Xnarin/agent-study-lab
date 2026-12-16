@@ -90,10 +90,11 @@ def validate(result, answer, objectives, known):
     return overall, rows
 
 
-def derive(required, attempts):
+def derive(required, attempts, submitted=False):
     covered = set()
     latest = {}
-    positive = application = engineering = False
+    positive = engineering = False
+    application = submitted
     failures = set()
     for a in attempts:
         if a["is_mock"] or not a["evaluations"]:
