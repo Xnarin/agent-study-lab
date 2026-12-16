@@ -107,4 +107,36 @@ questions:
           - 락·원자 연산·단일 작성자 등 동기화 방법을 제시한다
         partial: 문제는 맞게 짚었지만 해결책이 없거나, 해결책만 있고 원인 설명이 없는 경우
     sources: [src.python_threading]
+  - key: cs.process_thread.q.worker_design
+    content_version: 1
+    task_type: engineering
+    card: false
+    review_default: false
+    transfer: true
+    practice: false
+    objectives: [cs.process_thread.o.ownership, cs.process_thread.o.sharing]
+    prompt_ko: >-
+      RAG용 문서 수백 개를 전처리하는 파이썬 작업이 있다. 각 문서마다 순수 파이썬으로 무거운 파싱(CPU 집약)을 한 뒤
+      외부 임베딩 API를 호출(대기 위주)한다. 스레드 풀과 프로세스 풀을 각각 어디에 쓰고, 진행률 카운터와 결과 캐시
+      같은 공유 상태는 어떻게 다루겠는가? (GIL이 있는 기본 CPython 기준)
+    expected_answer_ko: >-
+      CPU 집약 파싱은 프로세스 풀에 맡긴다. 프로세스마다 주소 공간과 인터프리터가 따로 있어 GIL에 막히지 않고 여러
+      코어에서 병렬로 실행되지만, 메모리를 공유하지 않으므로 입력과 결과는 직렬화(pickle)해 주고받고 진행률이나 결과는
+      부모 프로세스에서 모은다. 대기 위주의 API 호출은 스레드 풀(또는 asyncio)로 겹친다. 스레드는 같은 프로세스의
+      힙을 공유하므로 공유 카운터와 캐시는 Lock으로 보호하거나 스레드 안전한 큐로 결과를 모은다. GIL이 있어도
+      counter += 1 같은 읽기-수정-쓰기는 원자적이지 않다.
+    rubric:
+      - objective: cs.process_thread.o.ownership
+        expected:
+          - CPU 집약 작업은 프로세스 풀로 병렬화하고, 프로세스는 메모리를 공유하지 않는다
+          - 대기 위주 작업은 스레드 풀(또는 asyncio)로 대기를 겹친다
+        partial: 풀 선택은 맞지만 이유(격리·GIL·대기)를 설명하지 못한 경우
+        misconceptions: [cs.process_thread.m.thread_own_address_space]
+      - objective: cs.process_thread.o.sharing
+        expected:
+          - 프로세스 간에는 결과를 직렬화해 주고받고 부모에서 집계한다
+          - 스레드 간 공유 카운터·캐시는 Lock이나 스레드 안전한 큐로 보호한다
+        partial: 공유 상태 보호를 언급했지만 프로세스와 스레드의 차이를 구분하지 못한 경우
+        misconceptions: [cs.process_thread.m.isolated_heap]
+    sources: [src.python_threading, src.ostep]
 sources: [src.ostep, src.python_threading]

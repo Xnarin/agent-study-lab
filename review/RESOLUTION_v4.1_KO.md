@@ -31,7 +31,7 @@
 | C5-4 DECISIONS 격하 | 수용 | `DECISIONS.md` (informative, D-01~D-22) | v3 참조는 삭제했다 |
 | M1 요구 강도 | 수용 | 모든 규범 문서에서 `**R-…** · MUST · Phase · F — ` 형식, 한 줄에 요구사항 하나 | 243개 요구사항 |
 | M2 추적성 | 수용 | `ACCEPTANCE_TESTS.md` (Phase, Kind, Features, Requirements 열), §3 Exit 기준 | 모든 MUST가 같은 단계 이후의 테스트에 연결됐는지 스크립트로 검사 |
-| M3 시드 산문 | 수용 | `seeds/curriculum.yaml`, `seeds/sources.yaml`, `seeds/concepts/*.yaml`, `CURRICULUM.md` §3 스키마 | 145개 개념, 상세 3개, 질문 9개 |
+| M3 시드 산문 | 수용 | `seeds/curriculum.yaml`, `seeds/sources.yaml`, `seeds/concepts/*.yaml`, `CURRICULUM.md` §3 스키마 | 145개 개념, 상세 3개, 질문 13개 |
 | M4 API 겹침과 빈 곳 | 수용 | `API.md`: `answer_to_question_id`, fork(`parent_session_id`), 카드 suspend, 세션 개념 링크, Git 설정 검증, intake preview/commit 분리, 삭제 대상 명시 | 개념 병합(alias merge)은 C(R-KNOW-04) |
 | M5 복잡도 예산 | 수용 | idempotency 범위 enum, Host/Origin은 A0, CSRF 토큰은 A1 | |
 | M6 AGENTS.md 실무 정보 | 수용 | `AGENTS.md` Repository layout / Commands / Pinned versions, `HARNESS.md` §2 명령 계약 | 실제 명령은 A0 1단계에서 에이전트가 실행해 본 뒤 기록한다 |
@@ -117,6 +117,6 @@
 | 기타 | B 단계 종료 기준에서 구현하지 않은 MAY 테스트는 제외한다. `POST /api/questions`(B)를 추가했다. AT-04에 전제 조건을 명시했다. API Tables 열을 일부 보완했다. Mock 실패 fixture는 모든 `provider_error` 값을 다룬다. C 단계 링크 검사 모듈을 외부 통신 예외로 허용했다. 하루 마감 재실행 규칙을 정리했다. UX 컨트롤(`다른 자료를 봤어요`, `커밋`)을 추가했다. 개발 에이전트가 사용자에게 먼저 물어야 하는 문서 범위를 INDEX §1 기준으로 통일했다. 계획 기본값 표에서 MUST 결정은 뺐다. 상세 시드의 오개념과 학습 목표 연결을 하나 고쳤다 |
 
 **남은 과제(사용자 결정 또는 다음 시드 작업)**
-- `ml.training_inference.o.generalization`은 손실·경사 개념과 데이터 분할 개념을 한 목표에 묶고 있어서, `q.validation_split`만 맞혀도 이 목표가 확인된 것으로 처리된다. 목표를 둘로 나누거나 루브릭을 보완해야 한다(시드 내용 변경).
-- 상세 시드에 `engineering` 유형 질문이 없어서, Offline 상태에서는 고정 질문만으로 L4에 도달할 수 없다. 생성 질문이나 사용자 질문으로 도달하는 것을 허용할지, 시드마다 engineering 질문을 하나씩 추가할지 정해야 한다.
+- ~~`ml.training_inference.o.generalization` 분리~~ → 사용자 결정(2026-12-16)으로 해결: `o.loss_gradient`(손실·그래디언트·학습률)를 새로 만들고 `o.generalization`은 데이터 분리·일반화만 다룬다. 오개념 `m.bigger_lr_faster`와 카드 질문 `q.loss_gradient`를 추가했다. `q.compare`는 세 목표를 채점하며, 평가셋 g07/g08도 이에 맞췄다.
+- ~~L4용 engineering 질문~~ → 사용자 결정(2026-12-16)으로 해결: 상세 시드마다 engineering 질문을 하나씩 추가했다(`cs.process_thread.q.worker_design`, `cs.async_concurrency.q.agent_tool_calls`, `ml.training_inference.q.overfit_diagnosis`). 모두 전이 문제(`transfer: true`, 카드 아님)라 Offline에서도 자기평가로 L4 근거를 남길 수 있다.
 - Today, 개념 페이지, 세션 조회, Intake commit 행의 API Tables 열은 아직 완전하지 않다. A0 구현 중 ExecPlan에서 보완한다.

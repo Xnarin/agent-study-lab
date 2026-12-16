@@ -115,4 +115,36 @@ questions:
         partial: 시간이 늘어난다고만 하고 루프가 멈추는 이유를 설명하지 못한 경우
         misconceptions: [cs.async_concurrency.m.async_speeds_cpu]
     sources: [src.python_asyncio]
+  - key: cs.async_concurrency.q.agent_tool_calls
+    content_version: 1
+    task_type: engineering
+    card: false
+    review_default: false
+    transfer: true
+    practice: false
+    objectives: [cs.async_concurrency.o.concurrency_vs_parallelism, cs.async_concurrency.o.blocking]
+    prompt_ko: >-
+      asyncio 기반 에이전트 서버에서 한 요청이 도구 세 개를 쓴다. 서로 독립적인 외부 HTTP API 두 개와, 순수 파이썬으로
+      도는 무거운 PDF 파싱 하나다. 응답 지연을 줄이려면 어떻게 구성하겠는가? 이벤트 루프를 막을 수 있는 지점과
+      그 대책, 그리고 동시에 들어오는 다른 요청에 미치는 영향도 함께 설명해 봐.
+    expected_answer_ko: >-
+      두 HTTP 호출은 비동기 클라이언트로 asyncio.gather나 TaskGroup에서 함께 실행해 대기 시간을 겹치고, 각각 타임아웃을
+      둔다. requests 같은 동기 클라이언트를 코루틴 안에서 그대로 부르면 루프가 멈추므로 비동기 클라이언트를 쓰거나
+      to_thread로 옮긴다. PDF 파싱은 CPU 집약이라 루프 스레드에서 돌리면 그동안 서버의 다른 요청까지 모두 멈춘다.
+      async로 바꾼다고 빨라지지 않으므로 run_in_executor에 프로세스 풀을 넘겨 다른 코어에서 병렬로 실행한다(GIL 때문에
+      순수 파이썬 계산은 to_thread로는 병렬화되지 않는다). 동시성은 대기를 겹치는 것이고, CPU 작업에는 병렬 실행이 필요하다.
+    rubric:
+      - objective: cs.async_concurrency.o.concurrency_vs_parallelism
+        expected:
+          - 독립적인 I/O 호출은 gather/TaskGroup으로 대기를 겹친다
+          - CPU 집약 작업은 동시성으로 빨라지지 않고 프로세스 풀 등 병렬 실행이 필요하다
+        partial: I/O를 겹치는 방법은 맞지만 CPU 작업 처리를 구분하지 못한 경우
+        misconceptions: [cs.async_concurrency.m.async_speeds_cpu, cs.async_concurrency.m.concurrency_equals_parallelism]
+      - objective: cs.async_concurrency.o.blocking
+        expected:
+          - 동기 HTTP 클라이언트나 CPU 계산을 루프에서 직접 실행하면 다른 요청까지 멈춘다
+          - 비동기 클라이언트·to_thread·프로세스 풀 executor로 루프 밖으로 옮긴다
+        partial: 블로킹을 피하라고만 하고 어떤 호출이 왜 막는지 설명하지 못한 경우
+        misconceptions: [cs.async_concurrency.m.async_creates_threads]
+    sources: [src.python_asyncio_dev]
 sources: [src.python_asyncio, src.python_asyncio_dev]

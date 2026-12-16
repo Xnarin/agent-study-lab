@@ -11,10 +11,15 @@ prior_knowledge_ko:
   - 데이터셋, 입력과 정답(레이블)의 의미
 objectives:
   - id: ml.training_inference.o.parameters
-    description_ko: 학습(손실을 줄이도록 옵티마이저가 파라미터를 갱신)과 추론(학습된 파라미터로 출력만 계산)을 구분한다.
+    description_ko: 학습은 파라미터를 갱신하고 추론은 학습된 파라미터를 고정한 채 출력만 계산한다는 차이를 구분한다.
+    required: true
+  - id: ml.training_inference.o.loss_gradient
+    description_ko: >-
+      손실 함수가 예측과 정답의 차이를 수치로 나타내고, 그래디언트가 손실을 줄이는 갱신 방향을 알려 주어 옵티마이저가
+      학습률만큼 파라미터를 바꾼다는 과정을 설명한다.
     required: true
   - id: ml.training_inference.o.generalization
-    description_ko: 손실과 그래디언트의 역할, 그리고 학습 데이터와 분리된 검증·테스트 데이터로 일반화 성능을 평가하는 이유를 설명한다.
+    description_ko: 학습 데이터와 분리된 검증·테스트 데이터로 일반화 성능을 평가하는 이유와 둘의 역할 차이를 설명한다.
     required: true
 worked_example_ko: |
   스팸 메일을 분류하는 간단한 선형 분류기를 생각하자. 학습 단계에서는 레이블이 있는 메일들에 대해 예측과 정답의
@@ -30,6 +35,12 @@ misconceptions:
     statement_ko: 학습 데이터에서 정확도가 높으면 실제 데이터에서도 성능이 높다.
     correction_ko: 학습 데이터 성능은 과적합 때문에 낙관적일 수 있다. 분리된 검증·테스트 데이터로 일반화를 확인해야 한다.
     objectives: [ml.training_inference.o.generalization]
+  - id: ml.training_inference.m.bigger_lr_faster
+    statement_ko: 학습률을 크게 할수록 항상 더 빨리 더 좋은 모델에 도달한다.
+    correction_ko: >-
+      학습률이 너무 크면 손실의 최솟값을 지나쳐 진동하거나 발산할 수 있고, 너무 작으면 수렴이 느리다. 손실 곡선을
+      보며 적절한 값과 스케줄을 고른다.
+    objectives: [ml.training_inference.o.loss_gradient]
 questions:
   - key: ml.training_inference.q.compare
     content_version: 1
@@ -38,7 +49,7 @@ questions:
     review_default: true
     transfer: false
     practice: false
-    objectives: [ml.training_inference.o.parameters, ml.training_inference.o.generalization]
+    objectives: [ml.training_inference.o.parameters, ml.training_inference.o.loss_gradient, ml.training_inference.o.generalization]
     prompt_ko: 모델 학습과 추론의 차이를 파라미터, 손실함수, 데이터 관점에서 설명해 봐.
     expected_answer_ko: >-
       학습은 학습 데이터에 대해 손실 함수를 계산하고 그 그래디언트를 이용해 옵티마이저가 파라미터를 갱신하는
@@ -47,16 +58,42 @@ questions:
     rubric:
       - objective: ml.training_inference.o.parameters
         expected:
-          - 학습은 손실을 줄이도록 옵티마이저가 파라미터를 갱신한다
+          - 학습은 파라미터를 갱신한다
           - 추론은 학습된(고정된) 파라미터로 출력만 계산한다
         partial: 학습/추론 중 하나만 정확하거나 파라미터 갱신 여부를 언급하지 않은 경우
         misconceptions: [ml.training_inference.m.api_trains]
+      - objective: ml.training_inference.o.loss_gradient
+        expected:
+          - 손실은 예측과 정답의 차이를 수치로 나타낸다
+          - 그래디언트가 손실을 줄이는 방향을 알려 주고 옵티마이저가 그 방향으로 파라미터를 바꾼다
+        partial: 손실이나 그래디언트를 언급만 하고 각각의 역할을 설명하지 못한 경우
       - objective: ml.training_inference.o.generalization
         expected:
-          - 손실/그래디언트가 파라미터를 어느 방향으로 바꿀지 알려 준다
           - 학습과 분리된 검증·테스트 데이터로 일반화 성능을 평가한다
-        partial: 데이터 분리나 일반화 중 하나를 빠뜨린 경우
+        partial: 데이터를 나눈다고만 하고 왜 나누는지 설명하지 못한 경우
         misconceptions: [ml.training_inference.m.train_accuracy_enough]
+    sources: [src.d2l]
+  - key: ml.training_inference.q.loss_gradient
+    content_version: 1
+    task_type: explanation
+    card: true
+    review_default: true
+    transfer: false
+    practice: false
+    objectives: [ml.training_inference.o.loss_gradient]
+    prompt_ko: 학습에서 손실 함수와 그래디언트는 각각 무슨 역할을 하고, 학습률이 너무 크거나 너무 작으면 어떤 일이 생기나?
+    expected_answer_ko: >-
+      손실 함수는 현재 파라미터로 낸 예측이 정답과 얼마나 다른지를 하나의 수로 나타낸다. 그래디언트는 각 파라미터를
+      조금 바꿀 때 손실이 어떻게 변하는지를 알려 주므로, 옵티마이저는 그 반대 방향으로 학습률만큼 파라미터를 바꿔
+      손실을 줄인다. 학습률이 너무 크면 최솟값을 지나쳐 손실이 진동하거나 발산하고, 너무 작으면 수렴이 매우 느리다.
+    rubric:
+      - objective: ml.training_inference.o.loss_gradient
+        expected:
+          - 손실은 예측과 정답의 차이를 수치화한다
+          - 그래디언트의 반대 방향으로 학습률만큼 파라미터를 갱신해 손실을 줄인다
+          - 학습률이 크면 진동·발산, 작으면 느린 수렴
+        partial: 손실과 그래디언트의 역할은 맞지만 학습률의 영향을 설명하지 못한 경우
+        misconceptions: [ml.training_inference.m.bigger_lr_faster]
     sources: [src.d2l]
   - key: ml.training_inference.q.validation_split
     content_version: 1
@@ -105,4 +142,36 @@ questions:
         partial: 두 방법의 차이는 맞지만 무엇을 먼저 확인할지 제시하지 못한 경우
         misconceptions: [ml.training_inference.m.api_trains]
     sources: [src.hf_learn]
+  - key: ml.training_inference.q.overfit_diagnosis
+    content_version: 1
+    task_type: engineering
+    card: false
+    review_default: false
+    transfer: true
+    practice: false
+    objectives: [ml.training_inference.o.loss_gradient, ml.training_inference.o.generalization]
+    prompt_ko: >-
+      사내 문서 QA 에이전트에 쓰는 질문 의도 분류기를 파인튜닝했다. 학습 정확도는 98%인데 검증 정확도는 70%이고,
+      운영에서는 그보다 더 낮다. 원인 가설을 세우고, 무엇을 어떤 순서로 확인하고 어떻게 고칠지 설계해 봐.
+    expected_answer_ko: >-
+      학습과 검증 성능 차이가 크므로 먼저 과적합을 의심한다. 학습·검증 손실 곡선을 에폭별로 비교해 학습 손실은 계속
+      줄지만 검증 손실이 다시 오르는 지점을 찾고, 그 지점에서 조기 종료한다. 정규화(weight decay, dropout), 데이터
+      추가·증강, 더 작은 모델, 학습률·에폭 조정을 검토한다. 학습과 검증 데이터 사이에 중복이나 누수가 없는지도 확인한다.
+      운영 성능이 검증보다 낮은 것은 운영 질문의 분포가 검증 데이터와 다르기 때문일 수 있으므로, 실제 운영 질문을
+      표본으로 뽑아 레이블을 단 테스트셋을 만들어 측정하고, 선택에는 쓰지 않으며, 배포 뒤에도 성능을 계속 모니터링한다.
+    rubric:
+      - objective: ml.training_inference.o.loss_gradient
+        expected:
+          - 학습·검증 손실 곡선을 비교해 검증 손실이 다시 오르는 지점을 찾는다
+          - 조기 종료, 정규화, 학습률·에폭 조정 같은 학습 설정 대응을 제시한다
+        partial: 과적합이라고만 하고 손실 곡선이나 학습 설정으로 확인·대응하지 못한 경우
+        misconceptions: [ml.training_inference.m.bigger_lr_faster]
+      - objective: ml.training_inference.o.generalization
+        expected:
+          - 학습·검증 간 큰 차이를 과적합 신호로 해석한다
+          - 데이터 중복·누수를 확인한다
+          - 운영 분포 차이를 의심하고 실제 운영 표본으로 별도 테스트셋을 만든다
+        partial: 과적합은 짚었지만 운영 성능 하락(분포 차이)을 설명하지 못한 경우
+        misconceptions: [ml.training_inference.m.train_accuracy_enough]
+    sources: [src.d2l]
 sources: [src.d2l, src.hf_learn]

@@ -92,10 +92,11 @@ cases:
     question_id: ml.training_inference.q.compare@1
     assistance: none
     answer_ko: >-
-      학습은 데이터로 손실을 계산하고 그 그래디언트로 옵티마이저가 파라미터를 업데이트하는 단계야. 추론은 학습이
+      학습은 예측이 정답과 얼마나 다른지를 손실로 계산하고, 그 손실을 줄이는 방향을 알려 주는 그래디언트로 옵티마이저가
+      파라미터를 업데이트하는 단계야. 추론은 학습이
       끝난 파라미터를 고정하고 입력에 대한 출력만 계산해. 학습에 안 쓴 검증·테스트 데이터로 재야 일반화 성능을 알 수 있어.
     expected:
-      objectives: {ml.training_inference.o.parameters: correct, ml.training_inference.o.generalization: correct}
+      objectives: {ml.training_inference.o.parameters: correct, ml.training_inference.o.loss_gradient: correct, ml.training_inference.o.generalization: correct}
       overall: correct
       misconceptions: []
       independent_success: true
@@ -107,7 +108,7 @@ cases:
     answer_ko: >-
       추론할 때도 모델은 계속 가중치를 업데이트해. 그래서 ChatGPT도 우리가 질문할 때마다 그 대화로 학습돼.
     expected:
-      objectives: {ml.training_inference.o.parameters: incorrect, ml.training_inference.o.generalization: incorrect}
+      objectives: {ml.training_inference.o.parameters: incorrect, ml.training_inference.o.loss_gradient: incorrect, ml.training_inference.o.generalization: incorrect}
       overall: incorrect
       misconceptions: [ml.training_inference.m.api_trains]
       independent_success: false
