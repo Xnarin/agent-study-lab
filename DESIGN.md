@@ -337,3 +337,14 @@ The sky moves; the work surface stays still enough to read.
 - **Views** rise in over 0.6s when the route changes, the first blocks staggered by 0.06s.
 - `prefers-reduced-motion: reduce` turns every animation and transition off, hides the meteors and shows constellation lines fully drawn. The e2e suite runs with reduced motion.
 - Apart from the one-time 0.6s rise of a view, looping animations never move a clickable control's box (opacity, glow, background position and decorative layers only), so pointer targets stay put. Star hover scales only the visible core; the 11px hit circle stays fixed.
+
+## Reading Surfaces
+
+Where the learner has to read and think, the sky steps back.
+
+- **Study sheet** (`.message.reference`): an almost opaque panel (rgba(10,9,22,.94), 14px radius) over the dimmed ribbon. The learn-mode reference is laid out by `Material` (Prose.tsx): the English title in serif italic, then 학습 목표 / 미리 알아둘 내용 as magenta-dot lists, 예시 as rejoined paragraphs, the summary in a magenta-tinted box (요약), and sources last.
+- **Prose** (`.prose`): 1.02rem / 1.9, `word-break: keep-all` so Korean words never split, 72ch measure. `#` lines become headings, `-`/`1.` lines lists, and ``` fences code blocks; a ```mermaid fence is shown as diagram source in a magenta-edged figure (rendering it is a separate decision). Text is never parsed as HTML.
+- **Section headings** (h3 everywhere): serif in pale lilac, led by a short magenta stroke.
+- **Concept facts:** goals carry a ring that fills magenta once independently confirmed (with screen-reader text); misconceptions are small cards, "오해" struck through in faint ink and "바로잡기" in full ink.
+- **Forms:** fields are faint glass (4% white, 20% lilac border, 8px radius); multi-selects are framed lists whose chosen rows glow magenta; single selects use the browser's customizable select (`appearance: base-select`) so the open menu matches the app, falling back to the native menu elsewhere.
+- **Rail labels** are quiet serif words with a hairline, no dot, so the only dot in the rail marks where you are.

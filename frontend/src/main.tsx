@@ -8,6 +8,7 @@ import { EditNote, Amend, Remove, SourceEditor } from "./Changes";
 import { Intake } from "./Intake";
 import { StarMap } from "./StarMap";
 import { Sky } from "./Sky";
+import { Prose, Material } from "./Prose";
 import { Ribbon, System } from "./Orbits";
 
 const modes: Record<string, string> = {
@@ -209,8 +210,15 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
       {c.objectives.map((o: Row) => {
         const last = c.evidence.latest[o.id];
         return (
-          <p key={o.id}>
-            {c.evidence.covered.includes(o.id) ? "✓ " : ""}
+          <p
+            key={o.id}
+            className={
+              "goal" + (c.evidence.covered.includes(o.id) ? " covered" : "")
+            }
+          >
+            {c.evidence.covered.includes(o.id) && (
+              <span className="sr-only">확인됨 · </span>
+            )}
             {o.description_ko}{" "}
             {last && (
               <small>
@@ -237,11 +245,16 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
             <details>
               <summary>흔한 오해</summary>
               {c.misconceptions.map((m: Row) => (
-                <p key={m.id} id={m.id}>
-                  <s>{m.statement_ko}</s>
-                  <br />
-                  {m.correction_ko}
-                </p>
+                <div key={m.id} id={m.id} className="myth">
+                  <p>
+                    <small>오해</small>
+                    <s>{m.statement_ko}</s>
+                  </p>
+                  <p>
+                    <small>바로잡기</small>
+                    {m.correction_ko}
+                  </p>
+                </div>
               ))}
             </details>
           )}
@@ -262,17 +275,8 @@ function Context({ c, hide = false }: { c: Row; hide?: boolean }) {
 }
 function DocumentText({ text }: { text: string }) {
   return (
-    <article>
-      {text.split("\n").map((line, i) =>
-        /^#{1,2} /.test(line) ? (
-          <h3 key={i}>{line.replace(/^#{1,2} /, "")}</h3>
-        ) : (
-          <span key={i}>
-            {line}
-            {"\n"}
-          </span>
-        ),
-      )}
+    <article className="prose">
+      <Prose text={text} />
     </article>
   );
 }
@@ -1143,8 +1147,15 @@ function App() {
                                     )[m.kind] || "안내"}
                             {m.status === "incomplete" && " · 미완료"}
                           </small>
-                          <article>
-                            {m.kind === "mode_change" ? modes[m.body] : m.body}
+                          <article className="prose">
+                            {m.kind === "mode_change" ? (
+                              modes[m.body]
+                            ) : m.kind === "reference" &&
+                              m.body.includes("\n\n학습 목표\n") ? (
+                              <Material text={m.body} />
+                            ) : (
+                              <Prose text={m.body} />
+                            )}
                           </article>
                           {a && (data.mode !== "interview" || finished) && (
                             <>

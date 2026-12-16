@@ -336,6 +336,7 @@ def test_discover(server):
     p.get_by_role("main").get_by_role("link").first.click()
     expect(p.get_by_text("학습 요약", exact=True)).to_be_visible()
     p.get_by_role("heading", name="프로세스와 스레드").get_by_role("link").click()
+    expect(p).to_have_url(re.compile("#concept/"))
     for h in ("학습 목표", "답변 기록", "누적 노트", "복습 카드", "관련 학습"):
         expect(role(p, "heading", h)).to_be_visible()
     expect(p.get_by_text("버전 1", exact=False).first).to_be_visible()

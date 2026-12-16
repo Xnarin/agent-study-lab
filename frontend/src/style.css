@@ -90,9 +90,24 @@ h2 {
   margin: 40px 0 14px;
 }
 h3 {
-  font-size: 1.02rem;
-  margin: 26px 0 10px;
-  color: var(--soft-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.06rem;
+  margin: 28px 0 10px;
+  color: #eadcff;
+}
+h3::before {
+  /* a short lit stroke marks every section heading */
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--magenta), rgba(214, 108, 255, 0.1));
+}
+.recent h3::before {
+  display: none;
 }
 p {
   margin: 10px 0;
@@ -142,7 +157,7 @@ aside:not(.context) {
   backdrop-filter: blur(8px);
   border-right: 1px solid var(--line);
 }
-aside h1 {
+aside:not(.context) h1 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -169,7 +184,7 @@ aside h1 {
   filter: drop-shadow(0 0 3px var(--magenta));
   animation: breathe 3.2s ease-in-out infinite;
 }
-aside a {
+aside:not(.context) a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -184,11 +199,11 @@ aside a {
     background 0.25s,
     color 0.25s;
 }
-aside a:hover {
+aside:not(.context) a:hover {
   background: linear-gradient(90deg, rgba(190, 100, 255, 0.2), transparent);
   color: #fff;
 }
-aside a[aria-current] {
+aside:not(.context) a[aria-current] {
   background: linear-gradient(
     90deg,
     rgba(214, 108, 255, 0.16),
@@ -198,7 +213,7 @@ aside a[aria-current] {
   color: var(--gold-strong);
   font-weight: 700;
 }
-aside a[aria-current]::before {
+aside:not(.context) a[aria-current]::before {
   content: "";
   width: 5px;
   height: 5px;
@@ -207,6 +222,9 @@ aside a[aria-current]::before {
   background: var(--magenta);
   box-shadow: 0 0 8px var(--magenta);
   animation: pulse 2.4s ease-in-out infinite;
+}
+.find[aria-current]::before {
+  display: none;
 }
 .find {
   justify-content: space-between;
@@ -222,22 +240,13 @@ aside a[aria-current]::before {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 600 0.82rem/1 var(--serif);
-  letter-spacing: 0.04em;
-  color: #d8cdee;
+  font: 600 0.78rem/1 var(--serif);
+  letter-spacing: 0.06em;
+  color: var(--faint);
   margin: 22px 12px 8px;
 }
 .group h2::before {
-  /* a small ringed planet */
-  content: "";
-  width: 5px;
-  height: 5px;
-  margin: 0 3px;
-  border-radius: 50%;
-  background: var(--magenta);
-  box-shadow:
-    0 0 0 3px rgba(214, 108, 255, 0.18),
-    0 0 8px var(--magenta);
+  display: none;
 }
 .group h2::after {
   content: "";
@@ -426,9 +435,12 @@ select {
 }
 textarea,
 input:where(:not([type="checkbox"]):not([type="radio"])) {
-  background: var(--deep);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(225, 222, 255, 0.2);
+  border-radius: 8px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
   max-width: 100%;
   padding: 8px 11px;
   margin: 4px;
@@ -473,7 +485,80 @@ input[type="checkbox"] {
 label {
   display: block;
   margin: 12px 0;
-  color: var(--soft-ink);
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: #ddd5f0;
+}
+textarea:hover,
+input:where(:not([type="checkbox"]):not([type="radio"])):hover,
+select:hover {
+  border-color: rgba(225, 222, 255, 0.34);
+}
+/* lists you pick several from */
+select[multiple] {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  margin: 6px 0;
+  padding: 6px;
+  font-weight: 400;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+}
+select[multiple] option {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: transparent;
+}
+select[multiple] option:checked {
+  /* a gradient wins over the system highlight */
+  background: linear-gradient(
+    rgba(214, 108, 255, 0.34),
+    rgba(214, 108, 255, 0.34)
+  );
+  color: #fff;
+}
+/* drop-down menus drawn in the app's own colours where supported */
+select:not([multiple]),
+select:not([multiple])::picker(select) {
+  appearance: base-select;
+}
+select:not([multiple])::picker-icon {
+  color: var(--faint);
+  transition: rotate 0.2s;
+}
+select:not([multiple]):open::picker-icon {
+  rotate: 180deg;
+}
+select:not([multiple])::picker(select) {
+  margin-top: 6px;
+  padding: 6px;
+  background: #0e0c1e;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(170, 80, 255, 0.16);
+}
+select:not([multiple]) option {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 500;
+}
+select:not([multiple]) option:hover,
+select:not([multiple]) option:focus-visible {
+  background: rgba(214, 108, 255, 0.16);
+}
+select:not([multiple]) option:checked {
+  background: rgba(214, 108, 255, 0.26);
+  color: #fff;
+}
+select option:disabled {
+  color: #6f6b86;
+}
+select:not([multiple]) option::checkmark {
+  color: var(--magenta);
 }
 label select {
   margin-left: 10px;
@@ -849,8 +934,169 @@ a.line.resume {
 .message.question > small {
   color: var(--gold);
 }
-.message.reference article {
-  color: var(--soft-ink);
+/* ---------- reading: study sheet and prose ---------- */
+.message.reference {
+  margin: 8px 0 22px;
+  padding: 24px clamp(20px, 3vw, 40px) 30px;
+  background: rgba(10, 9, 22, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+}
+.prose {
+  white-space: normal;
+  word-break: keep-all;
+  font-size: 1.02rem;
+  line-height: 1.9;
+  color: #e8e4f3;
+  max-width: 72ch;
+}
+.prose p {
+  white-space: pre-line;
+  margin: 8px 0;
+}
+.prose ul,
+.prose ol {
+  margin: 8px 0 12px;
+}
+.prose ul {
+  list-style: none;
+  padding: 0;
+}
+.prose ul > li {
+  position: relative;
+  padding-left: 20px;
+  margin: 6px 0;
+}
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.8em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: 0 0 6px rgba(214, 108, 255, 0.6);
+}
+.prose ol {
+  padding-left: 1.5em;
+}
+.prose ol > li::marker {
+  font: 600 0.85rem var(--mono);
+  color: var(--violet);
+}
+.prose h3 {
+  font-size: 1.12rem;
+  margin: 30px 0 8px;
+}
+.prose .en {
+  margin: 0 0 4px;
+  font: italic 1.05rem var(--serif);
+  color: var(--faint);
+}
+.prose .sec > h3:first-child {
+  margin-top: 28px;
+}
+.sec.gist {
+  margin-top: 26px;
+  padding: 4px 22px 12px;
+  background: rgba(214, 108, 255, 0.06);
+  border: 1px solid rgba(214, 108, 255, 0.22);
+  border-radius: 10px;
+}
+.sec.gist h3 {
+  margin-top: 14px;
+}
+figure.code {
+  margin: 16px 0;
+  background: #07060f;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+figure.code figcaption {
+  padding: 7px 14px;
+  font: 0.75rem var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  border-bottom: 1px solid var(--line);
+}
+figure.code pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 0.88rem/1.7 var(--mono);
+  white-space: pre;
+  overflow-x: auto;
+}
+figure.diagram {
+  border-color: rgba(214, 108, 255, 0.3);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* concept facts: goals and misconceptions */
+.goal {
+  position: relative;
+  padding-left: 22px;
+  word-break: keep-all;
+}
+.goal::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--violet);
+}
+.goal.covered::before {
+  border-color: var(--magenta);
+  background: var(--magenta);
+  box-shadow: 0 0 8px var(--magenta);
+}
+.myth {
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  word-break: keep-all;
+}
+.myth p {
+  margin: 4px 0;
+}
+.myth small {
+  display: inline-block;
+  min-width: 4.5em;
+  margin-right: 8px;
+  font: 600 0.75rem var(--sans);
+  color: var(--faint);
+}
+.myth s {
+  color: var(--faint);
+  text-decoration-color: rgba(214, 108, 255, 0.7);
+}
+.v-progress main > details {
+  margin: 0;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.v-concept main {
+  line-height: 1.85;
+  word-break: keep-all;
+}
+.v-concept main > h2 {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .result {
   margin-top: 10px;
@@ -1115,8 +1361,12 @@ a.line.resume {
 }
 
 /* ---------- night sky and motion ---------- */
-.shell > :not(.sky):not(.ribbon) {
+/* content sits above the sky; the rail keeps its own sticky positioning */
+.shell > main {
   position: relative;
+  z-index: 1;
+}
+.shell > aside:not(.context) {
   z-index: 1;
 }
 .sky {
