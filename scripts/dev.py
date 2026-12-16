@@ -48,6 +48,10 @@ elif cmd in ("dev", "start", "e2e"):
         module("backend.app.main")
 elif cmd in ("migrate", "seed"):
     module("backend.app.db", cmd)
+elif cmd == "eval":
+    with tempfile.TemporaryDirectory(dir=root / ".venv") as tmp:
+        env["ASL_DB_PATH"] = str(Path(tmp) / "eval.db")
+        module("backend.app.services.evals", *sys.argv[2:])
 elif cmd in ("check", "test"):
     with tempfile.TemporaryDirectory(dir=root / ".venv") as tmp:
         env["ASL_DB_PATH"] = str(Path(tmp) / "test.db")
@@ -72,4 +76,4 @@ elif cmd in ("check", "test"):
                 "tests/browser.py",
             )
 else:
-    sys.exit("setup | dev | start | migrate | seed | test | e2e | check")
+    sys.exit("setup | dev | start | migrate | seed | test | e2e | check | eval")

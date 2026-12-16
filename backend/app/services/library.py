@@ -164,6 +164,12 @@ def add_card(qid):
             and not q["transfer"]
             and q["task_type"] != "application"
         )
+        require(
+            not db.one(
+                "select id from review_cards where question_key=? and status='active'",
+                q["question_key"],
+            )
+        )
         db.update("questions", qid, card_eligible=True)
         create_card(db, db.get("questions", qid))
         return db.one(
@@ -264,7 +270,7 @@ def progress():
 
 
 SEARCH = {
-    "concept": "select id,id target,updated_at stamp,title_ko||' '||title_en||' '||aliases_json||' '||user_aliases_json body from concepts where not archived",
+    "concept": "select id,id target,updated_at stamp,title_ko||' '||coalesce(title_en,'')||' '||coalesce((select group_concat(value,' · ') from json_each(aliases_json)),'')||' '||coalesce((select group_concat(value,' · ') from json_each(user_aliases_json)),'') body from concepts where not archived",
     "message": "select m.id,m.session_id target,m.created_at stamp,m.body from session_messages m join study_sessions s on m.session_id=s.id where not s.is_mock",
     "summary": "select m.id,m.session_id target,m.created_at stamp,m.markdown body from session_summaries m join study_sessions s on m.session_id=s.id where not s.is_mock and m.status='accepted'",
     "note": "select n.id,n.concept_id target,n.created_at stamp,n.markdown body from concept_note_revisions n where generator!='mock' and status='accepted' and revision=(select max(revision) from concept_note_revisions where concept_id=n.concept_id and status='accepted' and generator!='mock')",

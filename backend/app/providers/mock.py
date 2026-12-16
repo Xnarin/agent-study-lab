@@ -70,6 +70,9 @@ class Mock(Offline):
             )
             for o in data["objectives"]
         ]
+        if fixture == "overgrade":
+            for row in rows:
+                row["verdict"] = "correct"
         if fixture == "bad_quote":
             rows[0]["quote"] = "not in answer"
         if fixture == "bad_id":

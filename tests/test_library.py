@@ -87,3 +87,35 @@ def test_progress(api):
     assert not api.get("/api/reviews/due").json()["items"]
     post(path + "/unsuspend", expected_row_version=2)
     assert api.get("/api/reviews/due").json()["items"]
+
+
+@pytest.mark.at("AT-65", "AT-69")
+def test_recurrence_and_active_key(api, db):
+    from backend.app.db.store import uid
+
+    misconception = "cs.process_thread.m.isolated_heap"
+    for n in range(2):
+        a = assess(api, answer(api), ["incorrect"] * 2)
+        api.send_data(
+            "attempts/" + a["id"] + "/corrections",
+            reason="오해 확인",
+            misconception_ids=[misconception],
+            objectives=[
+                dict(objective_id=r["objective"], verdict="incorrect")
+                for r in a["rubric"]
+            ],
+        )
+        assert api.get("/api/progress").json()["items"][0]["recurring"] == (
+            [misconception] if n else []
+        )
+    with db(True) as d:
+        card = d.one("select * from review_cards where status='active' limit 1")
+        card.update(id=uid("crd"), status="suspended", suspend_reason="content_version")
+        d.put("review_cards", **card)
+    assert (
+        api.post(
+            "/api/reviews/" + card["id"] + "/unsuspend",
+            json={"expected_row_version": card["row_version"]},
+        ).status_code
+        == 409
+    )

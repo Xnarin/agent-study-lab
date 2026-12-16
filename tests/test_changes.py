@@ -63,7 +63,13 @@ def test_source_change(api):
     _, r = finish(api)
     path = "/api/sources/src.ostep"
     assert api.patch(path, json={"title": "수정한 출처"}).is_success
+    from backend.app.db.seed import seed
+
+    seed()
+    query = dict(q="수정한 출처", types="source")
+    assert api.get("/api/search", params=query).json()["items"]
     c = api.get("/api/concepts/cs.process_thread").json()
     assert c["notes"][0]["stale"] and any(card["needs_review"] for card in c["cards"])
     assert api.delete(path + "?confirm=true").is_success
     assert api.get(path).status_code == 404
+    assert not api.get("/api/search", params=query).json()["items"]

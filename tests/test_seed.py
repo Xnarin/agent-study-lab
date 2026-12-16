@@ -107,3 +107,30 @@ def test_spec(tmp_path):
         assert result.returncode and error in result.stdout + result.stderr, (
             result.stdout
         )
+
+
+@pytest.mark.at("AT-76", "AT-53")
+def test_upgrade_preserves_messages(db_path):
+    from alembic import command
+    from alembic.config import Config
+
+    from backend.app.db.store import current, migrate, transaction
+    from backend.app.services.sessions import add, create
+
+    cfg = Config()
+    cfg.set_main_option("script_location", "backend/app/db/migrations")
+    with current().begin() as conn:
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "a0")
+    seed()
+    with transaction(True) as d:
+        s = create(d, dict(mode="free"))
+        mid = add(d, s["id"], "chat", "이전 학습 기록", "user", origin="app_user")
+    migrate()
+    seed()
+    with transaction() as d:
+        m = d.get("session_messages", mid)
+        assert m["body"] == "이전 학습 기록" and m["intake_item_id"] is None
+        assert d.one("select version_num from alembic_version")["version_num"] == "a1"
+        assert not d.rows("pragma foreign_key_check")

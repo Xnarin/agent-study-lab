@@ -51,6 +51,13 @@ python scripts/check_spec.py        # spec/seed/eval integrity (needs Python 3.1
 ```
 Run python scripts/dev.py with start (Vite build, migrate, seed and serve Offline on 127.0.0.1:8877), dev (same with Mock allowed via ASL_PROVIDER=mock), migrate (Alembic upgrade), seed (migrate and reload YAML), setup (pip requirements.lock, npm ci, project-local Chromium), check (spec, Ruff, mypy, tsc, Prettier, architecture and coverage), test (pytest), e2e (Vite build and pytest Playwright).
 
+Mock-only evaluation reports are written under evals/reports/ using a temporary DB.
+```
+python scripts/dev.py eval grading --provider mock
+python scripts/dev.py eval tutor --provider mock
+```
+The dev-only ASL_MOCK_VERIFIED=1 and ASL_MOCK_BUDGET simulate verified status and daily limits on Mock sessions. They never enable Native. ASL_PORT overrides 8877.
+
 ## Pinned versions
 Windows 11, Python 3.14.6, Node 24.18.0, npm 11.16.0. SQLite 3.50.4 FTS5 trigram OK, WinVaultKeyring available, Korean workspace path OK, Git 2.55.0, gh 2.96.0 present.
 FastAPI 0.168.1, SQLAlchemy 2.1.10, Alembic 1.20.1, fsrs 6.3.4, Playwright 1.66.0, Ruff 0.17.7, mypy 2.4.1, React 19.3.1, TypeScript 7.0.2, Vite 8.4.4, Prettier 3.10.3. Full pins in requirements.lock and frontend/package-lock.json.
