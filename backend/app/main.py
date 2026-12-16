@@ -84,4 +84,11 @@ install(app)
 app.mount("/", StaticFiles(directory="frontend/dist", html=True, check_dir=False))
 if __name__ == "__main__":
     startup()
-    uvicorn.run(app, host="127.0.0.1", port=PORT, access_log=False)
+    from backend.app.services import closing
+
+    stop, worker = closing.start()
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=PORT, access_log=False)
+    finally:
+        stop.set()
+        worker.join(timeout=3)

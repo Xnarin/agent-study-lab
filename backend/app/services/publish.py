@@ -59,6 +59,10 @@ def run(d, n, channel, auto=False, reconcile=False):
         with transaction(True) as db:
             cfg = db.settings()
             v = found(til.current(til.revisions(db, til.check_date(d))))
+            if reconcile:
+                v = found(
+                    next((r for r in til.revisions(db, d) if r["revision"] == n), None)
+                )
             require(v["revision"] == n, "stale_version")
             old = db.one(
                 "select * from publications where til_revision_id=? and channel=?",
@@ -86,6 +90,16 @@ def run(d, n, channel, auto=False, reconcile=False):
             else:
                 require(not reconcile)
             flags = til.reasons(db, v)
+            if (
+                channel == "git"
+                and not reconcile
+                and db.one(
+                    "select id from publications where channel='git' and status='unknown' and remote=? and branch=?",
+                    cfg["git_remote"],
+                    cfg["git_branch"],
+                )
+            ):
+                flags.append("이전 버전의 원격 상태를 먼저 확인하세요.")
             previous = [
                 r["content_hash"]
                 for r in db.rows(
@@ -110,7 +124,19 @@ def run(d, n, channel, auto=False, reconcile=False):
                     attempt_count=old["attempt_count"] + 1 if old else 1,
                 )
         result = dict(last_error=None, local_commit_sha=old and old["local_commit_sha"])
-        git.publish(cfg, v, channel, previous, flags, result, reconcile)
+
+        def checkpoint(sha):
+            # Persist uncertainty before the external side effect, even across process loss.
+            with transaction(True) as db:
+                db.update("publications", id, status="committed", local_commit_sha=sha)
+                db.update(
+                    "publications",
+                    id,
+                    status="unknown",
+                    last_error="원격 반영 여부를 확인하세요.",
+                )
+
+        git.publish(cfg, v, channel, previous, flags, result, checkpoint, reconcile)
         with transaction(True) as db:
             db.update("publications", id, **result)
             return db.get("publications", id)

@@ -160,3 +160,26 @@ def test_paths_and_settings(api, repo, tmp_path):
         assert api.patch("/api/settings", json=config).is_success
         assert publish(api)["status"] == "blocked"
     assert not (root / git.target(today())).exists()
+
+
+@pytest.mark.at("AT-35")
+def test_durable_unknown_before_transport(api, repo, db, monkeypatch):
+    api.patch("/api/settings", json=dict(git_publish_mode="private_auto"))
+
+    def crash(*args):
+        with db() as d:
+            row = d.one("select * from publications where channel='git'")
+            assert row["status"] == "unknown" and row["local_commit_sha"]
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(git, "push", crash)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        publish(api)
+    from backend.app.services.sessions import startup
+
+    startup()
+    assert publish(api)["status"] == "unknown"
+    assert (
+        api.send_data("til/" + today() + "/reconcile", revision=1)["status"]
+        == "committed"
+    )

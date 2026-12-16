@@ -38,6 +38,7 @@ def check_date(value):
 
 
 def events(db, d, tz):
+    valid(date.min < date.fromisoformat(d) < date.max)
     start = datetime.combine(date.fromisoformat(d), time.min, tzinfo=ZoneInfo(tz))
     bounds = [(start + timedelta(days=i)).astimezone(UTC).isoformat() for i in (0, 1)]
     rows = []
@@ -203,6 +204,11 @@ def build(db, d, b, edit=False):
     valid(isinstance(ids, list) and all(isinstance(x, str) and x for x in ids))
     ids = sorted(set(ids))
     rows = events(db, d, tz)
+    if "exclusions" in b:
+        allowed = {r["id"] for r in rows}
+        if prev:
+            allowed.update(json.loads(prev["exclusions_json"]))
+        valid(set(ids) <= allowed)
     used, titles, sources, refs = collect(db, rows, ids)
     if not meaningful(used):
         valid(not edit)
@@ -358,3 +364,29 @@ def velog(d):
     v = found(data["current"])
     require(not data["blocked"])
     return dict(title=v["title"], tags=json.loads(v["tags_json"]), body=v["markdown"])
+
+
+def linked_dates(db, cid):
+    return db.rows(
+        """select distinct t.local_date from til_revisions t join derived_evidence e on t.id=e.doc_id
+    where t.status='accepted' and t.generator!='mock' and t.revision=(select max(revision) from til_revisions where local_date=t.local_date and status='accepted') and e.invalidated_at is null and (
+    (e.ref_type='practice' and e.ref_id in (select practice_id from practice_concepts where concept_id=?)) or
+    (e.ref_type='message' and e.ref_id in (select m.id from session_messages m join session_concepts c on m.session_id=c.session_id where c.concept_id=?)) or
+    (e.ref_type='attempt' and e.ref_id in (select a.id from attempts a join questions q on q.id=a.question_id where not a.is_mock and q.concept_id=?)))
+    order by t.local_date desc""",
+        cid,
+        cid,
+        cid,
+    )
+
+
+def state(db, d):
+    versions = revisions(db, d)
+    v = current(versions)
+    close = db.one("select result from daily_closes where local_date=?", d)
+    return dict(
+        revision=v["revision"] if v else None,
+        proposed=bool(versions and versions[0]["status"] == "proposed"),
+        stale=bool(v and any(e["invalidated_at"] for e in notes.refs(db, v["id"]))),
+        closed=close and close["result"],
+    )

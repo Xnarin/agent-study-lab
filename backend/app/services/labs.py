@@ -170,9 +170,9 @@ def artifact(data, file_name=None):
     if file_name is not None:
         valid(
             isinstance(file_name, str)
-            and file_name == file_name.strip(" .")
+            and file_name == file_name.rstrip(" .").strip()
             and not re.search(
-                r"[/\\:\x00-\x1f]|^\.env|^id_|credentials|\.sqlite|\.(pem|key|db)$",
+                r"[/\\:\x00-\x1f]|^\.env|^id_|credentials|\.sqlite|\.(pem|key|db|lnk)$",
                 file_name,
                 re.I,
             )
@@ -180,6 +180,7 @@ def artifact(data, file_name=None):
         text(file_name)
     content = data.pop("content_text", None)
     text(content)
+    valid(not re.search(r"[\x01-\x08\x0b\x0e-\x1f]", content))
     args = fields(data, "kind title session_id practice_id project_id")
     text(args.get("title"))
     valid(args.get("kind") in VALUES["artifact_kind"])

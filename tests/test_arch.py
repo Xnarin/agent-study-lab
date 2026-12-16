@@ -161,3 +161,17 @@ def test_real_views_filter_mock():
                 assert "is_mock" in node.value, (
                     "R-DATA-06 filter Mock in " + name + " " + node.value
                 )
+
+
+@pytest.mark.at("AT-29", "AT-30", "AT-60")
+def test_daily_queries_filter_mock():
+    from backend.app.services.library import SEARCH
+    from backend.app.services.til import EVENTS
+
+    for name in ("message", "attempt", "evaluation", "practice"):
+        assert "is_mock" in EVENTS[name], f"R-DATA-06 exclude Mock from TIL {name}"
+    for name in ("message", "summary", "practice"):
+        assert "is_mock" in SEARCH[name], f"R-DATA-06 exclude Mock from search {name}"
+    assert "generator!='mock'" in SEARCH["til"], (
+        "R-DATA-06 exclude Mock TIL from search"
+    )

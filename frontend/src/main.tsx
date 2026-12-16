@@ -591,6 +591,37 @@ function App() {
                     자유 질문
                   </button>
                 </section>
+                <div className="line">
+                  <a href={"#til/" + today.local_date}>
+                    오늘의 TIL ·{" "}
+                    {today.til.revision
+                      ? "버전 " + today.til.revision
+                      : today.til.closed
+                        ? "기록 부족"
+                        : "작성 전"}{" "}
+                    {today.til.proposed && "변경 제안"}{" "}
+                    {today.til.stale && "재생성 필요"}
+                  </a>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const r = await api("day/close", {
+                          local_date: today.local_date,
+                        });
+                        await load();
+                        if (r.result === "til_prepared")
+                          go("til/" + r.local_date);
+                        else
+                          setError(
+                            "오늘의 기록이 부족해 일지를 작성하지 않았습니다.",
+                          );
+                      })
+                    }
+                  >
+                    오늘 마치기
+                  </button>
+                </div>
                 <h2>최근 학습</h2>
                 <History items={today.recent} />
               </>
@@ -786,6 +817,12 @@ function App() {
                     {new Date(c.due_at).toLocaleString("ko-KR", {
                       timeZone: cfg.timezone,
                     })}
+                  </p>
+                ))}
+                <h2>학습 일지</h2>
+                {concept.til_dates.map((a: Row) => (
+                  <p key={a.local_date}>
+                    <a href={"#til/" + a.local_date}>{a.local_date} TIL</a>
                   </p>
                 ))}
                 <h2>실습과 산출물</h2>

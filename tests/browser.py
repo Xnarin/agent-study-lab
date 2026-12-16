@@ -406,3 +406,66 @@ def test_velog(server):
     with p.expect_download() as dl:
         click(p, "다운로드")
     assert "## 다룬 개념" in dl.value.path().read_text(encoding="utf8")
+
+
+@pytest.mark.at("AT-60")
+@pytest.mark.parametrize("server", ["offline"], indirect=True)
+def test_full_day(server, tmp_path):
+    from test_publish import cli
+
+    p, _ = server
+    p.set_default_timeout(10000)
+    root = tmp_path / "journal"
+    remote = tmp_path / "private.git"
+    root.mkdir()
+    cli(root, "init", "-b", "main")
+    cli(root, "config", "user.name", "fixture")
+    cli(root, "config", "user.email", "fixture@example.invalid")
+    cli(root, "commit", "--allow-empty", "-m", "initial")
+    cli(tmp_path, "clone", "--bare", str(root), str(remote))
+    cli(root, "remote", "add", "origin", str(remote))
+    initial = cli(remote, "rev-parse", "main")
+    link(p, "설정")
+    p.get_by_text("하루 마감과 Git 설정", exact=True).click()
+    for name, value in [
+        ("일지 저장 폴더", tmp_path),
+        ("Git 작업 폴더", root),
+        ("원격 주소", remote),
+        ("브랜치", "main"),
+    ]:
+        role(p, "textbox", name).fill(str(value))
+    click(p, "일지 설정 저장")
+    expect(p.get_by_text("일지 설정을 저장했습니다.")).to_be_visible()
+    link(p, "오늘")
+    click(p, "학습 시작")
+    role(p, "textbox", "학습 입력").fill(
+        "프로세스가 사용하는 자원은 어떤 방식으로 분리하나요?"
+    )
+    click(p, "보내기")
+    expect(p.get_by_text("프로세스가 사용하는 자원은", exact=False)).to_be_visible()
+    click(p, "학습 종료")
+    expect(role(p, "link", "요약 보기")).to_be_visible()
+    link(p, "실습 기록")
+    p.get_by_text("실험 추가", exact=True).click()
+    role(p, "textbox", "기록 제목").fill("자원 공유 실험")
+    p.locator('select[name="concept_ids"]').first.select_option("cs.process_thread")
+    click(p, "실험 저장")
+    expect(p.get_by_text("자원 공유 실험", exact=False).first).to_be_visible()
+    link(p, "오늘")
+    click(p, "오늘 마치기")
+    expect(p.locator(".paper")).to_contain_text("자원 공유 실험")
+    expect(role(p, "button", "공개 발행")).to_have_count(0)
+    click(p, "커밋")
+    expect(p.get_by_text("Git · 커밋 완료", exact=True)).to_be_visible()
+    assert (
+        cli(remote, "rev-parse", "main") == initial
+        and cli(root, "rev-list", "--count", "HEAD") == "2"
+    )
+    assert len(list((root / "til").rglob("*.md"))) == 1
+    assert len(p.request.get(p.url.split("/#")[0] + "/api/til").json()["items"]) == 1
+    link(p, "개념 찾기")
+    p.get_by_role("main").get_by_role(
+        "link", name="프로세스와 스레드", exact=True
+    ).click()
+    p.get_by_role("main").get_by_role("link", name=re.compile("TIL$")).click()
+    expect(p.locator(".paper")).to_contain_text("사용자 보고")

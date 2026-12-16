@@ -18,7 +18,7 @@ function Document({ text }: { text: string }) {
     </article>
   );
 }
-import { Publish } from "./Publish";
+import { Publish, labels } from "./Publish";
 export function Til({
   date,
   today,
@@ -221,7 +221,24 @@ export function Til({
                   </summary>
                   {r.publications.map((x: Row) => (
                     <p key={x.id}>
-                      {x.channel} · {x.status} {x.local_commit_sha}
+                      {x.channel === "git" ? "Git" : "로컬 파일"} ·{" "}
+                      {labels[x.status]} {x.local_commit_sha?.slice(0, 8)}
+                      {x.status === "unknown" && r.id !== v.id && (
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            act(
+                              () =>
+                                api(path + "/reconcile", {
+                                  revision: r.revision,
+                                }),
+                              "원격 상태를 조회했습니다.",
+                            )
+                          }
+                        >
+                          이 버전의 원격 상태 확인
+                        </button>
+                      )}
                     </p>
                   ))}
                   <pre>{r.diff || r.markdown}</pre>

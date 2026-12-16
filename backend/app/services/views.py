@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from backend.app.db.seed import read
 from backend.app.db.store import encode, now, transaction
 from backend.app.domain.evidence import derive
-from backend.app.services import assessment, notes, reviews
+from backend.app.services import assessment, notes, reviews, til
 from backend.app.services.base import day, dev, page, provider, valid, visible
 
 
@@ -204,6 +204,7 @@ def concept(cid):
                 cid,
             ),
             cards=changes.cards(db, cid),
+            til_dates=til.linked_dates(db, cid),
         )
 
 
@@ -251,7 +252,8 @@ def today(budget):
         due = reviews.due_rows(db)[: budget // 5]
         return dict(
             resume=resume,
-            local_date=day(now(), db.settings()["timezone"]),
+            local_date=(today_date := day(now(), db.settings()["timezone"])),
+            til=til.state(db, today_date),
             recent=recent[:3],
             recommendation=rec,
             due=due,

@@ -270,6 +270,9 @@ def progress():
 
 
 SEARCH = {
+    "practice": "select id,id target,created_at stamp,title||' '||coalesce(hypothesis_ko,'')||' '||coalesce(expected_ko,'')||' '||coalesce(actual_ko,'')||' '||coalesce(reflection_ko,'')||' '||coalesce(platform,'') body from practice_records where not is_mock",
+    "artifact": "select id,id target,created_at stamp,title||' '||content_text body from artifacts",
+    "til": "select id,local_date target,created_at stamp,markdown body from til_revisions t where generator!='mock' and status='accepted' and revision=(select max(revision) from til_revisions where local_date=t.local_date and status='accepted' and generator!='mock')",
     "concept": "select id,id target,updated_at stamp,title_ko||' '||coalesce(title_en,'')||' '||coalesce((select group_concat(value,' · ') from json_each(aliases_json)),'')||' '||coalesce((select group_concat(value,' · ') from json_each(user_aliases_json)),'') body from concepts where not archived",
     "message": "select m.id,m.session_id target,m.created_at stamp,m.body from session_messages m join study_sessions s on m.session_id=s.id where not s.is_mock",
     "summary": "select m.id,m.session_id target,m.created_at stamp,m.markdown body from session_summaries m join study_sessions s on m.session_id=s.id where not s.is_mock and m.status='accepted'",

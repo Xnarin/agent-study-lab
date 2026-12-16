@@ -103,7 +103,7 @@ export function LogSettings({
     </details>
   );
 }
-const labels: Row = {
+export const labels: Row = {
   written: "파일 저장 완료",
   committed: "커밋 완료",
   pushed: "원격 반영 확인",

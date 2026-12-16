@@ -77,6 +77,7 @@ def test_file(api):
         "id_rsa",
         ".env.local",
         "a.DB",
+        "test.lnk",
         "x.key",
         "credentials.json",
         "backup.sqlite3",

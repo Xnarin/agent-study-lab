@@ -7,6 +7,9 @@ const types: Row = {
   summary: "요약",
   note: "노트",
   source: "자료",
+  practice: "실습",
+  artifact: "산출물",
+  til: "학습 일지",
 };
 export function Search() {
   const [q, set] = useState("");
@@ -74,6 +77,7 @@ export function Search() {
                     "#" +
                     ((
                       {
+                        practice: "labs",
                         message: "study",
                         summary: "study",
                         note: "concept",
@@ -81,8 +85,9 @@ export function Search() {
                     )[k] || k) +
                     "/" +
                     r.target +
-                    "/" +
-                    r.id
+                    (["practice", "artifact", "til"].includes(k)
+                      ? ""
+                      : "/" + r.id)
                   }
                 >
                   <span>

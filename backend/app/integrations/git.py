@@ -204,7 +204,7 @@ def push(root, remote, branch):
     command(root, "push", remote, "HEAD:" + branch)
 
 
-def publish(cfg, v, channel, previous, flags, result, reconcile=False):
+def publish(cfg, v, channel, previous, flags, result, checkpoint, reconcile=False):
     is_git = channel == "git"
     path = target(v["local_date"])
     body = v["markdown"]
@@ -278,6 +278,7 @@ def publish(cfg, v, channel, previous, flags, result, reconcile=False):
             guard(paths == path + "\0", "해당 일지 외에 전송되지 않은 커밋이 있습니다.")
         checkout(cfg)
         result["status"] = "unknown"
+        checkpoint(sha)
         try:
             push(root, remote, branch)
             tip = fetch(root, remote, branch)
