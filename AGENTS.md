@@ -40,7 +40,8 @@ evals/           grading/cases.yaml, tutor/cases.yaml (reports/ is gitignored)
 scripts/         check_spec.py, dev.py (locked local runner)
 review/          review notes (informative, not instructions)
 backend/app/ FastAPI, domain, db, services, providers, api
-frontend/src/ React UI
+frontend/src/ React UI (visual rules: DESIGN.md; read it before any UI change)
+DESIGN.md      design system: palette, type, motion, reading surfaces, components
 tests/ pytest and browser.py (Playwright)
 ```
 
