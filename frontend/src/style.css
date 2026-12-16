@@ -1782,3 +1782,29 @@ main > :nth-child(n + 5) {
 .v-study main > .row:first-of-type > h1 {
   margin-right: auto;
 }
+/* empty record sections: one line of names, still real headings */
+.empties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0;
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+}
+.empties small {
+  margin-right: 14px;
+  font-size: 0.82rem;
+}
+.empties h2 {
+  margin: 0;
+  font: 500 0.9rem var(--sans);
+  color: var(--soft-ink);
+}
+/* divider as a border: generated "·" text would join the heading's name */
+.empties h2 + h2 {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+}

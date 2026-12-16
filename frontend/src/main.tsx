@@ -113,6 +113,17 @@ function Budget({
     </div>
   );
 }
+function Empties({ names }: { names: (string | false)[] }) {
+  const list = names.filter(Boolean) as string[];
+  return list.length ? (
+    <div className="empties">
+      <small>아직 기록 없음</small>
+      {list.map((n) => (
+        <h2 key={n}>{n}</h2>
+      ))}
+    </div>
+  ) : null;
+}
 function History({ items }: { items: Row[] }) {
   return items.length ? (
     <>
@@ -879,7 +890,7 @@ function App() {
                     <DocumentText text={n.markdown} />
                   </details>
                 ))}
-                <h2>답변 기록</h2>
+                {concept.attempts.length > 0 && <h2>답변 기록</h2>}
                 {concept.attempts.map((a: Row) => (
                   <details key={a.id}>
                     <summary>{a.prompt_ko}</summary>
@@ -888,7 +899,7 @@ function App() {
                     <Amend a={a} refresh={load} />
                   </details>
                 ))}
-                <h2>복습 카드</h2>
+                {concept.cards.length > 0 && <h2>복습 카드</h2>}
                 {concept.cards.map((c: Row) => (
                   <p key={c.id}>
                     {c.prompt_ko}
@@ -919,13 +930,15 @@ function App() {
                     })}
                   </p>
                 ))}
-                <h2>학습 일지</h2>
+                {concept.til_dates.length > 0 && <h2>학습 일지</h2>}
                 {concept.til_dates.map((a: Row) => (
                   <p key={a.local_date}>
                     <a href={"#til/" + a.local_date}>{a.local_date} TIL</a>
                   </p>
                 ))}
-                <h2>실습과 산출물</h2>
+                {concept.labs.length + concept.artifacts.length > 0 && (
+                  <h2>실습과 산출물</h2>
+                )}
                 {concept.labs.map((a: Row) => (
                   <p key={a.id}>
                     <a href={"#labs/" + a.id}>{a.title}</a> ·{" "}
@@ -939,8 +952,23 @@ function App() {
                     <a href={"#artifact/" + a.id}>{a.title}</a>
                   </p>
                 ))}
-                <h2>관련 학습</h2>
-                <History items={concept.sessions} />
+                {concept.sessions.length > 0 && (
+                  <>
+                    <h2>관련 학습</h2>
+                    <History items={concept.sessions} />
+                  </>
+                )}
+                {/* sections with nothing yet fold into one quiet line */}
+                <Empties
+                  names={[
+                    !concept.attempts.length && "답변 기록",
+                    !concept.cards.length && "복습 카드",
+                    !concept.til_dates.length && "학습 일지",
+                    !(concept.labs.length + concept.artifacts.length) &&
+                      "실습과 산출물",
+                    !concept.sessions.length && "관련 학습",
+                  ]}
+                />
               </>
             )}
             {view === "settings" && (
